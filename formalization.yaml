@@ -1,0 +1,173 @@
+# Machine-readable catalog of manuscripts, Lean 4 formalizations, and explicit hypotheses.
+schema_version: 1
+author: James Kurz
+orcid: 0009-0005-1784-7675
+lean_toolchain: leanprover/lean4:v4.37.0
+mathlib_commit: b19a33db
+required_axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+
+papers:
+  - id: 01-duffie-zhu-clearing
+    title: "Central Clearing Without Normality: Sharp Distribution-Free Thresholds in the Duffie-Zhu Model"
+    zenodo_doi: 10.5281/zenodo.25570849
+    zenodo_concept_doi: 10.5281/zenodo.25570848
+    ssrn_abstract_id: 7858401
+    lean_package: lean/duffie-zhu
+    theorems:
+      - name: DuffieZhu.even_impossible
+        file: lean/duffie-zhu/DuffieZhu/RademacherAndEven.lean
+        statement: "For every even K >= 2 and every M >= 1, the Rademacher law has strictly negative clearing gain G(K, M, rad) < 0"
+        explicit_hypotheses:
+          - "2 <= K, Even K, 1 <= M"
+        scope: end_to_end_lean4
+      - name: DuffieZhu.odd_sharp
+        file: lean/duffie-zhu/DuffieZhu/RademacherAndEven.lean
+        statement: "For odd K = 2j + 1 and M = 2j + 2, the Rademacher law has exact positive gain b_j > 0"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4
+      - name: DuffieZhu.uniform_sign
+        file: lean/duffie-zhu/DuffieZhu/GaussianRefutation.lean
+        statement: "Exact rational refutation at K = 2, M = 7 (uniform) and M = 4K - 2 (triangular) via inclusion-exclusion sums"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4
+      - name: DuffieZhu.clearing_pl
+        file: lean/duffie-zhu/DuffieZhu/CoreReduction.lean
+        statement: "For K >= 3, M >= 4K - 1, and every nondegenerate finite symmetric law X (odd K or nonnegative characteristic function), G(K, M, X) > 0 given a valid piecewise-linear certificate"
+        explicit_hypotheses:
+          - "3 <= K, 4*K - 1 <= M, 0 < a X 1, (Odd K \\/ forall t, 0 <= phi X t)"
+          - "Certificate functions g2, g3 satisfying positivity and cap dominance (verified externally in 140-bit Arb via papers/01-duffie-zhu-clearing/verify/verify_arb.py)"
+        scope: lean4_conditional_on_arb_certificate
+      - name: DuffieZhu.clearing_dyadic
+        file: lean/duffie-zhu/DuffieZhu/CoreReduction.lean
+        statement: "For K >= 3, M >= 4K - 1, and every nondegenerate finite symmetric law X (odd K or phi >= 0), G(K, M, X) > 0 given a valid periodic dyadic certificate"
+        explicit_hypotheses:
+          - "3 <= K, 4*K - 1 <= M, 0 < a X 1, (Odd K \\/ forall t, 0 <= phi X t)"
+          - "Periodic test Q and scalar bound c (verified externally in 140-bit Arb via papers/01-duffie-zhu-clearing/verify/verify_arb.py)"
+        scope: lean4_conditional_on_arb_certificate
+      - name: DuffieZhu.clearing_of_floor
+        file: lean/duffie-zhu/DuffieZhu/Floor.lean
+        statement: "For K >= 3, M >= 4K - 1, and finite symmetric laws with characteristic function >= -c, G(K, M, X) > 0 given a valid floor certificate"
+        explicit_hypotheses:
+          - "3 <= K, 4*K - 1 <= M, 0 < a X 1, forall t, -c <= phi X t"
+          - "Floor test p satisfying integral and tail bounds (verified externally in 140-bit Arb via papers/01-duffie-zhu-clearing/verify/verify_unimodal.py)"
+        scope: lean4_conditional_on_arb_certificate
+      - name: Symmetric unimodal equal-weight threshold (K = 2 iff M >= 8; all K >= 3 iff M >= 4K - 1)
+        file: papers/01-duffie-zhu-clearing/verify/verify_unimodal.py
+        statement: "For equal-sized symmetric unimodal exposures across all K >= 2 (odd and even), central clearing lowers expected exposure for every nondegenerate law iff N >= 9 (K = 2) or N >= 4K (K >= 3)"
+        explicit_hypotheses:
+          - "Symmetric unimodal exposure laws (nondegenerate finite laws cannot be unimodal, so handled outside SymLaw)"
+        scope: written_proof_and_arb_certificate
+      - name: Unequal class weights (w >= 3 square-root law) and common-factor correlation thresholds
+        file: papers/01-duffie-zhu-clearing/verify/verify_unequal_factor.py
+        statement: "Exact unimodal cutoff ceil(1 + 2(K - 1)/sqrt(w)) for w >= 3, exact two-counterparty iff sum sqrt(|w_j/w_K|) <= 1/2, and cross-class / within-dealer common-factor separation"
+        explicit_hypotheses:
+          - "Symmetric unimodal laws and common-factor correlation structure"
+        scope: written_proof_and_arb_certificate
+
+  - id: 02-rogers-veraart-liquidity
+    title: "Sharp Liquidity Commitments in Rogers-Veraart Networks: Exact Constants on the Full Recovery Square"
+    zenodo_doi: 10.5281/zenodo.25570879
+    zenodo_concept_doi: 10.5281/zenodo.25570878
+    ssrn_abstract_id: 7858486
+    lean_package: lean/rogers-veraart
+    theorems:
+      - name: RogersVeraart.reverse_pair_inequality
+        file: lean/rogers-veraart/RogersVeraart/Main.lean
+        statement: "For every balanced network N, b < 1, and every rescue order sigma, B_sigma + B_{sigma^rev} <= W * (1 - b^2)/(1 - b^2 + a*b)"
+        explicit_hypotheses:
+          - "0 <= a <= 1, 0 <= b < 1, balanced zero-diagonal Network n"
+        scope: end_to_end_lean4
+      - name: RogersVeraart.sharp_constant
+        file: lean/rogers-veraart/RogersVeraart/Main.lean
+        statement: "Exact worst-case liquidity commitment ratio c(a, b) over all balanced Rogers-Veraart networks for all (a, b) in [0, 1]^2"
+        explicit_hypotheses:
+          - "0 <= a <= 1, 0 <= b <= 1"
+        scope: end_to_end_lean4
+      - name: RogersVeraart.netted_corner
+        file: lean/rogers-veraart/RogersVeraart/Main.lean
+        statement: "Under bilateral netting (L_ij * L_ji = 0), the worst-case ratio at (a, b) = (0, 1) drops from 1/2 to exactly 1/3"
+        explicit_hypotheses: []
+        scope: end_to_end_lean4
+      - name: RogersVeraart.OpenNetwork.balanced_survives_iff
+        file: lean/rogers-veraart/RogersVeraart/Unbalanced.lean
+        statement: "For arbitrary solvent networks with outside assets and outside creditors (b < 1), the balanced constant c(a, b) survives iff a = 0 or b*(1 + b)*(b - a) <= 1 - b"
+        explicit_hypotheses:
+          - "0 <= a <= 1, 0 <= b < 1"
+        scope: end_to_end_lean4
+      - name: RogersVeraart.OpenNetwork.perBank_expectation_le
+        file: lean/rogers-veraart/RogersVeraart/FullSquare.lean
+        statement: "For 0 <= a < b < 1 and every reduced solvent network, clipped rational Plackett-Luce rescue weights guarantee E_T[s*_i] <= c*(a, b) * r_i for every individual bank i"
+        explicit_hypotheses:
+          - "U.IsReduced, 0 <= a < b < 1"
+        scope: end_to_end_lean4
+      - name: RogersVeraart.OpenNetwork.bailoutCost_le_twoBankConst
+        file: lean/rogers-veraart/RogersVeraart/FullSquare.lean
+        statement: "For every (a, b) in [0, 1]^2 and every solvent network U with arbitrary outside assets and outside creditors, B(U) <= c*(a, b) * S"
+        explicit_hypotheses:
+          - "0 <= a <= 1, 0 <= b <= 1"
+        scope: end_to_end_lean4
+      - name: RogersVeraart.OpenNetwork.isLUB_solvent_all
+        file: lean/rogers-veraart/RogersVeraart/FullSquare.lean
+        statement: "For every (a, b) in [0, 1]^2 and every fixed network size n >= 2, the supremum of B/S over all n-bank solvent networks equals the explicit three-phase constant c*(a, b)"
+        explicit_hypotheses:
+          - "0 <= a <= 1, 0 <= b <= 1, 2 <= n"
+        scope: end_to_end_lean4
+      - name: Small-recovery bilateral netting constant D(a, b) and strict improvement Delta
+        file: papers/02-rogers-veraart-liquidity/verify/verify_independent.py
+        statement: "Bilateral netting strictly lowers c(a, b) whenever b < 1 and a + b > 0, and equals D(a, b) for small recovery rates (<= 0.07)"
+        explicit_hypotheses:
+          - "Balanced bilaterally netted networks (L_ij * L_ji = 0)"
+        scope: written_proof_and_exact_rational_certificate
+
+  - id: 03-mot-comonotone-gap
+    title: "Sharp Comonotonicity Pricing Errors in Multi-Asset Martingale Optimal Transport"
+    zenodo_doi: 10.5281/zenodo.25570891
+    zenodo_concept_doi: 10.5281/zenodo.25570890
+    ssrn_abstract_id: 7858402
+    lean_package: lean/mot-comonotone
+    theorems:
+      - name: MOTComonotone.general_gap_bounds
+        file: lean/mot-comonotone/MOTComonotone/GeneralD.lean
+        statement: "For every d >= 2 and finitely supported martingale marginals on R, 0 <= G_d <= H_d <= ((d - 2)/(d - 1)) * (W - B) <= ((d - 2)/(d - 1)) * S_tau <= ((d - 2)/(d - 1)) * S_sigma"
+        explicit_hypotheses:
+          - "2 <= d, finitely supported real martingale marginals (IsRealMartingaleLaw)"
+        scope: end_to_end_lean4
+      - name: MOTComonotone.general_gap_volatility
+        file: lean/mot-comonotone/MOTComonotone/GeneralD.lean
+        statement: "Scale-free volatility error bounds H_d <= ((d - 2)/(d - 1)) * S_tau and H_d <= ((d - 2)/(d - 1)) * S_sigma for all d >= 2 on R"
+        explicit_hypotheses:
+          - "2 <= d, finitely supported real martingale marginals"
+        scope: end_to_end_lean4
+      - name: MOTComonotone.general_sharpness
+        file: lean/mot-comonotone/MOTComonotone/GeneralD.lean
+        statement: "Explicit d-path star market attaining G_d = H_d = ((d - 2)/(d - 1)) * (W - B) with G_d / S_tau -> (d - 2)/(d - 1)"
+        explicit_hypotheses:
+          - "2 <= d"
+        scope: end_to_end_lean4
+      - name: MOTComonotone.isLUB_gap_ratio
+        file: lean/mot-comonotone/MOTComonotone/GeneralD.lean
+        statement: "For every d >= 2, (d - 2)/(d - 1) is the exact supremum of both G_d / S_tau and H_d / S_tau"
+        explicit_hypotheses:
+          - "2 <= d"
+        scope: end_to_end_lean4
+      - name: MOTComonotone.main_upper_bound
+        file: lean/mot-comonotone/MOTComonotone/MainTheorem.lean
+        statement: "For three assets on [0, 1], every triple of two-asset martingale laws admits a comonotone date-one three-asset law within 1/8 of the pair sum"
+        explicit_hypotheses:
+          - "Finitely supported marginals on [0, 1]"
+        scope: end_to_end_lean4
+      - name: MOTComonotone.sharp_gap
+        file: lean/mot-comonotone/MOTComonotone/MainTheorem.lean
+        statement: "1/8 is the exact greatest pricing gap V - V_up over all three-asset finitely supported martingale markets on [0, 1]"
+        explicit_hypotheses:
+          - "Finitely supported marginals on [0, 1]"
+        scope: end_to_end_lean4
+      - name: Bounded unit-cube bounds for general d >= 4 and three-path terminal-volatility constant 1/sqrt(6)
+        file: papers/03-mot-comonotone-gap/verify/verify_general_d.py
+        statement: "Quadratic unit-cube bounds floor(d^2/8)/8 <= D_d <= E_d <= d(d - 2)/24 and exact three-path terminal-volatility constant 1/sqrt(6)"
+        explicit_hypotheses:
+          - "Continuous extension beyond finite support proved in manuscript"
+        scope: written_proof_and_exact_rational_certificate

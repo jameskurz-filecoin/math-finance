@@ -1,0 +1,93 @@
+name: Lean 4 Verification Suite
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify-lean:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: duffie-zhu
+            dir: lean/duffie-zhu
+            build_cmd: lake build
+            audit_cmd: lake env lean DuffieZhu/Audit.lean
+            required_decls: >-
+              DuffieZhu.even_impossible
+              DuffieZhu.odd_sharp
+              DuffieZhu.lattice_negative
+              DuffieZhu.uniform_sign
+              DuffieZhu.triangular_sign
+              DuffieZhu.clearing_pl
+              DuffieZhu.clearing_dyadic
+              DuffieZhu.clearing_of_floor
+          - name: rogers-veraart
+            dir: lean/rogers-veraart
+            build_cmd: lake build RogersVeraart RogersVeraart.Audit
+            audit_cmd: lake env lean RogersVeraart/Audit.lean
+            required_decls: >-
+              RogersVeraart.reverse_pair_inequality
+              RogersVeraart.sharp_constant
+              RogersVeraart.netted_corner
+              RogersVeraart.OpenNetwork.balanced_survives_iff
+              RogersVeraart.OpenNetwork.perBank_expectation_le
+              RogersVeraart.OpenNetwork.bailoutCost_le_twoBankConst
+              RogersVeraart.OpenNetwork.isLUB_solvent_all
+          - name: mot-comonotone
+            dir: lean/mot-comonotone
+            build_cmd: lake build MOTComonotone MOTComonotone.Audit
+            audit_cmd: lake env lean MOTComonotone/Audit.lean
+            required_decls: >-
+              MOTComonotone.general_gap_bounds
+              MOTComonotone.general_gap_volatility
+              MOTComonotone.general_sharpness
+              MOTComonotone.isLUB_gap_ratio
+              MOTComonotone.main_upper_bound
+              MOTComonotone.main_upper_bound_three
+              MOTComonotone.sharp_gap
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install elan
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> $GITHUB_PATH
+      - name: Source hygiene check (zero sorry/admit/axiom/native_decide in code)
+        run: |
+          python3 - "${{ matrix.dir }}" <<'PY'
+          import pathlib, re, sys
+          root = pathlib.Path(sys.argv[1])
+          bad = []
+          for p in sorted(root.rglob("*.lean")):
+              if ".lake" in p.parts:
+                  continue
+              s = p.read_text()
+              s_nc = re.sub(r"/-.*?-/", "", s, flags=re.S)
+              for lineno, line in enumerate(s_nc.splitlines(), 1):
+                  code = line.split("--", 1)[0]
+                  if p.name == "Audit.lean" and "throwError" in code:
+                      continue
+                  if re.search(r"\b(sorry|admit|axiom|native_decide|sorryAx|ofReduceBool|skipKernelTC)\b", code):
+                      bad.append(f"{p}:{lineno}: {code.strip()}")
+          if bad:
+              print("Forbidden token in Lean code:\n" + "\n".join(bad), file=sys.stderr)
+              sys.exit(1)
+          print(f"Hygiene passed for {root}: 0 forbidden tokens.")
+          PY
+      - name: Fetch Mathlib cache & build Lean 4 (${{ matrix.name }})
+        working-directory: ${{ matrix.dir }}
+        run: |
+          lake exe cache get || true
+          ${{ matrix.build_cmd }}
+      - name: Audit standard axioms (${{ matrix.name }})
+        working-directory: ${{ matrix.dir }}
+        run: |
+          REPORT="$(${{ matrix.audit_cmd }})"
+          printf '%s\n' "$REPORT"
+          for decl in ${{ matrix.required_decls }}; do
+            grep -Fxq "'${decl}' depends on axioms: [propext, Classical.choice, Quot.sound]" <<< "$REPORT" \
+              || grep -Fxq "'${decl}' does not depend on any axioms" <<< "$REPORT"
+          done

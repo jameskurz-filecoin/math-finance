@@ -1,0 +1,1241 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[letterpaper,hcentering,textwidth=6.28in,textheight=8.73in,headsep=16pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,tikz}
+\definecolor{ink}{HTML}{183B55}
+\definecolor{warm}{HTML}{F4CEAE}
+\definecolor{middle}{HTML}{DCE5EF}
+\definecolor{cool}{HTML}{8FD1BA}
+\usepackage[colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink,
+ pdfauthor={James Kurz},pdftitle={Central Clearing Without Normality: Sharp Distribution-Free Thresholds in the Duffie-Zhu Model}]{hyperref}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\R}{\mathbb R}
+\newcommand{\dd}{\,\mathrm d}
+\newcommand{\norm}[1]{\lVert #1\rVert_\infty}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\re}{\operatorname{Re}}
+\newcommand{\Mu}{M_{\mathrm{unim}}}
+\newcommand{\arx}[1]{\href{https://arxiv.org/abs/#1}{arXiv\hspace{.2em}#1}}
+\newcommand{\doi}[2]{\href{https://doi.org/#1}{#2}}
+\setlength{\emergencystretch}{1em}
+\raggedbottom
+\title[Central clearing without normality]{Central Clearing Without Normality:\\ Sharp Distribution-Free Thresholds\\ in the Duffie--Zhu Model}
+\author{James Kurz}
+\email{james.kurz@gmail.com}
+\date{December 2026}
+\subjclass[2020]{Primary 91G40, 91G45; Secondary 60E15, 68V20}
+\keywords{Central clearing, counterparty credit risk, Duffie--Zhu model, bilateral netting, distribution-free bounds, unimodal distributions, formal verification, Lean~4}
+\thanks{ORCID: \href{https://orcid.org/0009-0005-1784-7675}{0009-0005-1784-7675}. JEL Classification: G13, G23, G28, C61. Companion Lean~4 formalization, 140-bit Arb verifiers, and source archive: \href{https://doi.org/10.5281/zenodo.25570849}{doi:10.5281/zenodo.25570849}.}
+\begin{document}
+\begin{abstract}
+When does clearing one of $K$ asset classes reduce a dealer's expected positive exposure? In the Duffie--Zhu model with Gaussian positions the answer depends only on variances. We find how many other dealers, $M$, guarantee a reduction for every law in a given class. For independent, equally weighted, symmetric unimodal positions the guarantee holds exactly from $M=8$ when $K=2$ and from $M=4K-1$ when $K\ge3$. The Gaussian count is $4K-2$. Without unimodality the bound $4K-1$ still holds for odd $K$, while for even $K$ no dealer count suffices. For unimodal laws, if the cleared class is $w\ge3$ times as large as each of the others, the sharp count is $\lceil1+2(K-1)/\sqrt w\rceil$. For arbitrary weights, two counterparties suffice exactly when the square roots of the relative weights sum to at most $1/2$. Portfolios with the same Gaussian count can therefore need very different numbers of dealers. A common factor across classes keeps the Gaussian count bounded as $K$ grows but leaves the robust count linear in $K$. A common factor across dealers removes every finite guarantee.
+\end{abstract}
+\maketitle
+
+\section{Model and main results}\label{sec:results}
+A dealer who moves one class of contracts to a central counterparty gains the right to net across dealers and gives up the right to net that class against other classes bilaterally. How many dealers make the exchange worthwhile? Duffie and Zhu \cite{DZ} answered this for Gaussian positions. We ask which dealer counts guarantee a benefit when only the shape of the distribution is known, and how the answer changes with class sizes and correlation.
+
+Consider the complete network with $N=M+1$ dealers and $K\ge2$ classes. We count the $M\ge1$ \emph{other} dealers throughout. Until Theorem~\ref{th:weights} the classes have equal weights. Positions on distinct unordered pairs and classes are independent copies of $X$, with opposite signs for the two parties, and
+\[
+ X\overset{d}=-X,\qquad 0<\E|X|<\infty .
+\]
+For independent copies $X_i$ put $Z_m=\sum_{i=1}^m X_i$, $a_m=\E|Z_m|$, $a_0=0$. By symmetry $\E[Z_m^+]=a_m/2$. Before clearing a dealer has expected exposure $Ma_K/2$. After clearing one class it is $(Ma_{K-1}+a_M)/2$. Thus twice the saving is
+\begin{equation}\label{eq:gain}
+ G_{K,M}(X)=M(a_K-a_{K-1})-a_M .
+\end{equation}
+This is the symmetric complete-network comparison of von Felbert \cite[\S4.3]{vF} in absolute moments. We say clearing helps precisely when $G_{K,M}>0$. The ratio $G_{K,M}/M$ is nondecreasing in $M$ (Section~\ref{sec:first}), so a guarantee at one count persists at all larger counts.
+
+For a centered Gaussian, $a_m=a_1\sqrt m$. Writing $q=\sqrt K+\sqrt{K-1}$ gives the Duffie--Zhu rule \cite[eqs.~(5)--(6)]{DZ}
+\begin{equation}\label{eq:normal}
+ K<\frac{N^2}{4(N-1)}\quad\Longleftrightarrow\quad M>q^2,
+ \qquad 4K-3<q^2=4K-2-q^{-2}<4K-2 .
+\end{equation}
+The first beneficial Gaussian count is therefore $M=4K-2$, or $N=4K-1$ dealers.
+
+\subsection{Unimodal laws}
+A symmetric law is \emph{unimodal} if $X=UY$ in distribution, where $U$ is uniform on $[-1,1]$ and $Y\ge0$ is independent of $U$. By Khintchine's theorem this is the usual definition, a density that decreases away from zero with a possible atom at zero. Gaussian, Laplace, Student and uniform laws are examples.
+
+\begin{theorem}[Symmetric unimodal laws, equal weights]\label{th:uni}
+Clearing helps every nondegenerate symmetric unimodal law with finite mean if and only if
+\[
+ M\ge8\quad(K=2),\qquad\qquad M\ge4K-1\quad(\text{every }K\ge3,\ \text{odd or even}).
+\]
+In total dealers these are $N\ge9$ and $N\ge4K$. At the Gaussian count a single triangular law fails for every $K\ge3$. If $U_1,U_2$ are independent and uniform on $[-1,1]$, then
+\[
+ G_{K,4K-2}(U_1+U_2)<0\qquad(K\ge3).
+\]
+\end{theorem}
+
+For $K\ge3$, replacing normality by unimodality costs exactly one dealer. For $K=2$ it costs two, since the Gaussian count is $6$ and the uniform law has $G_{2,7}(U)=-5629/92160$.
+
+\subsection{All symmetric laws}
+\begin{theorem}[Symmetric integrable laws, equal weights]\label{th:main}
+The following conditions are necessary and sufficient in each column.
+\[
+\begin{array}{lc@{\qquad}c}
+\toprule
+ & G_{K,M}>0\ \text{for some law} & G_{K,M}>0\ \text{for every law}\\
+\midrule
+ K\ \text{even},\ K\ge2 & M\ge 2K & \text{no such }M\\
+ K\ \text{odd},\ K\ge3 & M\ge K+1 & M\ge4K-1\\
+\bottomrule
+\end{array}
+\]
+For even $K$, a fair sign defeats every $M$. Where only the first column holds, both strict signs occur.
+\end{theorem}
+
+For even $K$ the obstruction is a characteristic function $\phi(t)=\E\cos(tX)$ that reaches $-1$. A floor on $\phi$ restores the odd-$K$ bound.
+
+\begin{corollary}[Characteristic-function floors]\label{cor:even}
+Let $K$ be even. Clearing helps every nondegenerate symmetric integrable law in the stated class if and only if $M\ge4K-1$, in each of these cases.
+\begin{enumerate}
+\item[(a)] $K\ge4$ and $\phi\ge0$.
+\item[(b)] $K\ge6$ and $\phi\ge-0.2174$. This class contains every symmetric unimodal law.
+\end{enumerate}
+\end{corollary}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[x=.423cm,y=.535cm,font=\small,text=ink]
+\foreach \x in {5,10,15,20,25,30}{
+ \draw[ink!22] (\x,.58)--(\x,6.48);
+ \node[below] at (\x,.55) {\x};}
+\node[below] at (1,.55) {1};
+\node[above] at (-.55,6.53) {$K$};
+\node[below] at (15.5,-.14) {$M$ other dealers};
+\foreach \k/\l/\h in {2/4/31,3/4/11,4/8/31,5/6/19,6/12/31,7/8/27}{
+ \pgfmathsetmacro{\row}{\k-1}
+ \node at (-.55,\row) {\k};
+ \fill[warm] (.5,\row-.36) rectangle (\l-.5,\row+.36);
+ \fill[middle] (\l-.5,\row-.36) rectangle (\h-.5,\row+.36);
+ \ifnum\h<31
+  \fill[cool] (\h-.5,\row-.36) rectangle (30.5,\row+.36);
+  \draw[ink,thick] (\h-.5,\row-.36)--(\h-.5,\row+.36);
+  \node[font=\scriptsize] at (\h+.28,\row) {\h};
+ \fi
+ \draw[ink] (\l-.5,\row-.36)--(\l-.5,\row+.36);
+ \node[font=\scriptsize] at (\l+.18,\row) {\l};
+ \fill[ink] (4*\k-2,\row) circle (2.3pt);
+ \draw[ink,->] (29.9,\row)--(31.1,\row);
+}
+\draw[ink] (.5,.55)--(30.5,.55);
+\foreach \x/\col/\lab in {0/warm/Never helps,7.5/middle/Law-dependent,16.4/cool/Always helps}{
+ \fill[\col] (\x,-1.98) rectangle ++(1,.54);
+ \node[right,font=\footnotesize] at (\x+1,-1.71) {\lab};}
+\fill[ink] (24.6,-1.71) circle (2.3pt);
+\node[right,font=\footnotesize] at (25,-1.71) {Gaussian};
+\end{tikzpicture}
+\caption{Theorem~\ref{th:main} for all symmetric integrable laws. Each band starts at an integer count. Dots mark the Gaussian count $4K-2$. On odd rows one more dealer gives a guarantee. On even rows the sign stays law-dependent at every count, but for unimodal laws the guarantee again starts one dealer after the dot when $K\ge4$, and two after it when $K=2$.}\label{fig:map}
+\end{figure}
+
+The distinction comes from the marginal cost $a_K-a_{K-1}$ of the last class. Even a good approximation to the level $a_K$ can say little about this increment. A fair sign has finite variance and a zero increment at every even index.
+
+\subsection{Unequal weights}
+Now let class $k$ carry weight $w_k$, so its positions are copies of $w_kX$, and clear class $K$ with $w_K\ne0$. Put $n=K-1$, $\lambda_j=|w_j/w_K|$ and $S=\sum_{j\le n}\lambda_jX_j$. Twice the saving, divided by $M|w_K|$, is
+\begin{equation}\label{eq:wgain}
+ g_M=\E|X+S|-\E|S|-\frac{a_M}{M},
+\end{equation}
+where $X$ and the $X_j$ are independent copies. With $R=\sum_j\lambda_j^2$ the first beneficial Gaussian count is
+\begin{equation}\label{eq:wgauss}
+ \lfloor(\sqrt{R+1}+\sqrt R)^2\rfloor+1 .
+\end{equation}
+It depends on the weights only through $R$. When the cleared weight is $w$ times each remaining weight, so $\lambda_j=1/w$, let $\Mu(K,w)$ be the least count at which clearing helps every nondegenerate symmetric unimodal law with finite mean.
+
+\begin{theorem}[Unequal weights, unimodal laws]\label{th:weights}
+Let $K\ge2$.
+\begin{enumerate}
+\item[(a)] For every real $w\ge3$,
+\[
+ \Mu(K,w)=\Big\lceil 1+\frac{2(K-1)}{\sqrt w}\Big\rceil .
+\]
+\item[(b)] For arbitrary weights, clearing with two counterparties ($M=2$) helps every nondegenerate symmetric unimodal law with finite mean if and only if
+\[
+ \sum_{j<K}\sqrt{|w_j/w_K|}\ \le\ \frac12 .
+\]
+More generally, every $M<1+2\sum_{j<K}\sqrt{|w_j/w_K|}$ fails for some bounded unimodal law. Sufficiency at $M=2$ holds without unimodality. For each fixed $R>0$ the Gaussian count \eqref{eq:wgauss} is fixed, while the robust count is unbounded over portfolios with that $R$.
+\item[(c)] For fixed $0<w\le1$, with $n=K-1\to\infty$,
+\[
+ \Mu(K,w)=\Big\lfloor \frac{4n}{w^2}+\frac{6}{5w^2}+\frac{13}{10}+O_w(n^{-1})\Big\rfloor+1 .
+\]
+\item[(d)] Uniform and triangular laws do not determine the threshold. At $K=3$ the centered $\mathrm{Beta}(2,2)$ law first benefits at $M=144,37,18$ for $w=\frac14,\frac12,\frac34$, against $131,35,17$ for the uniform and $140,37,17$ for the triangular. At $K=10$, $w=\frac32$ both of those laws benefit at $M=18$, while the unit Laplace law has $g_{18}=-15498186892149/16777216000000000$.
+\end{enumerate}
+\end{theorem}
+
+The error term in (c) belongs inside the floor. At $K=24$, $w=\frac34$ the threshold is $168$, and dropping the error would give $167$. Table~\ref{tab:grid} compares the two rules on a grid.
+
+\begin{table}[ht]
+\caption{First beneficial count for Gaussian positions / for all symmetric unimodal laws. The cleared class has $w$ times the weight of each other class. A range is a proved bracket. Of 56 cells, 45 are exact and 11 are brackets.}\label{tab:grid}
+\centering\footnotesize
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{@{}rcccccccc@{}}
+\toprule
+$K$ & $w=\frac14$ & $\frac12$ & $\frac34$ & $1$ & $\frac32$ & $2$ & $3$ & $4$\\
+\midrule
+2&66 / 123--152&18 / 31--39&10 / 14--17&6 / 8&4 / 4--5&3 / 3&2 / 3&2 / 2\\
+3&130 / 144--152&34 / 37--39&17 / 18&10 / 11&6 / 6&4 / 4&3 / 4&3 / 3\\
+4&194 / 219--278&50 / 56--59&24 / 26&14 / 15&8 / 8&5 / 6&4 / 5&3 / 4\\
+5&258 / 277--278&66 / 71&31 / 32&18 / 19&10 / 10&6 / 7&4 / 6&3 / 5\\
+6&322 / 342--348&82 / 87&38 / 40&22 / 23&11 / 11--12&7 / 9&4 / 7&3 / 6\\
+8&450 / 470&114 / 119&52 / 54&30 / 31&15 / 15&9 / 12&5 / 10&4 / 8\\
+10&578 / 598&146 / 151&66 / 68&38 / 39&18 / 19&11 / 14&6 / 12&5 / 10\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A large cleared class looks favorable under normality, because little bilateral netting is lost. Rare exposures at many scales change that. They make the bilateral loss of order $\sum_j\sqrt{\lambda_j}$, compared with $(\sum_j\lambda_j^2)^{1/2}$ for Gaussian positions. For example, with $K=5$, four relative weights of $0.05$ and the weights $(10^{-4},10^{-4},10^{-4},\sqrt{0.01-3\cdot10^{-8}})$ both have $R=0.01$ and Gaussian count $2$. Two counterparties suffice for every unimodal law in the second portfolio but not in the first.
+
+\subsection{Common factors}
+Return to equal weights. We consider two ways to correlate positions. Primitive shocks are independent, symmetric and unimodal, and the factor and idiosyncratic families may have different laws.
+
+\emph{Within a dealer pair, across classes.} For each unordered pair, class $k$ has position $\alpha F+\beta Z^{(k)}$, with $F,Z^{(1)},\ldots,Z^{(K)}$ of unit variance and $\alpha^2+\beta^2=1$. Any two classes then have correlation $\rho=\alpha^2$, and distinct pairs are independent.
+
+\emph{Across dealers, within a class.} For $i\ne j$,
+\begin{equation}\label{eq:market}
+ X_{ij}^{(k)}=\gamma\big(F_i^{(k)}-F_j^{(k)}\big)+\eta Z_{ij}^{(k)},\qquad Z_{ji}^{(k)}=-Z_{ij}^{(k)},
+\end{equation}
+with all $F_i^{(k)}$ and all $Z_{ij}^{(k)}$, $i<j$, independent with unit variance. This respects $X_{ji}=-X_{ij}$. A dealer's positions with two counterparties have correlation $\delta=\gamma^2/(2\gamma^2+\eta^2)\in[0,\frac12]$.
+
+\begin{theorem}[Common factors, equal weights]\label{th:factor}
+Let $K\ge2$.
+\begin{enumerate}
+\item[(a)] Fix $0<\rho<1$ in the within-pair model. Every $M<\Mu(K,1)$, that is $M\le7$ for $K=2$ and $M\le4K-2$ for $K\ge3$, fails for some pair of bounded laws with correlation exactly $\rho$. Conversely, clearing helps for all pairs of laws at the following counts.
+\[
+\begin{array}{c|ccccccccc|c}
+K&2&3&4&5&6&7&8&9&10&K\ge11\\
+\hline
+M\ge&9&12&17&21&26&31&35&40&45&\lceil4.7(K-1)+7\rceil
+\end{array}
+\]
+The Gaussian count stays bounded as $K\to\infty$, and its real boundary tends to $1/\rho$. At $\rho=1$ clearing helps every law exactly from $M=2$.
+\item[(b)] In the across-dealer model with any $\delta>0$ there is one pair of bounded laws for which clearing fails at every $M\ge1$. No finite count gives a distribution-free guarantee. The Gaussian count is nevertheless finite whenever $\delta<(\sqrt K-\sqrt{K-1})^2$.
+\end{enumerate}
+\end{theorem}
+
+The lower bound in (a) transfers from the independent model because the witnesses there have \emph{strictly} negative gain. A factor that is zero except on a rare event has unit variance but small mean size, so it cannot change a strict sign. In (b) the obstruction is the dealer's own factor, which netting across counterparties never removes.
+
+\subsection{Relation to earlier work}
+Duffie and Zhu \cite{DZ} derive the Gaussian rule, treat unequal risks, and allow correlation across classes in their Appendix~A. Cont and Kokholm \cite[\S3]{CK} compare netting under heterogeneous classes with Student-$t$ heavy tails and a Gaussian copula. We do not claim the Gaussian comparative statics for cross-class correlation as new. We ask what survives when the law is unknown. The closest predecessor on distributions is von Felbert \cite{vF}. His equations (4.8)--(4.10) express the comparison using characteristic functions of positive parts and Hilbert transforms, and Examples 4.7 and 4.8 examine Gaussian and Laplace exposures. Table~\ref{tab:lit} separates these questions from changes in the network or in the cost being measured.
+
+\begin{table}[ht]
+\caption{Scope of the comparisons and mathematical inputs}\label{tab:lit}
+\centering\small
+\begin{tabular}{@{}p{.356\linewidth}p{.604\linewidth}@{}}
+\toprule
+Source & Question or input\\
+\midrule
+Duffie and Zhu (2011) \cite{DZ} & Gaussian benchmark $K<N^2/[4(N-1)]$, unequal risks, cross-class correlation (Appendix~A).\\[3pt]
+Heath, Kelly and Manning (2013) \cite{HKM} & Network simulations with directional positions and bivariate normal exposures.\\[3pt]
+Cont and Kokholm (2014) \cite{CK} & Heterogeneous classes, Student-$t$ exposures and a Gaussian copula (Section~3).\\[3pt]
+von Felbert (2015) \cite{vF} & Symmetric finite-mean comparison and calculations for individual laws.\\[3pt]
+\raggedright Glasserman, Moallemi and Yuan (2016) \cite{GMY} & Position splitting, margin and liquidation across multiple central counterparties.\\[3pt]
+Garratt and Zimmerman (2020) \cite{GZ} & Network topology and the mean and variance of net exposures.\\[3pt]
+Pevnyi and Sitnik (2016) \cite{PS},\newline Schubert (2021) \cite{Sch} & Positive-definite inequalities and the triangle inequality for angular distance.\\
+\midrule
+This paper & Sharp dealer counts that guarantee a saving over symmetric or symmetric unimodal laws, with unequal weights and common factors.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Method and organization}
+The saving is an integral over frequencies of a kernel that changes sign once. A characteristic function cannot take unrelated values at different frequencies. For unimodal laws a convexity inequality for $\sin x/x$ relates \emph{all} real dilations up to the first zero, and this reduces the problem to one integral for the uniform law plus a tail estimate (Section~\ref{sec:uni}). For general symmetric laws only the dilations by $2$ and $3$ are used, with certificates checked by interval arithmetic (Sections~\ref{sec:reduce}--\ref{sec:bounds}). Section~\ref{sec:lower} proves the triangular counterexample. Sections~\ref{sec:weights} and \ref{sec:factor} treat unequal weights and common factors. Section~\ref{sec:checks} lists exact examples and states what Lean, Arb and the text each establish.
+
+\section{When can equal-weight clearing first help?}\label{sec:first}
+\subsection{Monotonicity in participation}
+For $m\ge2$ the average of the $m$ leave-one-out means is $Z_m/m$. Convexity of absolute value and exchangeability give $a_m/m\le a_{m-1}/(m-1)$. Hence
+\begin{equation}\label{eq:mon}
+ \frac{G_{K,M}}{M}=a_K-a_{K-1}-\frac{a_M}{M}
+ \quad\text{is nondecreasing in }M .
+\end{equation}
+A positive witness persists at larger counts and a negative witness at smaller counts. If $M\le K$, then $a_M/M\ge a_K/K\ge a_K-a_{K-1}$, excluding a strict benefit.
+
+\subsection{A walk with fair signs}
+For a Rademacher variable $X$ (fair $\pm1$), the identity
+\[
+ (|s+1|+|s-1|)/2-|s|=\ind_{\{s=0\}}\qquad(s\in\mathbb Z)
+\]
+gives $a_m-a_{m-1}=\Prob(Z_{m-1}=0)$. When $K$ is even this probability vanishes, so $G_{K,M}=-a_M<0$ at every count. When $K=2j+1$, put $b_j=\binom{2j}{j}/4^j$. Since $b_j/b_{j-1}=(2j-1)/(2j)$, induction gives
+\[
+ a_{2j}=2jb_j,\qquad a_{2j+2}=a_{2j+1}=(2j+1)b_j .
+\]
+Thus $G_{K,K+1}=b_j>0$, attaining the first possible benefit for odd $K$.
+
+\subsection{The Fourier comparison}
+Write $\phi(t)=\E\cos(tX)$ and $\mu(\mathrm dt)=\mathrm dt/t^2$ on $(0,\infty)$. Scaling and integration by parts in the Dirichlet integral give $\int(1-\cos(tx))\dd\mu(t)=\pi|x|/2$. Tonelli applied separately to each nonnegative integrand $1-\cos(tZ_m)$ gives
+\[
+ \int(1-\phi^m)\dd\mu=\frac{\pi}{2}a_m<\infty .
+\]
+Independence and symmetry justify the product $\phi^m$. Subtracting these finite integrals gives
+\begin{equation}\label{eq:h}
+ \frac{\pi}{2}G_{K,M}=\int h(\phi(t))\dd\mu(t),\qquad
+ h(y)=My^{K-1}(1-y)-1+y^M .
+\end{equation}
+Indeed $|h(y)|\le2M(1-y)$ on $[-1,1]$. No second moment is required.
+
+\subsection{The stronger exclusion for even class counts}
+Suppose $K$ is even and $M\le2K-1$. Factor
+\[
+ h(y)=(1-y)\left(My^{K-1}-\sum_{j=0}^{M-1}y^j\right).
+\]
+For $0<y\le1$ the average of the powers is at least $y^{(M-1)/2}\ge y^{K-1}$ by AM--GM. The comparison is strict for $y<1$, including $M=1$ by direct evaluation. At zero $h(0)=-1$. For $-1\le y<0$ the sum is nonnegative and $My^{K-1}<0$.
+
+Choose $R<\infty$ with $\Prob(0<|X|\le R)>0$. On this event $1-\cos(tX)>0$ for $0<t<2\pi/R$. Since $\phi$ is continuous at zero, $0<\phi(t)<1$ for all sufficiently small $t>0$. Thus \eqref{eq:h} gives strict negativity.
+
+To attain the boundary, let $X$ take each of $\pm1$ with probability $p/2$ and zero otherwise. One or two nonzero draws each give conditional absolute mean one. Three or more contribute $O_m(p^3)$. Consequently
+\begin{align}
+ a_m&=mp-\binom m2p^2+O_m(p^3),\nonumber\\
+ G_{K,M}&=\tfrac M2(M-2K+1)p^2+O_{K,M}(p^3).\label{eq:rare}
+\end{align}
+At $M=2K$ small positive $p$ gives a benefit. At $2K-1$ the sign follows from the Fourier argument above. This completes the possibility column of Theorem~\ref{th:main}.
+
+\section{Unimodal laws and the first zero}\label{sec:uni}
+We prove the sufficient direction of Theorem~\ref{th:uni}. Let $X=UY$ as above with $0<\E Y<\infty$, and write
+\[
+ f(x)=\frac{\sin x}x,\quad f(0)=1,\qquad \phi(t)=\E f(tY).
+\]
+Fix $M=8$ if $K=2$ and $M=4K-1$ if $K\ge3$. By \eqref{eq:mon} these counts suffice. Let $h$ be the kernel in \eqref{eq:h}, and define the first-lobe integral of the uniform law with its constant continuation,
+\begin{equation}\label{eq:HK}
+ H_K=\int_0^\pi h(f(u))\frac{\dd u}{u^2}-\frac1\pi .
+\end{equation}
+
+\subsection{Convexity of the inverse sinc}
+\begin{lemma}\label{lem:sinc}
+Define $C$ on $[-1,1]$ by $C(f(u))=\cos u$ for $0\le u\le\pi$ and $C=-1$ on $[-1,0]$. Then $C$ is convex, and $\cos x\ge C(f(x))$ for every $x\ge0$.
+\end{lemma}
+\begin{proof}
+The function $f$ decreases from $1$ to $0$ on $[0,\pi]$, since $f'=-D/u^2$ with $D=\sin u-u\cos u$, $D(0)=0$ and $D'=u\sin u>0$ on $(0,\pi)$. Hence
+\[
+ C'(f(u))=\frac{u^2\sin u}{D},\qquad
+ \frac{\mathrm d}{\mathrm du}C'(f(u))=-\frac{u}{D^2}J(u),\qquad
+ J=u^2+u\sin u\cos u-2\sin^2u .
+\]
+Here $J(0)=J'(0)=0$ and $J''=4\sin u\,D\ge0$, so $J\ge0$. As $f$ decreases, $C'$ is increasing. The right derivative at zero is zero, so the constant extension keeps $C$ convex.
+
+For the inequality, only $x>\pi$ with $f(x)>0$ and $\cos x<0$ remains after two easy cases. If $f(x)\le0$ then $C=-1$. If $x>\pi$ and $f(x)>0$, let $u=f^{-1}(f(x))\in[0,\pi]$. Since $f(x)\le1/\pi<f(\pi/2)$ we have $u>\pi/2$ and $C(f(x))=\cos u<0$, which settles $\cos x\ge0$. If $\cos x<0$, then $\sin x=xf(x)\ge uf(x)=\sin u>0$, so $|\cos x|\le|\cos u|$.
+\end{proof}
+
+\subsection{Comparison up to the first zero}
+\begin{lemma}\label{lem:first}
+Let $T\in(0,\infty]$ be the first positive zero of $\phi$, and suppose $H_K>0$. If $T<\infty$, then
+\begin{equation}\label{eq:first}
+ \frac\pi2G_{K,M}\ \ge\ \frac{\pi H_K}{T}+\int_T^\infty[h(\phi(t))+1]\frac{\dd t}{t^2}.
+\end{equation}
+If $T=\infty$, then $G_{K,M}>0$.
+\end{lemma}
+\begin{proof}
+\emph{Dilation.} Fubini gives $t\phi(t)=\int_0^t\E\cos(sY)\dd s$. The map $s\mapsto\E\cos(sY)$ is continuous by bounded convergence, so $\phi$ is $C^1$ on $(0,\infty)$ and $t\phi'(t)=\E\cos(tY)-\phi(t)$. No moment is needed here. For $0<t<T$ nondegeneracy gives $0<\phi(t)<1$. Put $r(t)=f^{-1}(\phi(t))\in(0,\pi)$ for $t<T$ and $r(t)=\pi$ for $t\ge T$. By Lemma~\ref{lem:sinc} and Jensen's inequality,
+\[
+ t\phi'(t)\ge C(\phi(t))-\phi(t)=\cos r-\frac{\sin r}{r}=r(t)f'(r(t))\qquad(0<t<T).
+\]
+As $\phi'=f'(r)r'$ and $f'<0$, this gives $tr'(t)\le r(t)$. So $r(t)/t$ is nonincreasing on $(0,T)$, and by continuity at $T$ on all of $(0,\infty)$.
+
+\emph{Layers.} Put $F(u)=h(f(u))$, $V(u)=\mu\{t:r(t)>u\}$ and $\sigma(u)=uV(u)$ on $(0,\pi)$, with $\mu(\mathrm dt)=\mathrm dt/t^2$. For real $\ell\ge1$, $r(t)>\ell u$ implies $r(t/\ell)>u$, so $V(\ell u)\le V(u)/\ell$ and $\sigma$ is nonincreasing. Since $1-f(r)\ge r^2/\pi^2$ on $[0,\pi]$, the case $m=1$ of the Fourier formula in Section~\ref{sec:first} gives $\int_0^Tr^2\dd\mu<\infty$, and $\int_T^\infty\pi^2\dd\mu=\pi^2/T$. As $F(0)=0$ and $F'=O(u)$, signed Fubini yields
+\begin{equation}\label{eq:lobe}
+ \int_0^\infty F(r(t))\dd\mu(t)=\int_0^\pi\frac{F'(u)}u\,\sigma(u)\dd u,\qquad
+ \int_0^\pi\frac{F'(u)}u\dd u=H_K .
+\end{equation}
+The second identity is integration by parts with $F(\pi)=-1$ and $F=O(u^4)$ at zero.
+
+\emph{One switch.} We have $h'(y)=-My^{K-2}g(y)$ with $g(y)=1-K(1-y)-y^{M-K+1}$. The function $g$ is strictly concave, $g(0)=1-K<0$, $g(1)=0$ and $g'(1)=2K-M-1<0$. So $F'$, which has the sign of $g(f(u))$, changes once, from positive to negative, at some $u_*$. Because $\sigma$ is nonincreasing, the first integral in \eqref{eq:lobe} is at least $\sigma(u_*)H_K$.
+
+If $T<\infty$, then $r=\pi$ on $[T,\infty)$ and $\sigma(u_*)\ge\sigma(\pi-)\ge\pi/T$. On $[T,\infty)$ the integrand $F(r)=-1$ is replaced by the true value $h(\phi)$ by adding $h(\phi)+1$. This gives \eqref{eq:first}. If $T=\infty$ and $\sigma(u_*)>0$, the lower bound is positive. If $T=\infty$ and $\sigma(u_*)=0$, the negative part of $F'$ contributes nothing, while $\sigma>0$ near zero because $r$ is continuous with small positive values. The integral is again positive.
+\end{proof}
+
+It remains to show $H_K>0$ and to bound the tail in \eqref{eq:first} from below. We use the floor
+\begin{equation}\label{eq:floor}
+ f(x)\ge-\kappa,\qquad \kappa=\tfrac29\qquad(x\ge0),
+\end{equation}
+which passes to $\phi$. On $[\pi,2\pi]$ write $x=3\pi/2-z$, so $\sin x=-\cos z$. For $|z|\le\pi/2$ we have $\cos z\le1-z^2/3$, and $1+3\kappa^2/4<3\pi\kappa/2$ gives $\cos z\le\kappa x$. Beyond $2\pi$ use $1/x<\kappa$.
+
+\subsection{Three and five classes}
+For odd $K$ the tail in \eqref{eq:first} is nonnegative. Indeed $h(y)+1=My^{K-1}(1-y)+y^M\ge0$ for $0\le y\le1$, and \eqref{eq:oddsign} below covers negative $y$. So only $H_K>0$ is needed. Arb integration of \eqref{eq:HK} gives
+\[
+ H_3>0.0539,\qquad H_5>0.0417 .
+\]
+This settles $K=3$ and $K=5$. They are also instances of Theorem~\ref{th:main}, whose proof in Sections~\ref{sec:reduce}--\ref{sec:bounds} is separate.
+
+\subsection{Four classes}
+Here $M=15$. The exact moment formula \eqref{eq:uniform} gives $a_4-a_3=29/240$ and
+\[
+ G_{4,15}(U)=\frac{21282101557153}{952219415347200}.
+\]
+Beyond $\pi$ the quantity $h(f(u))+1$ is positive only for $u\ge2\pi$, where it is at most $15u^{-3}+u^{-15}$. Hence
+\[
+ H_4\ge\frac\pi2G_{4,15}(U)-\frac{15}{4(2\pi)^4}-\frac1{16(2\pi)^{16}}>0.03270 .
+\]
+For the tail, write $y_-=\max(-y,0)$. On $[-\kappa,1]$ we have $h(y)+1\ge-19(y_-)^3$, since $15(1+\kappa)+\kappa^{12}<19$. Jensen gives $(\phi(t)_-)^3\le\E[(f(tY)_-)^3]$, and $f(x)_-\le\ind_{\{x\ge\pi\}}\min(\kappa,1/x)$. For $z>0$,
+\[
+ z\int_z^\infty(f(x)_-)^3\frac{\dd x}{x^2}
+ \le\pi\int_\pi^\infty\min(\kappa,1/x)^3\frac{\dd x}{x^2}
+ =\kappa^3\Big(1-\frac{3\pi\kappa}4\Big).
+\]
+For $z\le\pi$ the integral of the envelope is constant and the prefactor is at most $\pi$. For $z>\pi$ substitute $x=zv$ and use that the envelope decreases. With $z=TY$ and Tonelli (the event $Y=0$ contributes nothing), \eqref{eq:first} gives
+\[
+ \frac T\pi\cdot\frac\pi2G_{4,15}\ \ge\ H_4-\frac{19}\pi\kappa^3\Big(1-\frac{3\pi\kappa}4\Big)>0.03270-0.03162=0.00108
+\]
+for finite $T$. Lemma~\ref{lem:first} covers $T=\infty$ because $H_4>0$.
+
+\subsection{Two classes}
+Here $M=8$ and $h(y)+1=8y(1-y)+y^8$. The first term is concave and the second is nonnegative, so both signs of the oscillation can be kept. Define
+\[
+ B(z)=8z\int_z^\infty f(x)(1-f(x))\frac{\dd x}{x^2}\quad(z>0),\qquad B(0)=0 .
+\]
+Jensen and Fubini bound the tail in \eqref{eq:first} from below by $\E B(TY)/T$. We claim
+\begin{equation}\label{eq:B}
+ -0.58<B(\pi)<-0.57,\qquad B(z)\ge B(\pi)-\tfrac1{20}\quad(z\ge0).
+\end{equation}
+The integral of $f(1-f)/x^2$ over $(0,\infty)$ is $\pi(a_2-a_1)/2=\pi/12$ for the uniform law. Its part up to $\pi$ is
+\[
+ \sum_{j\ge1}(-1)^j\Big(\frac1{(2j+1)!}-\frac{2^{2j+1}}{(2j+2)!}\Big)\frac{\pi^{2j-1}}{2j-1}.
+\]
+Sixteen terms with the first omitted terms as error give $B(\pi)=-0.57616077362528\ldots$. For the second claim put $b=-B(\pi)$.
+\begin{itemize}
+\item On $[0,\pi]$ the added integrand is nonnegative, so $B(z)\ge(z/\pi)B(\pi)\ge B(\pi)$.
+\item Let $z=\pi(1+v)$, $0\le v\le\frac12$. Between $\pi$ and $z$ use $-\sin x\ge2(x-\pi)/\pi$. Then
+\[
+ B(z)-B(\pi)\ge-bv+\frac{8v^2}{\pi(1+v)}\ge-\frac{3\pi(0.58)^2}{64}>-\frac1{20}.
+\]
+\item For $\frac12\le v\le1$ keep only the gain through $3\pi/2$. Then $B(z)-B(\pi)\ge-0.58v+8(1+v)/(9\pi)$, which is linear and exceeds $-1/20$ at both endpoints.
+\item For $z\ge2\pi$ integrate $\sin x/x^3$ by parts for the bound $2/z^3$, and use $\int_z^\infty x^{-4}\dd x=1/(3z^3)$. Then $B(z)\ge-56/(3z^2)>B(\pi)$.
+\end{itemize}
+With $G_{2,8}(U)=25/1134$,
+\[
+ \pi H_2=\frac{\pi^2}2G_{2,8}(U)-B(\pi)-\pi\int_\pi^\infty f(x)^8\frac{\dd x}{x^2}
+ \ge\frac{\pi^2}2\cdot\frac{25}{1134}-B(\pi)-\frac1{9\pi^8}>0 .
+\]
+For finite $T$, \eqref{eq:first} and \eqref{eq:B} give
+\[
+ \frac{T\pi}2G_{2,8}\ge\frac{\pi^2}2\cdot\frac{25}{1134}-\frac1{20}-\frac1{9\pi^8}>0.0587 .
+\]
+For $T=\infty$ use Lemma~\ref{lem:first} with $H_2>0$.
+
+\subsection{Six or more classes}\label{sec:six}
+Put $v=-\log f(u)$ on $(0,\pi)$, $u=u(v)$, and $P(v)=h(e^{-v})$. By \eqref{eq:lobe}, $H_K=\int_0^\infty P'(v)\,u(v)^{-1}\dd v$. We first show
+\begin{equation}\label{eq:inv}
+ \Big|\frac{\sqrt{6v}}{u(v)}-1-\frac v{10}\Big|\le\frac{v^2}{32}\qquad(v>0).
+\end{equation}
+
+\emph{Lower side.} Put $x=u^2/6$. Euler's sine product gives $v\ge x+x^2/5$ from the first two terms of the logarithm. Let $p=1+v/10-v^2/32$. If $p\le1$ there is nothing to prove, because $v\ge x$. Otherwise $v<16/5$ and $p^2\le1+v/5-21v^2/400$, so $p^2(p^2-1)\le(1+v/5)(v/5-21v^2/400)\le v/5$. This says that $x+x^2/5\ge v$ at $x=v/p^2$. So the actual $x$ is at most $v/p^2$.
+
+\emph{Upper side.} Put $\bar q=1+v/10+v^2/32$ and $\omega=\sqrt{6v}/\bar q$. For all $\omega\ge0$, $f(\omega)\ge1-\omega^2/6+\omega^4/120-\omega^6/5040$. The polynomial
+\[
+ \Big(\bar q^6-v\bar q^4+\frac3{10}v^2\bar q^2-\frac3{70}v^3\Big)\sum_{j=0}^4\frac{v^j}{j!}-\bar q^6
+\]
+has zero coefficients in degrees $0$--$2$ and positive coefficients in degrees $3$--$16$, by exact expansion over the rationals. Hence $f(\omega)\ge e^{-v}>0$. Since $\omega$ is continuous in $v$ and starts at zero it never reaches $\pi$. Therefore $\omega\le u(v)$, which proves \eqref{eq:inv}.
+
+Now measure all terms in units of $\sqrt KH_K$ and put $\nu=\sqrt{5/6}$. The bounds below hold for every $K\ge6$. By gamma integration the constant term of \eqref{eq:inv} contributes
+\[
+ \sqrt{\pi K/6}\Big[\frac Mq-\sqrt M\Big]>\frac{\sqrt{\pi/6}}4>0.1809,
+\]
+since $M-q^2>1$ by \eqref{eq:normal} and so $M/q-\sqrt M>1/(2\sqrt M)$. The linear term is negative with magnitude
+\[
+ \frac{\sqrt{\pi/6}}{20}\sqrt K\Big[M\Big(\frac1{\sqrt{K-1}}-\frac1{\sqrt K}\Big)+\frac1{\sqrt M}\Big]
+ \le\frac{\sqrt{\pi/6}}{20}\Big[\frac4{\nu(1+\nu)}+\sqrt{6/23}\Big]<0.1014 .
+\]
+For the remainder, $P'(v)=Me^{-(K-1)v}\{1-K(1-e^{-v})-e^{-3Kv}\}$, and the brace lies in $[-(K-1)v,1]$. Its absolute value is at most $1+(K-1)v$, so the remainder costs at most
+\[
+ \frac{\sqrt KM}{32\sqrt6\,(K-1)^{5/2}}\big[\Gamma(\tfrac52)+\Gamma(\tfrac72)\big]
+ \le\frac{21\sqrt{\pi/6}}{8\cdot32}\cdot\frac4{6\nu^5}<0.0625 .
+\]
+Finally $h(\phi)+1\ge-\epsilon_K(\kappa)$ by \eqref{eq:floor}, where
+\begin{equation}\label{eq:eps}
+ \epsilon_K(c)=(4K-1)(1+c)c^{K-1}+c^{4K-1}.
+\end{equation}
+In the same units the tail of \eqref{eq:first} costs at most $\sqrt K\epsilon_K(\kappa)/\pi\le\sqrt6\,\epsilon_6(\kappa)/\pi<0.0119$, since successive ratios are at most $\sqrt{7/6}\,(27/23)\kappa<1$. The unrounded enclosures leave a margin greater than $0.0052$. The same margin shows $H_K>0$, so $T=\infty$ is covered.
+
+This proves sufficiency in Theorem~\ref{th:uni} for $K=2$, for $K=3$ and $K=5$, for $K=4$, and for all $K\ge6$. Necessity at $K=2$ follows from $G_{2,7}(U)<0$ and \eqref{eq:mon}. Necessity for $K\ge3$ is the triangular statement, proved in Section~\ref{sec:lower}. No positive lower bound proportional to $\E|X|$ is possible: if $Y$ is a Bernoulli variable with small mean $p$, then $G_{K,M}/\E|X|=M(M-2K+1)p/3+O_{K,M}(p^2)$.
+
+\section{All symmetric laws: three frequency scales}\label{sec:reduce}
+We now drop unimodality and prove sufficiency in Theorem~\ref{th:main}. The reduction again uses layers, but only the dilations by $2$ and $3$. By \eqref{eq:mon} we may fix $M=4K-1$, $K\ge3$. Assume either that $K$ is odd or that $\phi\ge0$. Set
+\[
+ \theta(t)=\min\{\arccos\phi(t),\pi/2\},\qquad F(a)=h(\cos a),\quad 0\le a\le\pi/2 .
+\]
+For odd $K$ and $0\le z\le1$,
+\begin{equation}\label{eq:oddsign}
+ h(-z)+1=z^{K-1}\{M(1+z)-z^{M-K+1}\}\ge0 .
+\end{equation}
+Since $h(0)=-1$, replacing a negative value of $\phi$ by zero gives
+\begin{equation}\label{eq:cap}
+ \frac{\pi}{2}G_{K,M}\ge\int F(\theta(t))\dd\mu(t).
+\end{equation}
+This is the sole use of odd parity in this section. If $\phi\ge0$, equality holds for either parity.
+
+\begin{lemma}[Angular inequality]\label{lem:angle}
+For $k=2,3$, $\theta(kt)\le k\theta(t)$.
+\end{lemma}
+\begin{proof}
+If $k\theta(t)\ge\pi/2$ the cap suffices. Otherwise $y_0=\phi(t)>\cos(\pi/(2k))$. Write $Y=\cos(tX)$, so $\E Y=y_0$ and $\phi(kt)=\E T_k(Y)$ for the Chebyshev polynomial $T_k$. The differences between $T_k(y)$ and its tangent at $y_0$ are
+\[
+ 2(y-y_0)^2\quad(k=2),\qquad
+ 4(y-y_0)^2(y+2y_0)\quad(k=3).
+\]
+Both are nonnegative on $[-1,1]$ in their respective cases. Taking expectations gives $\phi(kt)\ge T_k(y_0)=\cos(k\theta(t))$. Apply the decreasing arccosine.
+\end{proof}
+
+The doubling inequality is a classical positive-definite bound \cite[eq.~(8)]{PS}. More generally, the unit vectors $v_t=(\cos(tX),\sin(tX))$ in real $L^2$ have inner product $\phi(t-s)$ at $s,t$. The triangle inequality for angular distance \cite[\S3]{Sch} along $v_0,v_t,\ldots,v_{kt}$ gives the uncapped inequality for all positive integers $k$. Capping preserves it.
+
+\subsection{A signed integral under a first moment}
+Use strict superlevel sets $V(a)=\mu\{t:\theta(t)>a\}$, allowing mass at the cap. The estimates
+\[
+ 2\theta(t)^2/\pi^2\le 1-\cos\theta(t)\le 1-\phi(t)
+\]
+give $\int\theta^2\dd\mu<\infty$ by the case $m=1$ of the Fourier formula. Hence $V(a)<\infty$ for $a>0$. Since $F(0)=0$ and $|F'(a)|\le\norm{h'}a$ on this interval, Tonelli gives
+\[
+ \int_0^{\pi/2}|F'(a)|V(a)\dd a
+ \le\norm{h'}\int_0^{\pi/2}a V(a)\dd a
+ =\tfrac12\norm{h'}\int\theta^2\dd\mu<\infty .
+\]
+Signed Fubini now yields $\int F(\theta)\dd\mu=\int_0^{\pi/2}F'(a)V(a)\dd a$. No local variance expansion of $\phi$ enters.
+
+Lemma~\ref{lem:angle} implies $\theta(t)>ka\Rightarrow\theta(t/k)>a$. The substitution $t=ku$ gives $V(ka)\le V(a)/k$. Define $s=\sqrt K a$, $A=\pi\sqrt K/2$ and $\sigma(s)=a V(a)$ for $s>0$. Then
+\begin{equation}\label{eq:density}
+ 0\le\sigma\in L^1(0,\infty),\qquad \sigma|_{[A,\infty)}=0,\qquad
+ \sigma(ks)\le\sigma(s)\quad(k=2,3).
+\end{equation}
+Indeed $\int\sigma=\sqrt K\int a V(a)\dd a$. The small-frequency argument in Section~\ref{sec:first} gives a compact interval away from zero on which $\theta$ has positive minimum. Thus $\sigma$ is positive for all sufficiently small $s>0$.
+
+\subsection{The kernel and its two signs}
+With $y=\cos a$ define, for $0<s<A$,
+\begin{align}
+ p_K(s)&=\frac{F'(a)}{Ka}
+ =\frac{M}{K}\frac{\sin a}{a}y^{K-2}g_K(y),&
+ g_K(y)&=1-K(1-y)-y^{3K} .\label{eq:kernel}
+\end{align}
+Set $p_K=0$ for $s\ge A$. The exponent is $M-K+1=3K$. The kernel is bounded and $O(s^2)$ near zero. We have reduced \eqref{eq:cap} to
+\begin{equation}\label{eq:reduce}
+ \frac{\pi}{2}G_{K,M}\ge\sqrt K\int_0^\infty p_K(s)\sigma(s)\dd s .
+\end{equation}
+
+The function $g_K$ is concave on $[0,1]$, with $g_K(1)=0$ and $g_K'(1)=-2K$. At $s=1$, $K(1-y)\le1/2$ and $y^{3K}\le e^{-3/2}$ since $\tan a\ge a$ implies $\cos a\le e^{-a^2/2}$. At $s=2$, $K(1-y)\ge 2-2/(3K)>1$ by the cosine series. Concavity between the first point and 1, and the positive secant slope between the two points, imply
+\begin{equation}\label{eq:sign}
+ p_K(s)>0\quad(0<s\le1),\qquad p_K(s)<0\quad(2\le s<A).
+\end{equation}
+
+\section{Two certificates for strict positivity}\label{sec:cert}
+We prove positivity for every $\sigma$ satisfying \eqref{eq:density} that is nonzero in $L^1$. This enlarges the class of tests because we discard all other restrictions on characteristic functions. Write $s_1=13/10$, $y=\log_2s$, $L=\log_2 3$ and
+\begin{align*}
+ S_K(s)&=\sum_{j\ge0}2^{-j}s\,p_K(2^{-j}s),&
+ (\Pi f)(y)&=\sum_{j\in\mathbb Z}2^js\,f(2^js),\qquad P_K=\Pi p_K .
+\end{align*}
+The small-scale terms for $p_K$ are $O((2^js)^3)$ and the large-scale terms terminate. Thus $P_K$ is absolutely convergent and 1-periodic by reindexing. Write $\Delta_LQ(y)=Q(y+L)-Q(y)$.
+
+\begin{lemma}[Two dilations]\label{lem:cert}
+Suppose a bounded measurable real 1-periodic $Q$ satisfies
+\begin{align}
+ P_K(y)-\Delta_L Q(y)&>0 &&(y\in\R),\tag{C}\label{eq:C}\\
+ S_K(s)-2\sup_y|Q(y)|&>0 &&(s_1/3\le s<s_1).\tag{B}\label{eq:Bcert}
+\end{align}
+Then $\int_0^\infty p_K\sigma>0$ for every nonzero $\sigma$ as above.
+\end{lemma}
+\begin{proof}
+Let $c=\sup_y|Q(y)|$ and define
+\[
+ D(s)=\frac{c+Q(\log_2s)}s\ind_{[s_1,2s_1)}(s),\qquad
+ p_*(s)=p_K(s)-3D(3s)+D(s).
+\]
+As $D$ is nonnegative and bounded, substitution gives
+\[
+ \int p_K\sigma-\int p_*\sigma
+ =\int_0^\infty D(s)[\sigma(s/3)-\sigma(s)]\dd s\ge0 .
+\]
+Let $S_*$ be the sum defining $S_K$ with $p_*$ in place of $p_K$. A descending dyadic orbit from $s$ meets $[b,2b)$ exactly once if $s\ge b$, and never otherwise. By periodicity,
+\[
+ S_*(s)=S_K(s)-(c+Q(y+L))\ind_{\{s\ge s_1/3\}}
+                +(c+Q(y))\ind_{\{s\ge s_1\}} .
+\]
+Below $s_1/3$ every term of $S_K$ is positive. Up to $s_1$ the loss is at most $2c$, covered by \eqref{eq:Bcert}. For $s\ge s_1$ the omitted terms at $2s,4s,\ldots$ are nonpositive by \eqref{eq:sign}, so $S_K(s)\ge P_K(y)$. Now \eqref{eq:C} applies. Thus $S_*(s)>0$ everywhere on the positive ray.
+
+To justify strictness with possibly unbounded $\sigma$, fix $B>0$ and set $\sigma_B=\min(\sigma,B)$. For $1\le s<2$ write $r_j=\sigma_B(2^js)$ and $F_j=S_*(2^js)$. Partitioning into dyadic annuli gives terms $r_j(F_j-F_{j-1})$. Summation by parts gives
+\begin{equation}\label{eq:parts}
+ \int_0^\infty p_*(s)\sigma_B(s)\dd s
+ =\int_1^2\sum_{j\in\mathbb Z}(r_j-r_{j+1})F_j\,\frac{\dd s}{s}.
+\end{equation}
+Indeed $r_j$ eventually vanishes at the upper end, and at the lower end $r_j\le B$, $F_j=O(2^{3j})$. The original sum is absolutely integrable since $\int |p_*|\sigma<\infty$. At least one annulus meets $\{\sigma>0\}$ in positive measure. On the corresponding set in $[1,2)$ some $r_j$ is positive and the sequence eventually falls to zero, so a strict drop occurs. Every term on the right is nonnegative, and the integral is strictly positive.
+
+For $x\ge y\ge0$ we have the exact identity
+\[
+ \min(x,B)-\min(y,B)=\int_0^B\ind_{\{y<v\le x\}}\dd v .
+\]
+Thus each difference on the right of \eqref{eq:parts} is nondecreasing in $B$. This preserves the positive lower bound for any fixed truncation as $B\to\infty$. The signed left side converges by domination by $\norm{p_*}\sigma$. This proves the claim.
+\end{proof}
+
+\subsection{Piecewise linear tests}
+For small $K$ we use bounded nonnegative piecewise linear functions $g_2,g_3$ on $[0,A]$, extended by zero. It suffices that
+\begin{equation}\label{eq:PL}
+ R_K(s)=p_K(s)-\sum_{k=2,3}\big[g_k(s)-g_k(s/k)/k\big]>0
+ \qquad(0<s<A).
+\end{equation}
+Indeed a change of variable gives
+\[
+ \int p_K\sigma=\int R_K\sigma+
+ \sum_{k=2,3}\int_0^\infty g_k(s)[\sigma(s)-\sigma(ks)]\dd s>0.
+\]
+The first integral is strictly positive and each correction is nonnegative. Neither test requires a uniform lower bound as $s\downarrow0$.
+
+\section{Verification of the upper bound}\label{sec:bounds}
+All decimal endpoints in inequalities below are exact rational bounds. The companion \code{verify_arb.py} checks the numerical certificates with 140-bit Arb balls. A comparison passes only if the enclosing intervals certify it. For a Taylor expansion at an interval of centers, coefficient $j$ encloses the $j$th derivative divided by $j!$. We give the mesh sizes, omitted tails and error allowances so that the certificate can be checked independently of the search that produced it.
+
+\subsection{Finite cases}
+For $3\le K\le6$, let $h_0=A/n$. The two rows of the stored array give candidate ordinates at $ih_0$, $0\le i\le n$. Read each binary64 entry $v$ as an exact rational and use $2^{-40}\max(0,\operatorname{round}(2^{40}v))$. Only the ordinates need be rational. The arrays have shape $2\times(n+1)$ and all entries must be finite. Both functions vanish through node $i_0$, with $i_0h_0<1$, so \eqref{eq:sign} covers the initial interval.
+
+On every subsequent cell, the correction in \eqref{eq:PL} is affine because the breakpoints of $g_k(s/k)$ are multiples of $kh_0$. If $i=kj+b$, $0\le b<k$, the node value of $g_k(s/k)/k$ is $[(k-b)g_k(jh_0)+b g_k((j+1)h_0)]/k^2$. The chord bound gives
+\[
+ \inf_{[ih_0,(i+1)h_0]}R_K\ \ge\
+ \min_{\ell=i,i+1} R_K(\ell h_0)-\frac{h_0^2}{8}
+ \sup_{[ih_0,(i+1)h_0]}|p_K''|.
+\]
+Eight subintervals enclose the curvature on each full chord, using the interior formula up to $A$ and $p_K(A)=0$. The resulting strict lower bounds apply only after the initial cells.
+\[
+\begin{array}{crrcc}
+\toprule
+ K&M& n&i_0&\text{Lower bound on }[i_0h_0,A]\\
+\midrule
+3&11&960&3&0.0002538\\
+4&15&480&4&0.0025124\\
+5&19&480&3&0.0017533\\
+6&23&480&3&0.0017823\\
+\bottomrule
+\end{array}
+\]
+
+For $7\le K\le100$ take $Q(y)=2\re(q_K e^{2\pi i y})$. The 94 pairs in \code{MODES}, divided by $10^8$, give the real and imaginary parts of $q_K$ in increasing order of $K$. For \eqref{eq:C} retain $-12\le j\le3$ on $0\le y\le1$. Smaller arguments omitted from the sum contribute positively. Larger ones exceed $A\le5\pi<16$. Compute $sp_K(s)$ using $1-\cos a=2\sin^2(a/2)$. At a cell meeting $A$, take the interval hull of the analytic coefficients and zero. This is valid through order two because the factor $\cos^{K-2}a$ vanishes to order at least five.
+
+For the truncated difference in \eqref{eq:C}, subtract the curvature bound on 160 closed cells divided by $8\cdot800^2$ from the minimum at 801 equally spaced nodes. For \eqref{eq:Bcert} evaluate $-12\le j\le0$ on 400 cells of $y=\log_2s_1-Lv$, $0\le v\le1$, and subtract $4|q_K|$. Across all 94 cases the respective surpluses exceed $0.00058645$ and $0.06211$. The smallest certified bounds occur at $K=100$ and $K=7$, respectively. At $K=7$ the first exceeds $0.00224198$.
+
+\subsection{A periodized limit for all larger class counts}
+Let $x=1/K\le1/101$, $r=s^2$, $z=xr$, and define
+\[
+ A_0(z)=\frac{\log\cos\sqrt z}{z},\qquad
+ B_0(z)=\frac{\sin\sqrt z}{\sqrt z},\qquad
+ C_0(z)=\frac{1-\cos\sqrt z}{z}
+\]
+with removable values at zero. For $s<A$, \eqref{eq:kernel} becomes
+\begin{equation}\label{eq:model}
+ (4-x)B_0(z)\big[e^{(1-2x)rA_0(z)}(1-rC_0(z))-e^{(4-2x)rA_0(z)}\big].
+\end{equation}
+Use $p_K=p_\infty+xd_0+x^2\eta_x$ on the whole ray. Beyond the cutoff this identity defines the residual with $p_K=0$ and avoids continuation of the logarithm. Expanding $A_0=-1/2-z/12+O(z^2)$, $B_0=1-z/6+O(z^2)$ and $C_0=1/2-z/24+O(z^2)$ gives
+\begin{align*}
+ p_\infty(s)&=(4-2r)e^{-r/2}-4e^{-2r},\\
+ d_0(s)&=e^{-r/2}(r^3/6-11r^2/6+23r/6-1)
+          +e^{-2r}(4r^2/3-10r/3+1).
+\end{align*}
+Gaussian moments give $\int_0^\infty p_\infty=0$ and $\int_0^\infty d_0=\sqrt{\pi/2}/24$. Thus the limiting periodization has zero mean. We first cancel it exactly, leaving the positive first-order term to dominate the remainder.
+
+\subsubsection*{Solving the difference equation}
+For $m\in\mathbb Z$ let $t_m=2\pi m/\log2$. The series $\Pi p_\infty$ converges locally uniformly by the small-argument order and Gaussian decay. Unfolding its Fourier coefficient in the basis $e^{2\pi imy}$ gives
+\[
+ c_m=\frac1{\log2}\int_0^\infty p_\infty(s)s^{-it_m}\dd s,\qquad
+ J(t)=\int_0^\infty e^{-s^2/2}s^{-it}\dd s
+ =2^{(-1-it)/2}\Gamma((1-it)/2).
+\]
+The $s^2$ moment is $(1-it)J(t)$ and the second Gaussian gives $2^{it-1}J(t)=J(t)/2$ at the harmonics. Thus $c_m=2it_mJ(t_m)/\log2$, $c_0=0$. Gamma reflection gives $|J(t)|^2=\pi/(2\cosh(\pi t/2))$. Define
+\[
+ Q_\infty(y)=\sum_{m\ne0}\frac{c_m e^{2\pi imy}}{e^{2\pi imL}-1}.
+\]
+For $m\ge1$ take $n$ nearest to $mL$. The integers $3^m,2^n$ differ by at least one. Dividing the larger by the smaller gives a ratio at least $1+3^{-m}$. By concavity of $\log_2(1+v)$ on $[0,1]$,
+\[
+ |mL-n|\ge\log_2(1+3^{-m})\ge3^{-m},\qquad
+ |e^{2\pi imL}-1|\ge4|mL-n|\ge4\cdot3^{-m}.
+\]
+Also $|c_m|\le 4\pi\sqrt\pi\,m e^{-\pi^2m/(2\log2)}/(\log2)^2
+ <46.4m e^{-7.1194m}$. Negative modes follow by conjugacy. With $w=3e^{-7.1194}$, both signs from $m=3$ contribute at most
+\[
+ 23.2\sum_{m\ge3}m w^m=23.2\,w^3(3-2w)/(1-w)^2 .
+\]
+Evaluating the first two pairs separately gives $\norm{Q_\infty}<0.03902$. Absolute uniform convergence and uniqueness of Fourier coefficients give a continuous real solution $\Delta_L Q_\infty=\Pi p_\infty$.
+
+\subsection{Differentiated tails and the large-argument bound}\label{sec:tails}
+We bound the second-order residual $\eta_x$ first for $s\le8$ and then for $s\ge8$.
+\subsubsection*{Taylor enclosures for $s\le8$}
+The Euler product for cosine yields
+\[
+ -A_0(z)=\sum_{n\ge1} \alpha_n z^{n-1},\qquad
+ \alpha_n=\frac{(4^n-1)\zeta(2n)}{n\pi^{2n}}\le2(0.41)^n.
+\]
+For coefficient $j=0,1,2$ in the Taylor variable $x$, an omitted term is bounded by
+\[
+ 2(0.41)^n\binom{n-1}{j}r^j z^{n-1-j}.
+\]
+After $n=150$ the ratio of successive majorants is below $1/2$ even at $z=1$. For $r\le65$, $z\le0.64$ twice the first omitted majorant is below $10^{-75}$ at all three orders. These slightly enlarged ranges cover the interval evaluations since $64/101<0.64$. For ordinary $z$ derivatives on $[0,1]$, replace $r^j$ by $j!$ in the majorant. The tails then lie below $10^{-40}$.
+
+The power series of $B_0,C_0$ have coefficients $(-1)^n/(2n+1)!$ and $(-1)^n/(2n+2)!$. From power 40 the successive majorants again decrease by at least a factor of two. The common tail bound $2\binom{40}{j}65^j/81!$ is below $10^{-28}$. After polynomial evaluation the verifier adds a separate symmetric error ball of radius $10^{-28}$ to \emph{each} of the three coefficients for each function. On four equal closed cells covering $[0,1/101]$ it evaluates \eqref{eq:model} through order two. Taylor's theorem bounds $|\eta_x|$ by the maximum absolute second coefficient over these cells, already including the factor $1/2$.
+
+\subsubsection*{An envelope for $s\ge8$}
+We claim, including the cutoff,
+\begin{equation}\label{eq:eta}
+ |\eta_x(s)|\le33s^{10}e^{-0.49s^2}.
+\end{equation}
+First suppose $r\ge64$ and $xr\le1$. Throughout the segment from zero to $x$ factor \eqref{eq:model} as $(4-x)B_0(z)UW$, where
+\[
+ U=e^{(1-2x)rA_0(z)},\quad V=e^{3rA_0(z)},\quad W=1-rC_0(z)-V .
+\]
+We have $A_0\le-1/2$, $U\le e^{-0.49r}$ and $0<V\le1$. Summing the positive series for $-A_0$ and its derivatives at 1 with the preceding tails gives
+\[
+ |A_0|\le0.62,\qquad |A_0'|\le0.17,\qquad |A_0''|\le0.15.
+\]
+The alternating factorial series give $|B_0^{(j)}|\le1$, $|C_0^{(j)}|\le1/2$ in $z$, $0\le j\le2$. Now write $F=\log U$, $J=\log V$ with derivatives in $x$. Direct differentiation gives
+\begin{align*}
+ |F'|/r^2&\le1.24/r+0.17,& |F''|/r^4&\le0.68/r^2+0.15/r,\\
+ |J'|/r^2&\le0.51,& |J''|/r^4&\le0.45/r.
+\end{align*}
+Since $(e^F)''=(F''+(F')^2)e^F$, the derivatives of $U,V$ through order two are bounded by their values times $r^{2j}$. Also $|W|\le1+r/2\le r$ and
+\[
+ |W^{(j)}|\le r^{j+1}/2+r^{2j}\le r\,r^{2j}\qquad(j=1,2).
+\]
+The four absolute factor bounds are therefore $4,1,e^{-0.49r},r$, each multiplied by $r^{2j}$ at order $j$. The second derivative has $4^2$ ordered placements. Taylor's theorem gives $|\eta_x|\le(16/2)4r^5e^{-0.49r}=32r^5e^{-0.49r}$.
+
+If $xr>1$, use $1/x<r$ directly. Below $A$, $0\le\cos^{3K}a\le1$ and $K(1-\cos a)\le r/2$, giving $|p_K|\le4(1+r/2)e^{-0.49r}$. Above $A$ this remains true by the zero extension. The explicit formulas give $|p_\infty|\le4r e^{-r/2}$ and $|d_0|\le12r^3e^{-r/2}$. Consequently
+\[
+ |\eta_x|\le(8r^3+12r^4)e^{-0.49r}\le33r^5e^{-0.49r}.
+\]
+This proves \eqref{eq:eta} without differentiating through the cutoff.
+
+\subsection{Putting the bounds together}
+Use $Q=Q_\infty+xQ_1$, with $Q_1(y)=2\re(q_1e^{2\pi iy})$ and $q_1=(47010-126369i)/10^6$. Set
+\[
+ m=\inf_y(\Pi d_0-\Delta_LQ_1)(y),\quad
+ D_0=\sup_y(\Pi|d_0|)(y),\quad
+ E=\sup_{K\ge101,\,y}(\Pi|\eta_{1/K}|)(y).
+\]
+Let $S_\infty$ denote the downward sum for $p_\infty$ and $S_0$ its minimum on $[s_1/3,s_1]$. The following details account for all scales in these four bounds.
+
+\begin{itemize}
+\item For $E$, split $[0,1]$ into 600 closed cells in $y$. Sum the enclosures of $s|\eta_x(s)|$ at $s=2^{y+j}$, $-6\le j\le2$. For $j<-6$ the weights sum to at most $1/32$ and $s\le1/64$, so use the same Taylor enclosure on $[0,1/64]$ times $1/32$. For $j\ge3$, $s^{11}e^{-0.49s^2}$ is decreasing and the doubling ratio is at most $2^{11}e^{-3(0.49)64}$. Hence the upper tail costs at most
+\[
+ \frac{33\cdot8^{11}e^{-0.49\cdot64}}{1-2^{11}e^{-3(0.49)64}} .
+\]
+\item For $m,D_0$ use 16,000 closed cells and $-12\le j\le3$. Below these scales the weights sum to at most $1/2048$, with arguments at most $1/4096$. Above them, $12s^7e^{-s^2/2}$ from $s=16$ has doubling ratio at most $2^7e^{-384}$ and summed bound below $10^{-20}$. Subtract $\sup_{[0,1/4096]}|d_0|/1000+10^{-20}$ from the signed lower bound and add it to the absolute upper bound.
+\item For $S_0$ use 600 cells in $y=\log_2s_1-Lv$, $0\le v\le1$, and twelve terms beginning at $s$. The omitted terms are positive since $1-r/2-e^{-3r/2}>0$ for $0<r\le1$ by concavity and the endpoint values.
+\end{itemize}
+The outward comparisons give
+\begin{align*}
+ m&>0.07025,& D_0&<2.166,& E&<3.772,\\
+ S_0&>0.2813,& \norm{Q_\infty}&<0.03902,& \norm{Q_1}&<0.270.
+\end{align*}
+Let $\mathcal C,\mathcal B$ be the infima of the left sides of \eqref{eq:C}, \eqref{eq:Bcert}, respectively. Exact cancellation of the leading periodization and absolute control of both downward errors give
+\begin{align*}
+ \mathcal C/x&\ge m-E/101>0.0329034,\\
+ \mathcal B&\ge S_0-D_0/101-E/101^2-2(0.03902+0.270/101)>0.176098 .
+\end{align*}
+Since $x>0$, Lemma~\ref{lem:cert} applies for every finite $K\ge101$. Together with the finite certificates, \eqref{eq:reduce} and \eqref{eq:mon} prove sufficiency in Theorem~\ref{th:main} and Corollary~\ref{cor:even}(a). The $\{2,3\}$ certificates here do not cover $K=2$ under $\phi\ge0$. In particular $p_2(A^-)\ne0$, so the endpoint convention used for \eqref{eq:PL} would require revision.
+\subsection{A floor in place of nonnegativity}\label{sec:cffloor}
+We prove sufficiency in Corollary~\ref{cor:even}(b). Let $K\ge6$ be even, $M=4K-1$ and $\phi\ge-c$. The angular inequality needs no unimodality, so the layer construction above applies to $\theta=\min\{\arccos\phi,\pi/2\}$ unchanged. What is lost is \eqref{eq:cap}, by at most $\epsilon_K(c)$ from \eqref{eq:eps} at frequencies with $\phi<0$, where $\theta$ is at its cap.
+
+Let $\omega\ge0$ be bounded, measurable and supported in $(0,A)$ with $\int_0^As\,\omega(s)\dd s\ge\epsilon_K(c)$, and put $\widetilde p=p_K-\omega$. Since $s\,p_K(s)\dd s=F'(a)\dd a$, for every $t$
+\[
+ \int_0^{\sqrt K\theta(t)}s\,\widetilde p(s)\dd s
+ =h(\max(\phi(t),0))-\int_0^{\sqrt K\theta(t)}s\,\omega(s)\dd s\ \le\ h(\phi(t)).
+\]
+For $\phi<0$ the whole correction is present and covers the loss. For $\phi\ge0$ the correction only lowers the left side. Integrating over $\mu$ gives $\frac\pi2G_{K,M}\ge\sqrt K\int\widetilde p\,\sigma$. It suffices to certify $\widetilde p$.
+
+\emph{Six classes.} Take $c=0.2174$, keep the functions $g_2,g_3$ of the table above and let $R=R_6>0$ be the residual in \eqref{eq:PL}. Put $\omega=\frac{199}{200}R$ on $(0,A)$. The residual for $\widetilde p$ is then $R/200>0$, so \eqref{eq:PL} holds. With $J_k(b)=\int_0^bs\,g_k(s)\dd s$ and $\int_0^As\,p_6=-1$,
+\[
+ \int_0^As\,R(s)\dd s=-1+\sum_{k=2,3}\big[kJ_k(A/k)-J_k(A)\big]>0.013718,
+\]
+an exact sum over cells. A cell of width $\ell$ with ordinates $v_i,v_{i+1}$ contributes $\ell^2[(3i+1)v_i+(3i+2)v_{i+1}]/6$. Since $\epsilon_6(0.2174)<0.013598$, the required inequality holds with slack above $5.1\cdot10^{-5}$.
+
+\emph{Eight or more classes.} The larger floor $c=\kappa=2/9$ is allowed. Put $\omega(s)=\epsilon_K(\kappa)\ind_{[2,4)}(s)/(2s)$. This lies inside $(0,A)$ since $A>4$, and $\int s\,\omega=\epsilon_K(\kappa)$. Each dyadic orbit meets $[2,4)$ once, so the left side of \eqref{eq:C} drops by exactly $\epsilon_K(\kappa)/2$. The sums in \eqref{eq:Bcert} and the signs in \eqref{eq:sign} are preserved. For $8\le K\le100$ the drop is at most $\epsilon_8(\kappa)/2<0.000508$, below the common surplus $0.00058645$. For $K\ge101$, $K\epsilon_K(\kappa)/2$ decreases and is below $1.2\cdot10^{-61}$, against the surplus $0.0329034$ of $K\mathcal C$.
+
+\emph{Unimodal laws.} The first minimizer of $f$ lies in $(4.4934,4.4935)$, since $x\cos x-\sin x$ increases on $(\pi,2\pi)$ and changes sign there. At the minimizer $f(x)=\cos x\ge\cos(4.4934)>-0.2174$. Beyond $2\pi$ the bound $1/x$ suffices. So every symmetric unimodal law has $\phi\ge-0.2174$, which gives a second proof of Theorem~\ref{th:uni} for even $K\ge6$.
+
+\section{Why the Gaussian count fails: a triangular law}\label{sec:lower}
+We prove the triangular statement of Theorem~\ref{th:uni}. Fix $K\ge3$, now with $M=4K-2$. For $X=U_1+U_2$ the characteristic function is $\phi(t)=(\sin t/t)^2$. On $(0,\pi)$ put
+\[
+ u^2=-2\log(\sin t/t),\qquad \omega(u)=\frac1{t(u)}-\frac1{\sqrt3\,u},
+ \qquad H(u)=h(e^{-u^2}) .
+\]
+The derivative of $u^2$ in $t$ is $2(1/t-\cot t)>0$ since $(\sin t-t\cos t)'=t\sin t>0$. Thus $u$ increases from zero to infinity. The definition of $\omega$ separates the Gaussian approximation near zero from the shape of the triangular characteristic function.
+
+\subsection{An exact decomposition}
+At zero, $u\sim t/\sqrt3$, $H=O(u^4)$ and $H'=O(u^3)$ since $h(1)=h'(1)=0$. At infinity $H\to-1$, $t\to\pi$ and $H'$ decays exponentially in $u^2$ times $u$. Integrating by parts first on compact subintervals gives
+\[
+ \int_0^\pi h(\phi(t))\frac{\dd t}{t^2}
+ =[-H(u)/t(u)]_0^\infty+\int_0^\infty\frac{H'(u)}{t(u)}\dd u
+ =\frac1\pi+\int_0^\infty\frac{H'(u)}{t(u)}\dd u .
+\]
+The boundary term cancels the integral of $-1/t^2$ beyond $\pi$. Integrating $H'(u)/(\sqrt3\,u)$ as a sum of three Gaussians yields
+\begin{align}
+ \frac{\pi}{2}G_{K,M}&=A_G+\int_0^\infty H'(u)\omega(u)\dd u+E_\pi,\label{eq:decomp}\\
+ A_G&=\sqrt{\pi/3}\,[M(\sqrt K-\sqrt{K-1})-\sqrt M],\nonumber\\
+ E_\pi&=\int_\pi^\infty\big[M\phi(t)^{K-1}(1-\phi(t))+\phi(t)^M\big]\frac{\dd t}{t^2}.\nonumber
+\end{align}
+The endpoint estimates show absolute convergence of the weighted derivative integral.
+
+\subsection{A single change of sign}
+With $v=e^{-u^2}$,
+\[
+ H'(u)=2Mu\,v^{K-1}\{1-K(1-v)-v^{3K-1}\}.
+\]
+The bracket is strictly concave in $v\in(0,1)$, vanishes at 1, has derivative $1-2K$ there and is negative at $e^{-4}$. Thus $H'$ changes from positive to negative once, at $u_*\in(0,2)$.
+
+Write $\tau=t^2$ and $u^2=\tau g(\tau)/3$. Euler's sine product gives
+\[
+ g(\tau)=\sum_{j\ge0}\frac{6\zeta(2j+2)}{(j+1)\pi^{2j+2}}\tau^j
+ =1+\tau/30+O(\tau^2),\qquad
+ b(u)=\frac{\omega(u)}u=\frac{\sqrt3(g-1)}{\tau g(\sqrt g+1)}.
+\]
+Every coefficient of $g$ is positive. Hence $\omega>0$ on the whole ray and $b(0+)=\beta=\sqrt3/60$.
+
+We need $b$ increasing only through $u=2$. Set $e(\tau)=(g(\tau)-1)/\tau$ with its removable value at zero. On $[0,7.7]$ retain degrees 0 through 400 in $g$ and 0 through 399 in $e$. For either series the coefficient of degree $j$ is at most $12\pi^{-2j}$. For any tail beginning at $J\ge399$, the value and derivative are respectively bounded by
+\[
+ 12\sum_{j\ge J}0.781^j,\qquad
+ \frac{12}{7.7}\sum_{j\ge J}j\,0.781^j ,
+\]
+each below $10^{-37}$ by geometric summation since $7.7/\pi^2<0.781$. Add independent balls of radius $10^{-25}$ to both the value and the first derivative of each series. On 1,500 closed cells evaluate the linear coefficient of $\log e-\log g-\log(\sqrt g+1)$. This encloses the derivative in $\tau$, including the extension at zero. Combining this with direct evaluation of $\sin t/t$ at $t=\sqrt{7.7}$ yields
+\begin{equation}\label{eq:omega}
+ \min_{0\le\tau\le7.7}\frac{\dd}{\dd\tau}\log\frac{\omega(u)}u>0.02177679,
+ \qquad u^2\big|_{\tau=7.7}>4.09264 .
+\end{equation}
+Consequently $b$ is increasing on $(0,2]$.
+
+\subsection{Uniform estimates and the signed comparison}
+Put $I=\int_0^\infty H'(u)u\dd u$ and $T=\int_2^\infty |H'(u)|u\dd u$. Gaussian integration gives
+\[
+ I=-\frac{\sqrt\pi}{2}\{M[(K-1)^{-1/2}-K^{-1/2}]+M^{-1/2}\}.
+\]
+The difference of inverse square roots is at least $1/(2K^{3/2})$ by integrating the derivative. Thus $-\sqrt K I\ge(\sqrt\pi/2)(2-1/K+1/2)\ge13\sqrt\pi/12>1.920$. For $u\ge2$, $|H'|\le2MK u e^{-(K-1)u^2}$. With $a=K-1$, integrate by parts and use $\int_2^\infty e^{-au^2}\dd u\le e^{-4a}/(4a)$ to get
+\[
+ T\le2MK e^{-4a}\big(1/a+1/(8a^2)\big),\qquad
+ \sqrt K\beta T<0.0006 .
+\]
+For the scaled bound the ratio at successive integers is at most $(4/3)^{3/2}(14/10)e^{-4}<1$, so evaluation at 3 suffices. As $1.920\beta>0.0554$, we have $I+T<0$.
+
+Discard the nonpositive tail after 2. For $u<u_*$, $b(u)\le b(u_*)$ and $H'(u)>0$. For $u_*<u\le2$, both inequalities reverse. Hence
+\begin{equation}\label{eq:middle}
+ \int_0^\infty H'\omega\dd u
+ \le b(u_*)\int_0^2 H'(u)u\dd u
+ =b(u_*)(I+T)\le\beta(I+T)<0 .
+\end{equation}
+The last comparison uses the sign of $I+T$. A lower bound on $b$ alone would give no such comparison across the crossing.
+
+It remains to control the two positive terms in \eqref{eq:decomp}. By \eqref{eq:normal}, $q^2+q^{-2}=M$ and $q^{-2}\le(\sqrt3-\sqrt2)^2<0.112$. Hence
+\[
+ M/q-\sqrt M=\sqrt M(\sqrt{1+q^{-4}}-1)\le\frac{\sqrt M}{2q^4},
+ \qquad
+ \sqrt K A_G\le\sqrt{\pi/3}\frac{K}{(4K-2.112)^2}<0.0315 .
+\]
+The bound decreases for $K\ge3$ by differentiation. Beyond $\pi$ use $\phi(t)\le t^{-2}$ to get
+\[
+ \sqrt K E_\pi\le\sqrt K\left(2\pi^{1-2K}+\frac{\pi^{-2M-1}}{2M+1}\right)<0.0114 .
+\]
+The two successive ratios are bounded by $\sqrt{4/3}\,\pi^{-2}$ and $\sqrt{4/3}\,\pi^{-8}$, respectively. Evaluating at 3 therefore suffices again. Combining the estimates gives
+\[
+ \sqrt K\,\frac{\pi}{2}G_{K,4K-2}
+ <0.0315+0.0114+0.0006-0.0554=-0.0119 .
+\]
+This proves the triangular statement, and with it necessity in Theorem~\ref{th:uni} for $K\ge3$. The witness has $\phi\ge0$, and \eqref{eq:mon} extends strict negativity to every smaller positive $M$. This completes necessity for Corollary~\ref{cor:even} and the odd row of Theorem~\ref{th:main}. The positive witnesses in Section~\ref{sec:first} persist by the same monotonicity, proving the two-sign claim. \hfill$\square$
+\section{Unequal class sizes}\label{sec:weights}
+We prove Theorem~\ref{th:weights} and justify Table~\ref{tab:grid}. Notation is that of \eqref{eq:wgain}: $n=K-1\ge1$, $\lambda_j=|w_j/w_K|$, $S=\sum_j\lambda_jX_j$. When the remaining weights are equal write $\lambda=1/w$. Put $d(t)=1-\phi(t)$, $B_M(d)=[1-(1-d)^M]/M$ and $\kappa=2/9$.
+
+\subsection{Preliminaries}
+Independence and the Fourier formula of Section~\ref{sec:first} give
+\begin{equation}\label{eq:wfour}
+ g_M=\frac2\pi\int\Big[d(t)\prod_{j\le n}\phi(\lambda_jt)-B_M(d(t))\Big]\dd\mu(t).
+\end{equation}
+Averaging over the sign of $X$ turns $\E|X+S|$ into $\E\max(|X|,|S|)$, so
+\begin{equation}\label{eq:loss}
+ \E|X+S|-\E|S|=\E(|X|-|S|)^+=a_1-\E\min(|X|,|S|).
+\end{equation}
+
+\emph{Comparison.} Sums of independent symmetric unimodal variables are symmetric unimodal. Such a law is a mixture of centered uniforms, so the probability of an interval of fixed length is nonincreasing in the distance of its center from zero. Conditioning on the changed term, we see that adding independent symmetric unimodal noise to $S$, or enlarging some $\lambda_j$, lowers $\Prob(|S|\le c)$ for every $c$. By \eqref{eq:loss} it lowers $g_M$. So a guarantee for given weights extends to smaller $\lambda_j$ and to fewer classes. If all $\lambda_j=0$ the threshold is $2$ by strict cancellation. At $M=1$ the triangle inequality excludes a benefit.
+
+\emph{Two coordinates.} Consider
+\[
+ \zeta(t)=f^{-1}(\max(\phi(t),0))\in[0,\pi],\qquad s(t)=\sqrt{\min(d(t),1)}\in[0,1].
+\]
+For both, the ratio to $t$ is nonincreasing. For $\zeta$ this is the dilation step of Lemma~\ref{lem:first}, whose inequality $t\phi'\ge C(\phi)-\phi$ holds wherever $\phi>0$, with continuity at the cap. For $s$ it suffices that $(1-f(x))/x^2$ decreases on $(0,\infty)$, which gives $d(\ell t)\le\ell^2d(t)$ for $\ell\ge1$. On $(0,\pi]$ it is an average over $v\in[0,1]$ of the decreasing functions $(1-\cos vx)/x^2$. Beyond $\pi$ its derivative has the sign of $3f(x)-2-\cos x\le3/\pi-1<0$. Either coordinate may be held at its cap from the first zero $T$ of $\phi$ onward.
+
+\emph{Layer principle.} Let $z$ be one of these coordinates with cap $A$, and let $P(v)=v\,\mu\{z>v\}$, which is nonincreasing on $(0,A)$. For a continuous, piecewise smooth profile $F$ with $F(0)=0$ and $F'=O(v)$ at zero put
+\begin{equation}\label{eq:layer}
+ \Lambda(x)=\int_0^x\frac{F'(v)}v\dd v=\frac{F(x)}x+\int_0^x\frac{F(v)}{v^2}\dd v,\qquad
+ \int F(z(t))\dd\mu=\int_0^AP(v)\Lambda'(v)\dd v .
+\end{equation}
+Signed Fubini applies because $\int z^2\dd\mu<\infty$: near zero $z^2=O(d)$, and away from zero $z$ is bounded. If $\Lambda>0$ on $(0,A]$, the last integral is at least $P(A-)\Lambda(A)$, and it is strictly positive because $P>0$ near zero. When $F'$ changes sign once, from positive to negative, $\Lambda(A)>0$ already implies $\Lambda>0$ on $(0,A]$. For the stopped coordinate $P(A-)\ge A/T$. For the unstopped one $P(A-)\ge A\mu\{\phi\le0\}$. So a loss confined to the cap is covered if it is less than $P(A-)\Lambda(A)$.
+
+\emph{Tail estimate.} For $k\ge1$,
+\begin{equation}\label{eq:tail81}
+ \int_T^\infty(\phi_-)^k\dd\mu\le\frac{0.081\,\kappa^{k-1}}T .
+\end{equation}
+By Jensen and $\phi_-\le\kappa$ it suffices that $z\int_z^\infty(-\sin x)^+x^{-3}\dd x\le0.081$ for $z>0$. Below $\pi$ the left side increases in $z$, and beyond $7$ it is at most $1/(2z)$. On $[\pi,7]$ the verifier bounds it by outward sums on cells of width $0.001$ up to $100$, plus $1/(2\cdot100^2)$.
+
+\subsection{Rare exposures at many scales}\label{sec:rare}
+\begin{proposition}\label{prop:rare}
+Let $L=\sum_j\sqrt{\lambda_j}$. If $L\le1/2$ then $g_2>0$ for every nondegenerate symmetric integrable law. Every integer $M<1+2L$ has $g_M<0$ for some bounded symmetric unimodal law.
+\end{proposition}
+\begin{proof}
+Let $\mathcal T(x)=\Prob(|X|>x)$. For an independent copy $X'$ and $b>0$ put
+\[
+ J_b=\E\min(|X|,b|X'|)=\int_0^\infty\mathcal T(x)\mathcal T(x/b)\dd x,\qquad J_0=0 .
+\]
+By Cauchy--Schwarz $J_b\le\sqrt b\,J_1$. Equality for $b\ne1$ would make $\mathcal T(\cdot/b)$ proportional to $\mathcal T$. Their values at $0+$ force the constant to be one, which contradicts the norms. Subadditivity of $\min$ and \eqref{eq:loss} bound the bilateral loss $\E\min(|X|,|S|)$ by $\sum_jJ_{\lambda_j}$. The clearing saving is $a_1-a_2/2=J_1/2$. If $L\le1/2$ then every $\lambda_j\le1/4$, so $J_{\lambda_j}<\sqrt{\lambda_j}J_1$ whenever $\lambda_j>0$, and
+\[
+ g_2\ge\tfrac12J_1-\sum_jJ_{\lambda_j}>0,
+\]
+with $J_1>0$ covering the case where all $\lambda_j=0$. Equality $L=\frac12$ is included.
+
+For the converse let $Y$ have survival function $1$ up to $1$, $x^{-1/2}$ on $[1,B)$ and $0$ from $B$ on. For $1\le x<B$,
+\[
+ \mathcal T(x)=\int_{x/B}^1\sqrt{u/x}\dd u=\tfrac23x^{-1/2}\big(1-(x/B)^{3/2}\big).
+\]
+Hence $J_b=\frac49\sqrt b\log B+O_b(1)$ for fixed $b>0$, and $J_b/J_1\to\sqrt b$ as $B\to\infty$. Now replace each innovation by zero except with probability $p$, independently. Conditioning on two active positions gives
+\[
+ g_M=p^2\Big[\frac{M-1}2J_1-\sum_jJ_{\lambda_j}\Big]+O_B(p^3).
+\]
+If $(M-1)/2<L$, choose $B$ large and then $p$ small to get $g_M<0$. An atom at zero is allowed. A small uniform scale may replace it by continuity of finitely many moments.
+\end{proof}
+
+This proves Theorem~\ref{th:weights}(b) apart from its last sentence. For $n$ equal weights $\lambda_j=\sqrt{R/n}$ we have $\sum\lambda_j^2=R$ and $L=R^{1/4}n^{3/4}$. The robust count is at least $1+2L$, which is unbounded in $n$ at fixed $R$. For the two portfolios after Table~\ref{tab:grid}, $L>0.89$ and $L<0.35$.
+
+Robust counts are finite for every portfolio. This follows from \eqref{eq:elem} below.
+
+\subsection{The formula for large cleared classes}
+Proposition~\ref{prop:rare} gives $\Mu(K,w)\ge\lceil1+2n/\sqrt w\rceil$. For the reverse inequality set $\lambda=1/w$ and $b=\sqrt\lambda$. For $c>0$ put $\ell=1+c$, $\beta=n+n/c$ and define the convex function
+\[
+ \mathcal P(x)=x-\big[1-(1-x)_+^{\ell}\big]/\ell\qquad(0\le x\le1+\kappa).
+\]
+In \eqref{eq:wfour} the loss integrand is $d(t)[1-\phi(\lambda t)^n]$. Young's inequality bounds it by $\mathcal P(d(t))+\mathcal P^*(1-\phi(\lambda t)^n)$ with the convex conjugate on this interval. Dilation by $\lambda$ turns the second integral into $\lambda\int\mathcal P^*(1-\phi(t)^n)\dd\mu$. For $0\le y\le1$,
+\[
+ \mathcal P^*(1-y^n)=\frac1\ell-y^n+\frac c\ell\,y^\beta .
+\]
+For $-\kappa\le y<0$ it is at most $1/\ell$ if $n$ is even, and equals $1/\ell+(1+\kappa)|y|^n$ if $n$ is odd. All terms are $O(d)$ near zero. So $\frac\pi2g_M\ge\int\mathcal R(\phi)\dd\mu$, where for $0\le y\le1$
+\begin{equation}\label{eq:young}
+ \mathcal R(y)=\frac{1-y^\ell}\ell-\frac{1-y^M}M-\lambda\Big(\frac1\ell-y^n+\frac c\ell y^\beta\Big),
+\end{equation}
+and for $-\kappa\le y<0$
+\[
+ \mathcal R(y)\ge\mathcal R(0)-\lambda(1+\kappa)|y|^n\ind_{n\,\mathrm{odd}}-\frac{|y|^M}M\ind_{M\,\mathrm{odd}} .
+\]
+
+\emph{Two or more remaining classes.} Let $n\ge2$, $c=bn$, $m_0=1+2c$ and $M=\lceil m_0\rceil$. If $c\le\frac12$ use Proposition~\ref{prop:rare}. Suppose $c>\frac12$, so $M\ge3$. Since $(1-y^m)/m$ decreases in $m$, replacing $M$ by $m_0$ in \eqref{eq:young} lowers $\mathcal R$ on $[0,1]$. With $y=e^{-v}$ the derivative in $v$ of the result is
+\[
+ e^{-\ell v}-e^{-m_0v}-\lambda n\big(e^{-nv}-e^{-\beta v}\big).
+\]
+Divided by $cv$, this is the average of $e^{-xv}$ over $x\in[\ell,m_0]$ minus its average over $[n,\beta]$, because $\lambda n^2=c^2$. The first interval has the smaller midpoint: $2+3nb<2n+1/b$ holds at $n=2$, $b=1/\sqrt3$, and the gap grows with $n$ and with decreasing $b$. The logarithm of the ratio of averages is a positive multiple of $v$ plus a difference of functions $\log(\sinh(xv)/(xv))$ at the two half-lengths. Its second derivative has a constant sign, so the ratio starts above one and crosses one at most once. Hence $\mathcal R(e^{-v})$ rises from zero and then possibly falls, and it is positive on $0<y<1$ if it is positive at $y=0$. There
+\[
+ \frac{\ell m_0}{c}\,\mathcal R(0)\ \ge\ 1-2b^2-\frac{b^2}c\ \ge\ \frac13-\frac bn .
+\]
+For negative $y$ the scaled corrections must be smaller than this. The odd-$M$ term costs at most $3\kappa^3$, since $\ell/c\le3$ and $M\ge3$. At $n=2$ this is below $\frac13-\frac1{2\sqrt3}$. For odd $n\ge3$ the other term costs at most $(1+\kappa)\kappa^n(5+2n/\sqrt3)/3$, which decreases in $n$. Together with $3\kappa^3$ it is below $\frac13-\frac1{3\sqrt3}$ at $n=3$. So $\mathcal R(\phi(t))>0$ whenever $\phi(t)<1$, and $g_M>0$.
+
+\emph{One remaining class.} For $w\ge4$ Proposition~\ref{prop:rare} gives $M=2$. For $3\le w<4$ the claimed count is $3$, and by comparison it suffices to take $w=3$. Use $c=1/5$, $\ell=6/5$, $\beta=6$. The derivative $e^{-\ell v}-e^{-3v}-\frac13(e^{-v}-e^{-6v})$ has slope $9/5-5/3>0$ at zero and is negative for large $v$. A nonzero sum of four exponentials has at most three real zeros with multiplicity, and one is $v=0$. So there is one interior sign change. Finally $\frac23\cdot\frac56-\frac{1+\kappa^3}3>\frac{(1+\kappa)\kappa}3$ gives positivity at $y=0$ and for negative $y$. This proves Theorem~\ref{th:weights}(a). When $1+2n/\sqrt w$ is an integer, that count suffices. \hfill$\square$
+
+\subsection{Small cleared classes}\label{sec:small}
+\emph{A bound for all weights.} Let $\Lambda_1=\max(1,1/w)$ and let $k$ be the least even integer with $k\ge n$. The least even integer
+\begin{equation}\label{eq:elem}
+ M\ge4\Lambda_1^2\big(k+\tfrac45\big)+\tfrac12
+\end{equation}
+suffices. For heterogeneous weights the least even integer $M\ge11.2\sum_j\max(1,\lambda_j)^2+\frac12$ suffices.
+
+To see this, enlarge the remaining positions to $k$ copies of weight $\Lambda_1$. Since $k$ is even, the product in \eqref{eq:wfour} is at least $(1-\Lambda_1^2d)_+^k$. For heterogeneous weights raise each $\lambda_j$ to at least one and add an independent copy of the whole remaining portfolio. The product is then a square, at least $(1-\Lambda_1^2d)_+^2$ with $\Lambda_1^2=\sum_j\max(1,\lambda_j)^2$, so $k=2$. Use the unstopped $s$ and $F(s)=s^2(1-\Lambda_1^2s^2)_+^k-B_M(s^2)$, which is also a lower bound where $\phi<0$ because $k$ and $M$ are even. The switch argument below applies, as $M-1>2k\Lambda_1^2$. By \eqref{eq:layer}, with $\mathrm B$ the beta function,
+\[
+ \Lambda(1)=\frac{\mathrm B(\frac12,k+1)}{2\Lambda_1}-\mathrm B(\tfrac12,M)>0,
+\]
+because $\mathrm B(\frac12,k+1)>\sqrt{\pi/(k+0.8)}$ and $\mathrm B(\frac12,M)<\sqrt{\pi/(M-0.5)}$. After multiplication by the square roots, these two sequences are monotone by the beta recursion and tend to $\sqrt\pi$ by Stirling's formula.
+
+\emph{First-lobe test.} Let $\lambda=1/w\ge1$ and use the stopped $\zeta$. The unstopped coordinate satisfies $\zeta(\lambda t)\le\lambda\zeta(t)$, so $\phi(\lambda t)\ge f(\lambda\zeta(t))$ when $\lambda\zeta(t)<\pi$. Otherwise drop positive contributions of the first term. For $M-1>2n\lambda^2$ set
+\[
+ F(u)=(1-f(u))f(\lambda u)^n\ind_{\{u<\pi/\lambda\}}-B_M(1-f(u)),\qquad0\le u\le\pi .
+\]
+
+\emph{One switch.} On $u<\pi/\lambda$ put $z=-\log f(u)$ and $v=-\log f(\lambda u)$. By Euler's product $z=\sum c_ju^{2j}$ with $c_j>0$, so $v'(z)$ is an average of $\lambda^{2j}$ with weights proportional to $jc_ju^{2j}$ and is nondecreasing. The derivative of $F$ has the sign of $1-b(z)-\exp(-(M-1)z+nv(z))$ with $b(z)=n(e^z-1)v'(z)$. Where $b<1$ it is positive exactly when
+\[
+ M-1>\frac{nv(z)}z-\frac{\log(1-b(z))}z .
+\]
+The right side increases strictly from $2n\lambda^2$, because $v'$, $b(z)/z$ and $-\log(1-b)/b$ are increasing. Where $b\ge1$, and beyond $\pi/\lambda$, the derivative is negative. For \eqref{eq:elem} the same argument applies with $z=-\log(1-s^2)$, $v=-\log(1-\Lambda_1^2s^2)$.
+
+A negative first term requires $\lambda t\ge T$ and $n$ odd, and by \eqref{eq:tail81} costs at most $0.081\lambda(1+\kappa)\kappa^{n-1}/T$. The clearing term costs at most $\kappa^M/(MT)$. Since $P(\pi-)\ge\pi/T$, the count $M$ suffices if
+\begin{equation}\label{eq:lobetest}
+ \Lambda(\pi)>\frac{0.081\,\lambda(1+\kappa)\kappa^{n-1}}\pi\ind_{n\,\mathrm{odd}}+\frac{\kappa^M}{M\pi}.
+\end{equation}
+
+\emph{Expansion.} Fix $\lambda\ge1$ and let $M=4\lambda^2n+O_\lambda(1)$. The right side of \eqref{eq:lobetest} is exponentially small. So is the difference between $\Lambda(\pi)$ and $\frac\pi2g_M(U)$, since $|f|\le1/\pi$ beyond the first lobe. With $C_1=\sqrt{\pi/6}$ the two parts of $\Lambda(\pi)$ are
+\[
+ \frac{C_1}{2\lambda\sqrt n}\Big[1-\frac{3(1+\lambda^{-2})}{20n}+O_\lambda(n^{-2})\Big],\qquad
+ \frac{C_1}{\sqrt M}\Big[1+\frac1{20M}+O(M^{-2})\Big].
+\]
+For the first put $x=\lambda u\sqrt{n/6}$ and use $\log f(u)=-u^2/6-u^4/180+O(u^6)$. Relative to $e^{-x^2}$ the corrections are $-x^4/(5n)$ and, from $(1-f(u))/u^2$, $-3x^2/(10\lambda^2n)$. The normalized half-Gaussian moments are $\frac34$ and $\frac12$. For the second put $x=u\sqrt{M/6}$ and use $\int_0^\infty(1-e^{-x^2})x^{-2}\dd x=\sqrt\pi$ and $\int_0^\infty x^2e^{-x^2}\dd x=\sqrt\pi/4$. Truncation at $x=m^{1/12}$, with $m$ the large parameter, controls the Taylor remainders, and $f(u)\le e^{-u^2/6}$ on the first lobe controls the rest.
+
+Equating the two parts gives $M=4\lambda^2n+\frac65\lambda^2+\frac{13}{10}+O_\lambda(1/n)$. If $M$ exceeds the main terms by a large enough multiple of $1/n$, \eqref{eq:lobetest} holds. If it falls short by such a multiple, the uniform law fails. As the threshold is the adjacent integer, this proves Theorem~\ref{th:weights}(c). \hfill$\square$
+
+\subsection{The table}\label{sec:grid}
+\emph{Lower ends.} Each is the largest count forced by one of the following: the Gaussian law, the exact first positive count of $U$ or of $U_1+U_2$, the exact count of $\mathrm{Beta}(2,2)$ at $K=3$, and Proposition~\ref{prop:rare}. Two cells need another law.
+
+At $(K,w)=(10,\frac32)$ use the unit Laplace law. Put $\lambda=\frac23$ and $j_i=\binom{2i-2}{i-1}/4^{i-1}$. The integrals $I_i=\frac2\pi\int_0^\infty[(1+t^2)(1+\lambda^2t^2)^i]^{-1}\dd t$ satisfy $I_0=1$ and $I_i=(I_{i-1}-\lambda j_i)/(1-\lambda^2)$. The bilateral increment is $I_9$ and $a_M/M=2\binom{2M}M/4^M$. At $M=18$ this gives the value in Theorem~\ref{th:weights}(d).
+
+At $(K,w)=(8,2)$ use the following bound with exponent $3/2$.
+
+\begin{proposition}\label{prop:stable}
+Let $\frac12<\theta<2$, $\theta\ne1$, and $C=\sum_j\lambda_j^{1/\theta}$. If $C^\theta-(C+1)^\theta+M^{\theta-1}$ is negative for $\theta>1$, or positive for $\theta<1$, then $g_M<0$ for some bounded-scale compound Poisson sum of centered uniforms.
+\end{proposition}
+\begin{proof}
+Put $p=1/\theta$ and $I=\int_0^\infty(1-f(v))v^{-1-p}\dd v<\infty$. The compound Poisson sum with radius intensity $I^{-1}z^{-1-p}\dd z$ on $[1/B,B]$ is symmetric unimodal with all moments, and its characteristic function decreases to $e^{-t^p}$ with $0\le1-\phi_B\le t^p$. In \eqref{eq:wfour} the first-order terms cancel, so the integrand is $O(t^{2p})$ near zero and bounded elsewhere. As $2p>1$, dominated convergence applies. With $x=t^p$ the limit is a positive multiple of
+\[
+ \int_0^\infty\Big[e^{-Cx}-e^{-(C+1)x}-\frac{1-e^{-Mx}}M\Big]\frac{\dd x}{x^{1+\theta}}
+ =\Gamma(-\theta)\big[C^\theta-(C+1)^\theta+M^{\theta-1}\big],
+\]
+which is negative under the stated condition. A large finite $B$ then gives $g_M<0$.
+\end{proof}
+For $n=7$, $w=2$, $\theta=\frac32$, $M=11$ the bracket is below $-0.0056$.
+
+\emph{Upper ends.} The column $w=1$ is Theorem~\ref{th:uni}, and $w\ge3$ is part (a). For $w<1$ all $21$ upper ends satisfy \eqref{eq:lobetest}, with $n$ replaced by $n+1$ at $(K,w)=(2,\frac14),(2,\frac12),(4,\frac14)$. The smallest margin exceeds $1.03\cdot10^{-5}$, at $(8,\frac14)$.
+
+At $(K,w)=(3,2)$, $M=4$ there is an exact square, valid for every symmetric integrable law:
+\begin{equation}\label{eq:square}
+ g_4=\frac1\pi\int\big[\phi(t)-\phi(t/2)^2\big]^2\dd\mu(t).
+\end{equation}
+Indeed $d-B_4(d)=\frac12d^2+\frac14(1-\phi^2)^2$. Replacing $t$ by $t/2$ in the second square doubles its coefficient. Subtract the loss $d(t)(1-\phi(t/2)^2)$. If $g_4=0$ then $\phi(t)=\phi(t/2)^2$ for all $t$, so $X$ has the law of the mean of $2^j$ copies for every $j$. The law of large numbers forces $X=0$, which is excluded.
+
+For the other cells with $w=\frac32,2$ use \eqref{eq:young} and the coordinate $s$. With $x=s^2$ and incomplete beta integrals $\mathrm B_x$,
+\[
+ \Lambda(\sqrt x)=\mathrm B_x(\tfrac12,\ell)-\mathrm B_x(\tfrac12,M)-\lambda n\big[\mathrm B_x(\tfrac12,n)-\mathrm B_x(\tfrac12,\beta)\big].
+\]
+The certificates take $c$ as follows, in the order $K=2,3,4,5,6,8,10$.
+\[
+\begin{array}{c|ccccccc}
+ w=\frac32:\ (M,100c)&(5,35)&(6,90)&(8,140)&(10,210)&(12,274)&(15,406)&(19,522)\\
+ w=2:\ (M,100c)&(3,34)&(5,129)&(6,180)&(7,241)&(9,325)&(12,465)&(14,550)
+\end{array}
+\]
+The entry at $(3,2)$ is a valid but weaker test, superseded by \eqref{eq:square}. The derivative starts positive because $M-\ell>\lambda n^2/c$, and by the zero count for exponential sums it has at most two interior roots. If $\ell>n$ there is one. If $\ell<n$ the verifier brackets the second by bisection and checks $\Lambda>0$ there. For $n\ge2$ the losses at negative $\phi$ are pointwise and are subtracted from $\Lambda(1)$. For $n=1$ stop $s$ at $T$. After $T$ we have $\phi\le\kappa+1/(2\pi)<0.39$, since $f(\ell' x)\le f(x)+\kappa+1/(2\pi)$ for $\ell'\ge1$, and $\mathcal R(y)\ge\mathcal R(0)$ on $[0,0.39]$. The deduction is then $0.081\lambda(1+\kappa)+\kappa^M\ind_{M\,\mathrm{odd}}/M$. The smallest certified margin is above $2.5\cdot10^{-4}$, at $(10,2)$.
+
+We do not know the exact threshold in the $11$ bracketed cells, or a closed form for $1<w<3$.
+
+\section{Common factors}\label{sec:factor}
+We prove Theorem~\ref{th:factor}. Weights are equal, $n=K-1\ge1$ and $\kappa=2/9$.
+
+\subsection{Within a dealer pair}
+Write $\mathsf A=\alpha F$ and let $\phi_B$ be the characteristic function of $\beta Z$. Let $S_j$ be a sum of $j$ independent copies of $\beta Z$, independent of $\mathsf A$ and its copies $\mathsf A_i$. Twice the saving divided by $M$ is
+\[
+ g_M=\E|S_{n+1}+(n+1)\mathsf A|-\E|S_n+n\mathsf A|-\frac1M\E|S_M+\mathsf A_1+\cdots+\mathsf A_M| .
+\]
+
+\emph{Gaussian count.} Put $V_j=j[1+(j-1)\rho]$ and $\Delta=\sqrt{V_{n+1}}-\sqrt{V_n}$. The test is $M>1/\Delta^2$. For fixed $0<\rho\le1$, $\Delta\to\sqrt\rho$ as $n\to\infty$, so the real boundary tends to $1/\rho$. On $0\le\rho\le1$, $\Delta$ increases in $\rho$, because $(n+1)^2V_n>(n-1)^2V_{n+1}$. More correlation makes bilateral netting across classes less valuable.
+
+\emph{Lower bound.} Let $M<\Mu(K,1)$. By Theorem~\ref{th:uni} and monotonicity there is a bounded unit-variance $Z$ (uniform for $K=2$, triangular for $K\ge3$) whose independent-model gain is \emph{strictly} negative at $M$. Let $F=\sqrt{3/p}\,U\ind_E$ with $\Prob(E)=p$ independent of $U$. Then $\operatorname{Var}F=1$, so the correlation is exactly $\rho$, but $\E|F|=\sqrt{3p}/2$. By the triangle inequality the factor changes $g_M$ by at most $(2n+2)|\alpha|\E|F|$. For small $p$ the gain stays negative. The argument needs strictness, since a tie could be broken either way.
+
+\emph{Perfect correlation.} At $\rho=1$ the bilateral increment is $\E|\mathsf A|$, and strict cancellation gives a benefit exactly from $M=2$.
+
+\emph{Dependence on $\rho$.} The same device raises the variance of either family at negligible cost in mean size. So the set of counts with a strictly negative witness is the same for every $0<\rho<1$. Also $g_M$ is strictly increasing in $M$, because the leave-one-out means in Section~\ref{sec:first} take both signs with positive probability. So a tie at one count forces a strict failure one count earlier. Thus robust thresholds at two interior correlations differ by at most one.
+
+\subsection{Reduction to one variable}
+For symmetric $W$ independent of $\mathsf A$ put $L_W(c)=\E|W+c\mathsf A|-\E|W|=\E(c|\mathsf A|-|W|)^+$. It is convex in $c\ge0$ with $L_W(0)=0$, and it decreases when independent symmetric unimodal noise is added to a unimodal $W$, by the comparison in Section~\ref{sec:weights}. Adding $\mathsf A_1,\ldots,\mathsf A_M$ one at a time to $S_M$ therefore costs at most $ML_{S_M}(1)$. Convexity gives
+\[
+ L_{S_n}(n)\le\tfrac n{n+1}L_{S_n}(n+1),\qquad L_{S_M}(1)\le\tfrac1{n+1}L_{S_M}(n+1).
+\]
+With $y=\phi_B(t)$ and $d_{\mathsf A}=1-\phi_{\mathsf A}$ this yields
+\begin{equation}\label{eq:facred}
+ \frac\pi2g_M\ \ge\ \int\big[h_0(y)+d_{\mathsf A}((n+1)t)\,q_0(y)\big]\dd\mu(t),
+\end{equation}
+\[
+ h_0(y)=y^n(1-y)-\frac{1-y^M}M,\qquad q_0(y)=\frac{y^n-y^M}{n+1}-y^n(1-y).
+\]
+Since $0\le d_{\mathsf A}\le1+\kappa$, the integrand is at least $F(y)=h_0(y)+(1+\kappa)\min(q_0(y),0)$. This holds whatever the law of the factor.
+
+\emph{Shape of $F$.} Our counts satisfy $M>2n+1$. For $0<y<1$ put $d=1-y$ and $g(d)=1-(n+1)d-y^{M-n}$. Then $q_0=y^ng/(n+1)$ and $\mathrm dh_0/\mathrm dd=y^{n-1}g$. As $g$ is strictly concave it is positive and then negative, with one root $d_0$. Before $d_0$, $F=h_0$ increases. After it
+\[
+ F=y^n\Big(\frac{1+\kappa}{n+1}-\kappa d\Big)-\frac1M+\Big(\frac1M-\frac{1+\kappa}{n+1}\Big)y^M,
+\]
+and $y^{1-n}\,\mathrm dF/\mathrm dd$ equals
+\begin{equation}\label{eq:recovery}
+ -\frac{n(1+\kappa)}{n+1}-\kappa+\kappa(n+1)d+\Big(\frac{M(1+\kappa)}{n+1}-1\Big)y^{M-n}.
+\end{equation}
+This is convex in $d$ and negative at $d_0$, so $F$ falls and may recover once at the end. If the recovery has height $J$ and starts at layer coordinate at least $u_0$, then after the peak $\Lambda\ge\Lambda(A)-J/u_0$. The same deduction covers positive returns of $y$ after the first zero, where $F\ge-1/M-J$.
+
+\emph{Negative $y$.} For odd $n$, $q_0\ge0$, and the deficit below $-1/M$ is at most $|y|^n(1+\kappa+\kappa^{M-n}/M)$. For even $n$ it is at most
+\[
+ \kappa^n\Big(\kappa(1+\kappa)-\frac{1+\kappa}{n+1}\Big)_++(1+\kappa)\kappa^M .
+\]
+
+\subsection{Upper counts}
+\emph{Classes $K=2,\ldots,10$.} Use the stopped coordinate $\zeta$ for $\phi_B$ and $M=9,12,17,21,26,31,35,40,45$. Integrate $h_0$ over the lobe and $(1+\kappa)q_0$ from the switch to $\pi$ against $\mathrm du/u^2$, and subtract $1/(M\pi)$ and $J/u_0$. Subtract the cost of negative $y$, using \eqref{eq:tail81} for odd $n$. The remaining margins exceed, in order,
+\[
+ 0.00025,\ 0.0030,\ 0.0022,\ 0.00027,\ 0.00117,\ 0.00176,\ 0.00032,\ 0.00080,\ 0.00113 .
+\]
+
+\emph{Classes $K\ge11$.} Let $n\ge10$ and $M=\lceil4.7n+7\rceil$. Use the unstopped $s$ and multiply by $\sqrt{n/\pi}$. By the beta bounds of Section~\ref{sec:small} the $h_0$ part of $\Lambda(1)$ is at least
+\[
+ \tfrac12(1+0.8/n)^{-1/2}-(4.7+6.5/n)^{-1/2}.
+\]
+Put $x=(n+1)d$ and $p=n/(n+1)$. Since $y^{M-n}\le e^{-3x}$ and $e^{-2.82}<0.06$, the switch lies beyond $x=0.94$. The $q_0$ part costs at most
+\[
+ \frac{1+\kappa}2\sqrt{\frac p\pi}\int_{0.94}^\infty e^{-px}\big[(x-1)^++e^{-3x}\big]x^{-3/2}\dd x .
+\]
+At $x=5$ \eqref{eq:recovery} is negative, so a recovery starts later. For $x\ge5$ the deficit below $-1/M$ is at most
+\[
+ \frac{\kappa(x-5.5)^+e^{-px}+(1+\kappa)e^{-20}}{n+1}<\frac{0.0007}{n+1},
+\]
+which costs at most $0.0007/\sqrt{5\pi}$ after scaling. Negative $y$ costs at most $3\kappa^n\sqrt{n/\pi}<10^{-5}$. Together these are below $0.0003$. The integral has a closed form in $\operatorname{erfc}$. On $1000$ closed cells covering $1/n\in[0,0.1]$ the verifier finds the net margin above $0.0020$. This proves Theorem~\ref{th:factor}(a). The gap between $4K-1$ and these upper counts is open.
+
+For reference, the Gaussian counts and the proved robust ranges are as follows.
+\begin{center}\small
+\begin{tabular}{@{}rccccccc@{\qquad}c@{}}
+\toprule
+&\multicolumn{7}{c}{Gaussian count at correlation $\rho$}&All laws\\
+$K$&$0$&$0.01$&$0.1$&$0.25$&$0.5$&$0.9$&$1$&$0<\rho<1$\\
+\midrule
+2&6&6&5&3&2&2&2&8--9\\
+3&10&10&6&4&2&2&2&11--12\\
+4&14&13&7&4&2&2&2&15--17\\
+5&18&16&8&4&2&2&2&19--21\\
+6&22&19&8&4&2&2&2&23--26\\
+8&30&25&9&4&2&2&2&31--35\\
+10&38&30&9&4&2&2&2&39--45\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Across dealers}
+In \eqref{eq:market} the classes are independent and the cleared sum of dealer $i$ is
+\[
+ M\gamma F_i-\gamma\sum_{j\ne i}F_j+\eta\sum_{j\ne i}Z_{ij}.
+\]
+
+\emph{Gaussian count.} In units of the marginal standard deviation, the squared clearing charge per counterparty is $\delta+(1-\delta)/M$ and the bilateral increment is $\sqrt{b_K}$ with $b_K=(\sqrt K-\sqrt{K-1})^2$. If $\delta<b_K$ the condition is $M>(1-\delta)/(b_K-\delta)$. If $\delta\ge b_K$ no count helps.
+
+\emph{No robust count.} Let $F$ be uniform with unit variance, and $Z=\sqrt{3/p}\,U\ind_E$ as before. Conditional Jensen, given $F_i$, bounds the clearing charge per counterparty below by
+\[
+ |\gamma|\,\E|F_i|=\tfrac12\sqrt3\,|\gamma|\qquad\text{for every }M .
+\]
+Without $Z$ the bilateral increment is $\sqrt3|\gamma|(a_{2n+2}-a_{2n})$ in terms of the uniform moments on $[-1,1]$. By the comparison in Section~\ref{sec:weights} this decreases in $n$, and at $n=1$ it is
+\[
+ \sqrt3|\gamma|\Big(\frac{14}{15}-\frac23\Big)=\frac4{15}\sqrt3\,|\gamma|<\frac12\sqrt3\,|\gamma| .
+\]
+Restoring $Z$ changes the increment by at most $(2n+1)|\eta|\sqrt{3p}/2$. Choose $p$ so small that the increment stays below the charge. The choice does not depend on $M$, so one pair of bounded laws fails at every $M$. If $\eta=0$ no perturbation is needed. This proves Theorem~\ref{th:factor}(b). \hfill$\square$
+
+The hypothesis $K\ge2$ is needed. With $K=1$ and $\eta=0$ the increment is $\frac23\sqrt3|\gamma|$, which exceeds the limiting charge. For a concrete case take $K=2$ and $\eta=4\gamma$, so $\delta=1/18<b_2$ and the Gaussian count is $9$. With $F$ uniform and $Z$ active with probability $36^{-2}$, exact arithmetic gives an increment below $0.33$ against a charge of at least $0.5$, in units of $\sqrt3|\gamma|$. The result concerns this antisymmetric factor structure. It does not say that every form of dependence removes the guarantee.
+
+\section{Exact examples and reproducibility}\label{sec:checks}
+\subsection{Three witnesses at eleven dealers}
+For $(K,M)=(3,10)$ the seven-point law on $-3,-2,\ldots,3$ with respective masses $(2,3,3,4,3,3,2)/20$ gives
+\[
+ G_{3,10}=-\frac{302163729}{128000000000}<0 .
+\]
+In fact, if $P(z)=2+3z+3z^2+4z^3+3z^4+3z^5+2z^6$, then $20^ma_m=\sum_{\ell=0}^{6m}|\ell-3m|[z^\ell]P(z)^m$. Lean checks the convolution rows through $m=10$ and the equality for the gain.
+
+For $n$ independent uniforms on $[-1,1]$ the absolute first moment of their sum is
+\begin{equation}\label{eq:uniform}
+ A_n=\frac{2}{2^n(n+1)!}
+ \sum_{0\le j<n/2}(-1)^j\binom nj(n-2j)^{n+1}.
+\end{equation}
+Indeed, write the sum as $n-2\sum V_i$ for independent uniforms $V_i$ on $[0,1]$. Integrating $(c-2\sum v_i)^+$ over the positive orthant gives $(c^+)^{n+1}/[2^n(n+1)!]$ by repeated integration. Excluding coordinates above one by inclusion--exclusion shifts $c=n$ by $2j$. Double the positive part by symmetry. Substituting $a_m=A_m$ and $a_m=A_{2m}$ gives, respectively,
+\[
+ G_{3,10}(U_1)=-\frac{1163}{199584},\qquad
+ G_{3,10}(U_1+U_2)=-\frac{514143048943631}{29028944415744000}.
+\]
+The rational check extends to $3\le K\le60$ for both laws at $M=4K-2$. The proof for all $K$ in Section~\ref{sec:lower} uses the triangular law. The verifier also computes the uniform gains used in Section~\ref{sec:uni} from \eqref{eq:uniform}.
+
+\subsection{The size of a guaranteed gain}
+Let $R=M(a_K-a_{K-1})/a_M$. Conditional Jensen gives $a_m\ge a_{m-1}$, so $a_M\ge a_1>0$ and $R\ge0$. For the sparse laws in \eqref{eq:rare},
+\[
+ R=1+\tfrac12(M-2K+1)p+O_{K,M}(p^2).
+\]
+Their characteristic functions $1-p+p\cos t$ are nonnegative for $p\le1/2$. Hence, for odd $K\ge3$ and for the restricted even classes of Corollary~\ref{cor:even}, the infimum of $R$ is 1 and unattained when $M\ge4K-1$. The same holds for unimodal laws at the counts of Theorem~\ref{th:uni}, by the Bernoulli mixture at the end of Section~\ref{sec:six}. A guaranteed sign therefore gives no fixed proportional margin. For $K\ge3$ at smaller counts the triangular witness has $R<1$. For unrestricted even $K$, fair signs attain the minimum zero at every count.
+\begin{table}[p]
+\centering
+\caption{Theorem-to-Lean 4 declaration map, 130 of 130}\label{tab:lean}
+\small
+\begin{minipage}{.99\linewidth}
+The common prefix is \code{DuffieZhu.} Numbers give inclusive positions among the \texttt{\#print axioms} requests in \code{Audit.lean}. A namespace in the middle column applies to every name in that row. Rows 54--129 belong to \code{CoreReduction.lean} and row 130 to \code{Floor.lean}.
+\end{minipage}
+\par\medskip
+\footnotesize
+\begin{tabular}{@{}rlp{.612\linewidth}@{}}
+\toprule
+Audit & Result or namespace & Declarations in audit order\\
+\midrule
+1--10 & Model, \code{SymLaw} & \raggedright \code{const}, \code{add}, \code{sub}, \code{mul}, \code{mono}, \code{swap}, \code{last}, \code{iid_add}, \code{iid_mul}, \code{iid_mono}\tabularnewline[2pt]
+\midrule
+11--15 & Monotonicity, \eqref{eq:mon} & \raggedright \code{leaveOne}, \code{moment_step}, \code{moment_antitone}, \code{gain_monotone}, \code{gain_nonpos}\tabularnewline[2pt]
+\midrule
+16--28 & Thm.~\ref{th:main}, fair signs & \raggedright \code{rad_step}, \code{rad_support}, \code{rad_recurrence}, \code{mass_unreachable}, \code{mass_binomial}, \code{b_pos}, \code{rad_odd_step}, \code{rad_even_step}, \code{rad_closed}, \code{rad_positive}, \code{even_impossible}, \code{odd_sharp}, \code{rad_even_closed}\tabularnewline[2pt]
+29--32 & Thm.~\ref{th:main}, even bound & \raggedright \code{kernel_strict}, \code{even_kernel}, \code{sparse_expansion}, \code{sparse_sharp}\tabularnewline[2pt]
+\midrule
+33 & Gaussian rule \eqref{eq:normal} & \raggedright \code{gaussian_cutoff}\tabularnewline[2pt]
+34--49 & \code{LatticeWalk} & \raggedright \code{eval_plus}, \code{eval_scale}, \code{next}, \code{start}, \code{eval_count}, \code{moment}, \code{row1}, \code{row2}, \code{row3}, \code{row4}, \code{row5}, \code{row6}, \code{row7}, \code{row8}, \code{row9}, \code{row10}\tabularnewline[2pt]
+50--53 & Exact examples & \raggedright \code{lattice_gain}, \code{lattice_negative}, \code{uniform_sign}, \code{triangular_sign}\tabularnewline[2pt]
+\midrule
+54--59 & Lemma~\ref{lem:angle} and cap & \raggedright \code{tangent_two}, \code{tangent_three}, \code{phi_range}, \code{phi_tangent}, \code{angle}, \code{negative_removal}\tabularnewline[2pt]
+60--62 & Truncation, margins & \raggedright \code{truncation}, \code{asymptotic_margins}, \code{uniform_margin}\tabularnewline[2pt]
+63--67 & Fourier divisors & \raggedright \code{power_separation}, \code{log_gap}, \code{log_separation}, \code{integer_distance}, \code{sine_separation}\tabularnewline[2pt]
+68 & Thm.~\ref{th:uni}, sign test & \raggedright \code{sign_change}\tabularnewline[2pt]
+69--75 & Integral tests & \raggedright \code{scale_integrable}, \code{drop_positive}, \code{transfer_positive}, \code{summation_by_parts}, \code{weighted_shift}, \code{cob_nonneg}, \code{pl_positive}\tabularnewline[2pt]
+76--78 & \code{Test} & \raggedright \code{weight}, \code{sub}, \code{dilate}\tabularnewline[2pt]
+79--82 & Lemma~\ref{lem:cert}, sums & \raggedright \code{dyadic_bound}, \code{dyadic_difference}, \code{cob_strict}, \code{dyadic_summation}\tabularnewline[2pt]
+83--86 & \code{Certificate} & \raggedright \code{cut_test}, \code{cut_nonneg}, \code{period_le}, \code{potential_pos}\tabularnewline[2pt]
+87 & Lemma~\ref{lem:cert} & \raggedright \code{dyadic_positive}\tabularnewline[2pt]
+88--97 & Kernel and signs & \raggedright \code{profile_continuous}, \code{kernel_test}, \code{g_small}, \code{cos_gap}, \code{scaled_square}, \code{pK_small}, \code{pK_large}, \code{dyadic_pK}, \code{profile_derivative}, \code{kernel_integral}\tabularnewline[2pt]
+98--105 & Fourier comparison & \raggedright \code{unit_integrable}, \code{scale_pos}, \code{scalar_cost}, \code{expected_cost}, \code{sin_mean}, \code{iid_cost}, \code{moment_cost}, \code{gain_cost}\tabularnewline[2pt]
+106 & Thm.~\ref{th:main}, exclusion & \raggedright \code{even_gain_nonpos}\tabularnewline[2pt]
+107--115 & Layer integration & \raggedright \code{layer_nn}, \code{layer_meas}, \code{layer_integral}, \code{layer_mass}, \code{layer_integrable}, \code{section_integrable}, \code{density_decay}, \code{density_valid}, \code{layer_fubini}\tabularnewline[2pt]
+116--121 & Reduction & \raggedright \code{theta_range}, \code{cos_theta}, \code{radius_meas}, \code{radius_valid}, \code{density_cap}, \code{gain_reduction}\tabularnewline[2pt]
+122--124 & Thm.~\ref{th:main}, Cor.~\ref{cor:even}(a) & \raggedright \code{clearing_of_certificate}, \code{clearing_pl}, \code{clearing_dyadic}\tabularnewline[2pt]
+125--129 & Thm.~\ref{th:uni}, \code{Triangular} & \raggedright \code{derivative}, \code{factor}, \code{crossing}, \code{middle_bound}, \code{uniform_negative}\tabularnewline[2pt]
+130 & Cor.~\ref{cor:even}(b), floor & \raggedright \code{clearing_of_floor}\tabularnewline[2pt]
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{What is proved where}\label{sec:scope}
+The results rest on three kinds of evidence, and no one of them covers everything.
+
+\emph{Lean.} The Lean~4 development has 130 theorems about finite symmetric laws, represented by the structure \code{SymLaw}, together with kernel inequalities and rational identities. It proves monotonicity in $M$, the fair-sign and even-$K$ impossibility results, the even-$K$ exclusion bound, the finite-law Fourier reduction, and the exact rational refutations. It also proves \emph{conditional} upper bounds. These take a certificate as a hypothesis and conclude that clearing helps, for odd $K$, for $\phi\ge0$, or (in \code{clearing_of_floor}) for $\phi\ge-c$. The triangular theorem takes the transformed identity, integrability and scaled estimates as hypotheses.
+
+No nondegenerate finite law is unimodal, since $UY$ has no atom away from zero. So no \code{SymLaw} theorem applies to any nondegenerate unimodal law, and none covers Theorem~\ref{th:uni}, \ref{th:weights} or \ref{th:factor}. Lean does not verify the continuous-law proofs of those theorems, the analytic estimates or the numerical certificates. No Python output enters Lean as a premise.
+
+\emph{Arb.} Three programs check the numerical inputs with 140-bit ball arithmetic and exact rational arithmetic. A comparison passes only if the enclosing intervals certify it.
+\begin{itemize}
+\item \code{verify_arb.py}: the certificates of Section~\ref{sec:bounds} and the constants of Section~\ref{sec:lower}.
+\item \code{verify_unimodal.py}: the uniform moments, $H_3$, $H_5$, the margins for $K=2,4$ and $K\ge6$, the sinc floor, and the floor certificates of Section~\ref{sec:cffloor}.
+\item \code{verify_unequal_factor.py}: all 56 cells of Table~\ref{tab:grid}, with the upper ends at $w=1$ and $w\ge3$ taken from Theorems~\ref{th:uni} and \ref{th:weights}(a), the other upper certificates, explicit bounded counterexamples for $w\ge3$, the small-$w$ expansion coefficients with exact thresholds at five parameter pairs, and the witnesses and upper margins of Section~\ref{sec:factor}.
+\end{itemize}
+
+\emph{Text.} The analytic arguments are in this paper only. These are the first-zero comparison, the layer and duality arguments, the asymptotic expansion, the continuous-law forms of the Fourier reduction, and the constructions of witnesses.
+
+\subsection{Running the checks}
+The archive is \href{https://doi.org/10.5281/zenodo.25570849}{doi:10.5281/zenodo.25570849}. From its root run \code{bash verify_all.sh}. The tested environment uses Lean and Mathlib 4.37.0, Python 3.11, python-flint 0.9.0 and NumPy 2.4.6. Set \code{PY} to select the Python interpreter. The script checks the Lean sources for forbidden tokens, builds the library, and compares fresh axiom reports with all 130 expected names. Each depends on exactly \code{propext}, \code{Classical.choice} and \code{Quot.sound}. The script then runs the three programs. The four stored arrays in \code{scripts/} and the rational modes are candidate inputs. Verification uses neither an optimizer nor saved logs.
+
+The option \code{--full}, which also needs SciPy, adds a floating-point stress suite of 8,400 randomized comparisons at the claimed upper counts for unequal weights and common factors. It found no violation. Such searches are exploratory, and no proof depends on them.
+
+In Table~\ref{tab:lean}, the two uniform-sum declarations evaluate rational expressions, and the derivation of \eqref{eq:uniform} from continuous uniforms is supplied here. The finite-law Fourier reduction proves a positive normalization, sufficient for signs. The formal density absorbs the factor $\sqrt K$ in \eqref{eq:reduce}. The Lean proof of Lemma~\ref{lem:cert} uses the bounded sum $S_K(s)/s$ and the strictly positive integral of $\sigma(s)-\sigma(2s)$, which equals half the mass of $\sigma$.
+
+\section*{Scope and AI-Assisted Research Disclosure}
+The results concern expected positive exposure when one class is cleared in a complete network. They do not address margin, default funds, default probabilities or the welfare effects of clearing. The common-factor results are for equal weights and the two factor structures defined above.
+
+AI tools, OpenAI Codex and Claude Opus 5.6 (Anthropic), assisted with mathematical exploration, proof development, proof review, verification code, drafting and typesetting. The Lean audit and Arb computations cover the claims described in Section~\ref{sec:scope}. They leave the analytic arguments for mathematical review.
+
+\begin{thebibliography}{9}
+\bibitem{CK} R. Cont and T. Kokholm (2014).
+\doi{10.1515/strm-2013-1161}{Central clearing of OTC derivatives: Bilateral vs multilateral netting}.
+\emph{Statistics \& Risk Modeling} \textbf{31}(1), 3--22. \arx{1304.5065}.
+
+\bibitem{DZ} D. Duffie and H. Zhu (2011).
+\doi{10.1093/rapstu/rar001}{Does a central clearing counterparty reduce counterparty risk?}
+\emph{Review of Asset Pricing Studies} \textbf{1}(1), 74--95.
+
+\bibitem{GZ} R. Garratt and P. Zimmerman (2020).
+\doi{10.1016/j.jbankfin.2017.12.008}{Centralized netting in financial networks}.
+\emph{Journal of Banking \& Finance} \textbf{112}, 105270.
+
+\bibitem{GMY} P. Glasserman, C. C. Moallemi and K. Yuan (2016).
+\doi{10.1287/opre.2015.1420}{Hidden illiquidity with multiple central counterparties}.
+\emph{Operations Research} \textbf{64}(5), 1143--1158.
+
+\bibitem{HKM} A. Heath, G. Kelly and M. Manning (2013).
+\href{https://www.rba.gov.au/publications/confs/2013/pdf/heath-kelly-manning.pdf}{OTC derivatives reform: Netting and networks}.
+In \emph{Liquidity and Funding Markets}, Reserve Bank of Australia, 33--73.
+
+\bibitem{PS} A. B. Pevnyi and S. M. Sitnik (2016).
+Inequalities of M. G. Krein, Yu. V. Linnik and E. A. Gorin for positive definite functions.
+\arx{1609.01218}.
+
+\bibitem{Sch} E. Schubert (2021).
+\href{https://www.sisap.org/2021/preprints/03_Schubert.pdf}{A triangle inequality for cosine similarity?}
+\emph{Similarity Search and Applications}, SISAP 2021, 32--44.
+
+\bibitem{vF} A. von Felbert (2015).
+Network structure and counterparty credit risk. \arx{1504.06789}.
+\end{thebibliography}
+\end{document}

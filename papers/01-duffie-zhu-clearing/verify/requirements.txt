@@ -1,0 +1,5 @@
+# Core verification (verify_all.sh default mode):
+python-flint==0.9.0
+numpy>=2.0.0
+# Optional exploratory stress suite (verify_all.sh --full):
+scipy>=1.13.0

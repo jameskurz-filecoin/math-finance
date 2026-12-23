@@ -1,0 +1,15 @@
+.lake/
+**/.lake/
+*.olean
+*.ilean
+*.trace
+*.jsonl
+*.aux
+*.log
+*.out
+*.toc
+*.fls
+*.fdb_latexmk
+__pycache__/
+*.pyc
+.DS_Store
