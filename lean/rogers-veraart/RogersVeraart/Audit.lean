@@ -1,32 +1,49 @@
-import RogersVeraart.Main
-import RogersVeraart.Unbalanced
-import RogersVeraart.FullSquare
-import RogersVeraart.Faithfulness
-import Lean.Util.CollectAxioms
+module
+
+import all RogersVeraart.Defs
+import all RogersVeraart.ClearingEquiv
+import all RogersVeraart.Faithfulness
+import all RogersVeraart.RecordScore
+import all RogersVeraart.RecordDuality
+import all RogersVeraart.Boundary
+import all RogersVeraart.SharpnessAndBoundary
+import all RogersVeraart.Main
+import all RogersVeraart.Unbalanced
+import all RogersVeraart.FullSquare
+import all RogersVeraart.PalomarBridge
+import all PalomarSolution
+meta import Lean.Elab.Command
+meta import Lean.Util.CollectAxioms
 
 /-!
 # Axiom audit
 
-The first command fails the build if *any* declaration whose name starts with `RogersVeraart`
-(including private and auxiliary ones) depends on an axiom outside
-`propext`, `Classical.choice`, `Quot.sound`. The rest prints the axioms of the main theorems.
+The first command fails the build if *any* declaration whose name starts with `RogersVeraart` or
+`PalomarRogersVeraart` (including private and auxiliary ones) depends on an axiom outside
+`propext`, `Classical.choice`, `Quot.sound`, or if one of these declarations is itself an axiom. The
+modules are imported with `import all`, so that proofs are visible. The rest prints the axioms of
+the main theorems and of the seven Palomar statements.
 -/
 
 open Lean Elab Command in
 run_cmd do
   let env ← getEnv
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
-  let names := env.constants.fold (init := #[]) fun acc nm _ =>
-    if (`RogersVeraart).isPrefixOf ((privateToUserName? nm).getD nm) then acc.push nm else acc
-  let mut thms : Nat := 0
-  for nm in names do
-    let axs ← liftCoreM (collectAxioms nm)
-    for ax in axs do
-      unless allowed.contains ax do
-        throwError "{nm} depends on the forbidden axiom {ax}"
-    if let some (.thmInfo _) := env.find? nm then thms := thms + 1
-  if thms < 100 then throwError "audit found only {thms} theorems"
-  logInfo m!"audited {names.size} declarations ({thms} theorems): only {allowed}"
+  for (root, minThms) in [(`RogersVeraart, 700), (`PalomarRogersVeraart, 7)] do
+    let names := env.constants.fold (init := #[]) fun acc nm _ =>
+      if root.isPrefixOf ((privateToUserName? nm).getD nm) then acc.push nm else acc
+    let mut thms : Nat := 0
+    for nm in names do
+      let axs ← liftCoreM (collectAxioms nm)
+      for ax in axs do
+        unless allowed.contains ax do
+          throwError "{nm} depends on the forbidden axiom {ax}"
+      match env.find? nm with
+      | some (.thmInfo _) => thms := thms + 1
+      | some (.axiomInfo _) => throwError "{nm} is an axiom, or its proof is not visible"
+      | _ => pure ()
+    if thms < minThms then throwError "audit of {root} found only {thms} theorems"
+    logInfo m!"audited {names.size} declarations of {root} ({thms} theorems): only {allowed}"
 
 namespace RogersVeraart
 
@@ -140,5 +157,17 @@ namespace RogersVeraart
 #print axioms OpenNetwork.bailoutCost_le_pad
 #print axioms OpenNetwork.isLUB_solvent_all
 #print axioms OpenNetwork.isLUB_ratios_all
+#print axioms PalomarBridge.isLUB_solvent_all
+#print axioms PalomarBridge.balanced_survives_iff
+#print axioms PalomarBridge.sharp_constant
+#print axioms PalomarBridge.netted_corner
 
 end RogersVeraart
+
+#print axioms PalomarRogersVeraart.bailoutCost_le_twoBankConst
+#print axioms PalomarRogersVeraart.isLUB_solvent_all
+#print axioms PalomarRogersVeraart.perBank_expectation_le
+#print axioms PalomarRogersVeraart.balanced_survives_iff
+#print axioms PalomarRogersVeraart.reverse_pair_inequality
+#print axioms PalomarRogersVeraart.sharp_constant
+#print axioms PalomarRogersVeraart.netted_corner

@@ -1,4 +1,6 @@
-import RogersVeraart.ClearingEquiv
+module
+
+public import RogersVeraart.ClearingEquiv
 
 /-!
 # Faithfulness of the padded resolvent
@@ -6,6 +8,8 @@ import RogersVeraart.ClearingEquiv
 `Network.res` is defined on all banks, padded by the identity outside the suffix. It agrees with
 the inverse of the principal submatrix used on paper.
 -/
+
+@[expose] public section
 
 open Finset Matrix
 open scoped BigOperators

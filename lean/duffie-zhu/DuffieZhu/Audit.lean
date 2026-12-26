@@ -5,6 +5,21 @@ public import DuffieZhu.RademacherAndEven
 public import DuffieZhu.GaussianRefutation
 public import DuffieZhu.CoreReduction
 public import DuffieZhu.Floor
+public import DuffieZhu.General
+public import DuffieZhu.Unimodal
+public import DuffieZhu.SincCurve
+public import DuffieZhu.Stopped
+public import DuffieZhu.UnconditionalCerts
+public import DuffieZhu.TailLoss
+public import DuffieZhu.CubicCurve
+public import DuffieZhu.ScaleValue
+public import DuffieZhu.TwoClasses
+public import DuffieZhu.UniformUpper
+public import DuffieZhu.Sharpness
+public import DuffieZhu.UnequalWeights
+public import DuffieZhu.CommonFactor
+public import DuffieZhu.RareScales
+public import DuffieZhu.Khintchine
 
 -- Defs
 #print axioms DuffieZhu.SymLaw.const
@@ -147,3 +162,298 @@ public import DuffieZhu.Floor
 
 -- Floor
 #print axioms DuffieZhu.clearing_of_floor
+
+-- General
+#print axioms DuffieZhu.mom_of_iid
+#print axioms DuffieZhu.cos_integrable
+#print axioms DuffieZhu.cf_range
+#print axioms DuffieZhu.cf_zero
+#print axioms DuffieZhu.cf_continuous
+#print axioms DuffieZhu.sin_integral_zero
+#print axioms DuffieZhu.cexp_integral
+#print axioms DuffieZhu.cos_sum
+#print axioms DuffieZhu.abs_cost
+#print axioms DuffieZhu.sum_integrable
+#print axioms DuffieZhu.weighted_cost
+#print axioms DuffieZhu.mom_cost
+#print axioms DuffieZhu.Represents.unique
+#print axioms DuffieZhu.mom_zero
+#print axioms DuffieZhu.mom_one
+#print axioms DuffieZhu.mom_nonneg
+#print axioms DuffieZhu.mom_step
+#print axioms DuffieZhu.mom_antitone
+#print axioms DuffieZhu.gain_mono
+#print axioms DuffieZhu.gain_pos_mono
+#print axioms DuffieZhu.gain_represents
+#print axioms DuffieZhu.cf_tangent
+#print axioms DuffieZhu.cfAngle_le
+#print axioms DuffieZhu.cfAngle_range
+#print axioms DuffieZhu.cos_cfAngle
+#print axioms DuffieZhu.cfRadius_valid
+#print axioms DuffieZhu.cfRadius_cap
+#print axioms DuffieZhu.cfDensity_cap
+#print axioms DuffieZhu.general_clearing_of_floor
+#print axioms DuffieZhu.general_clearing_of_certificate
+#print axioms DuffieZhu.general_even_gain_nonpos
+
+-- Unimodal
+#print axioms DuffieZhu.uniform_integral
+#print axioms DuffieZhu.uniform_abs
+#print axioms DuffieZhu.uniform_cos
+#print axioms DuffieZhu.uniform_neg
+#print axioms DuffieZhu.uniform_mem
+#print axioms DuffieZhu.unimodal_integral
+#print axioms DuffieZhu.unimodal_abs_integrable
+#print axioms DuffieZhu.unimodal_prob
+#print axioms DuffieZhu.unimodal_abs
+#print axioms DuffieZhu.unimodal_neg
+#print axioms DuffieZhu.unimodal_isSymLaw
+#print axioms DuffieZhu.unimodal_cf
+#print axioms DuffieZhu.sinc_mix_integrable
+#print axioms DuffieZhu.sin_floor
+#print axioms DuffieZhu.sinc_floor
+#print axioms DuffieZhu.unimodal_cf_floor
+#print axioms DuffieZhu.dirac_isMixing
+#print axioms DuffieZhu.uniform_isUnimodal
+#print axioms DuffieZhu.uniform_cf
+#print axioms DuffieZhu.uniform_isSymLaw
+#print axioms DuffieZhu.IsUnimodalLaw.isSymLaw
+#print axioms DuffieZhu.gaussian_isSymLaw
+
+-- SincCurve
+#print axioms DuffieZhu.sinT_deriv
+#print axioms DuffieZhu.cosT_deriv
+#print axioms DuffieZhu.nonneg_of_hasDeriv
+#print axioms DuffieZhu.taylor_alternate
+#print axioms DuffieZhu.sinc_quintic
+#print axioms DuffieZhu.cos_lower
+#print axioms DuffieZhu.sinc_curve
+#print axioms DuffieZhu.sinc_lt_one
+#print axioms DuffieZhu.sinc_hasDeriv
+#print axioms DuffieZhu.curve_monotone
+#print axioms DuffieZhu.sinc_dilation
+#print axioms DuffieZhu.unimodal_dilation
+
+-- Stopped
+#print axioms DuffieZhu.unimodal_curve
+#print axioms DuffieZhu.stopSet_measurable
+#print axioms DuffieZhu.stopSet_pos
+#print axioms DuffieZhu.Curve.gap_nonneg
+#print axioms DuffieZhu.Curve.gap_dil
+#print axioms DuffieZhu.Curve.stopSet_away
+#print axioms DuffieZhu.Curve.stopMass_integrable
+#print axioms DuffieZhu.Curve.gap_lt
+#print axioms DuffieZhu.Curve.stopR_range
+#print axioms DuffieZhu.Curve.stopR_meas
+#print axioms DuffieZhu.Curve.reach
+#print axioms DuffieZhu.Curve.level_step
+#print axioms DuffieZhu.Curve.stopR_angle
+#print axioms DuffieZhu.Curve.radius
+#print axioms DuffieZhu.Curve.density_of_step
+#print axioms DuffieZhu.Curve.density_nonneg
+#print axioms DuffieZhu.Curve.density_weight
+#print axioms DuffieZhu.Curve.density_stop
+#print axioms DuffieZhu.Curve.density_cap_one
+#print axioms DuffieZhu.Curve.crossing_compare
+
+-- UnconditionalCerts
+#print axioms DuffieZhu.beta_ii
+#print axioms DuffieZhu.beta_zero
+#print axioms DuffieZhu.beta_rec
+#print axioms DuffieZhu.beta_succ
+#print axioms DuffieZhu.beta_pos
+#print axioms DuffieZhu.beta_sq_antitone
+#print axioms DuffieZhu.gapKernel_continuous
+#print axioms DuffieZhu.gapKernel_deriv
+#print axioms DuffieZhu.gapKernel_integral
+#print axioms DuffieZhu.gapKernel_crossing
+#print axioms DuffieZhu.gapKernel_weighted
+#print axioms DuffieZhu.h_zero
+#print axioms DuffieZhu.weighted_curve_gain
+#print axioms DuffieZhu.curve_gain
+#print axioms DuffieZhu.loss_of_pointwise
+#print axioms DuffieZhu.h_nonneg_branch
+#print axioms DuffieZhu.h_floor
+#print axioms DuffieZhu.beta_compare
+#print axioms DuffieZhu.margin_pos
+#print axioms DuffieZhu.margin_large
+#print axioms DuffieZhu.tail_small
+#print axioms DuffieZhu.odd_curve_gain
+#print axioms DuffieZhu.large_curve_gain
+
+-- TailLoss
+#print axioms DuffieZhu.pow_tail
+#print axioms DuffieZhu.Curve.stopSet_eq
+#print axioms DuffieZhu.tail_loss
+#print axioms DuffieZhu.sincNeg_nonneg
+#print axioms DuffieZhu.sincNeg_le
+#print axioms DuffieZhu.sincNeg_le_inv
+#print axioms DuffieZhu.sincNeg_zero
+#print axioms DuffieZhu.sincNeg_continuous
+#print axioms DuffieZhu.sincNeg_cube_tail
+#print axioms DuffieZhu.four_unimodal_gain
+#print axioms DuffieZhu.unimodal_clearing
+
+-- CubicCurve
+#print axioms DuffieZhu.sinc_nine
+#print axioms DuffieZhu.cubic_poly
+#print axioms DuffieZhu.cubic_curve
+#print axioms DuffieZhu.sinc_scale_deriv
+#print axioms DuffieZhu.unimodal_cf_deriv
+#print axioms DuffieZhu.unimodal_cubic
+#print axioms DuffieZhu.unimodal_gap_pos
+#print axioms DuffieZhu.line_monotone
+#print axioms DuffieZhu.cubicW_pos
+#print axioms DuffieZhu.cubicW_anti
+#print axioms DuffieZhu.cubic_monotone
+
+-- ScaleValue
+#print axioms DuffieZhu.expLaw_integral
+#print axioms DuffieZhu.expLaw_cos
+#print axioms DuffieZhu.expLaw_mean
+#print axioms DuffieZhu.scale_eq
+#print axioms DuffieZhu.uniform_mom_one
+#print axioms DuffieZhu.uniform_shift
+#print axioms DuffieZhu.uniform_sq
+#print axioms DuffieZhu.uniform_mom_two
+#print axioms DuffieZhu.sinc_gap_integral
+
+-- TwoClasses
+#print axioms DuffieZhu.gapTail_integrable
+#print axioms DuffieZhu.gap_poly
+#print axioms DuffieZhu.gapTail_pi
+#print axioms DuffieZhu.sine_tail
+#print axioms DuffieZhu.sin_chord
+#print axioms DuffieZhu.gapTail_bound
+#print axioms DuffieZhu.Curve.reach_unstopped
+#print axioms DuffieZhu.cubic_density
+#print axioms DuffieZhu.line_density
+#print axioms DuffieZhu.spliceC_pos
+#print axioms DuffieZhu.splice_match
+#print axioms DuffieZhu.spliceW_continuous
+#print axioms DuffieZhu.spliceW_pos
+#print axioms DuffieZhu.splice_density
+#print axioms DuffieZhu.primL_deriv
+#print axioms DuffieZhu.evalL_continuous
+#print axioms DuffieZhu.evalL_integral
+#print axioms DuffieZhu.two_margin
+#print axioms DuffieZhu.two_unimodal_gain
+#print axioms DuffieZhu.unimodal_clearing_two
+
+-- UniformUpper
+#print axioms DuffieZhu.expT_deriv
+#print axioms DuffieZhu.exp_alternate
+#print axioms DuffieZhu.exp_quintic
+#print axioms DuffieZhu.exp_quadratic
+#print axioms DuffieZhu.sinc_gauss
+#print axioms DuffieZhu.gaussP_pos
+#print axioms DuffieZhu.sinc_pow_gauss
+#print axioms DuffieZhu.gap_upper
+#print axioms DuffieZhu.gaussM_integrable
+#print axioms DuffieZhu.gaussM_zero
+#print axioms DuffieZhu.gaussM_succ
+#print axioms DuffieZhu.gaussM_vals
+#print axioms DuffieZhu.gaussM_pos
+#print axioms DuffieZhu.heat_integral
+#print axioms DuffieZhu.uniform_mom_lower
+#print axioms DuffieZhu.uniform_increment
+
+-- Sharpness
+#print axioms DuffieZhu.uniform_two_seven
+#print axioms DuffieZhu.cos_add_uniform
+#print axioms DuffieZhu.clip_continuous
+#print axioms DuffieZhu.clip_bound
+#print axioms DuffieZhu.uniform_shift_all
+#print axioms DuffieZhu.clip_shift
+#print axioms DuffieZhu.clip_neg
+#print axioms DuffieZhu.clip_shift_abs
+#print axioms DuffieZhu.uniform_cube
+#print axioms DuffieZhu.uniform_mom_three
+#print axioms DuffieZhu.uniform_three_ten
+#print axioms DuffieZhu.uniform_increment_upper
+#print axioms DuffieZhu.incU_bound
+#print axioms DuffieZhu.incU_pos
+#print axioms DuffieZhu.uniform_assembly
+#print axioms DuffieZhu.uniform_four
+#print axioms DuffieZhu.uniform_large
+#print axioms DuffieZhu.uniform_fails
+#print axioms DuffieZhu.uniform_fails_below
+#print axioms DuffieZhu.unimodal_threshold
+#print axioms DuffieZhu.unimodal_threshold_two
+
+-- UnequalWeights
+#print axioms DuffieZhu.cf_even
+#print axioms DuffieZhu.cf_abs
+#print axioms DuffieZhu.weighted_represents
+#print axioms DuffieZhu.one_sub_prod_le
+#print axioms DuffieZhu.cf_deriv_zero
+#print axioms DuffieZhu.no_linear_gap
+#print axioms DuffieZhu.two_counterparty_clearing
+
+-- CommonFactor
+#print axioms DuffieZhu.unimodal_variance
+#print axioms DuffieZhu.factorMix_isMixing
+#print axioms DuffieZhu.rareMix_integral
+#print axioms DuffieZhu.rareMix_isMixing
+#print axioms DuffieZhu.rareMix_bound
+#print axioms DuffieZhu.unimodal_bounded
+#print axioms DuffieZhu.IsSymLaw.integrable_id
+#print axioms DuffieZhu.pairLaw_cf
+#print axioms DuffieZhu.pairLaw_facts
+#print axioms DuffieZhu.scaled_mean
+#print axioms DuffieZhu.scaled_increment
+#print axioms DuffieZhu.factor_cf
+#print axioms DuffieZhu.pair_increment
+#print axioms DuffieZhu.cleared_lower
+#print axioms DuffieZhu.common_factor_impossibility
+
+-- RareScales
+#print axioms DuffieZhu.gap_le_two
+#print axioms DuffieZhu.gap_le_sq
+#print axioms DuffieZhu.scaleG_nonneg
+#print axioms DuffieZhu.scaleG_meas
+#print axioms DuffieZhu.tail_rpow
+#print axioms DuffieZhu.half_rpow
+#print axioms DuffieZhu.half_rpow_integral
+#print axioms DuffieZhu.sq_mul_rpow
+#print axioms DuffieZhu.scaleG_small
+#print axioms DuffieZhu.scaleG_large
+#print axioms DuffieZhu.scaleG_integrable
+#print axioms DuffieZhu.scaleC_pos
+#print axioms DuffieZhu.profE_integrand
+#print axioms DuffieZhu.profE_nonneg
+#print axioms DuffieZhu.profE_upper
+#print axioms DuffieZhu.profE_bound
+#print axioms DuffieZhu.profE_small
+#print axioms DuffieZhu.profE_lower
+#print axioms DuffieZhu.scaleN_pos
+#print axioms DuffieZhu.scaleMix_integral
+#print axioms DuffieZhu.scaleMix_univ
+#print axioms DuffieZhu.scaleMix_mem
+#print axioms DuffieZhu.scaleMix_finite
+#print axioms DuffieZhu.scaleMix_integrable
+#print axioms DuffieZhu.rareScale_integral
+#print axioms DuffieZhu.rareScale_mem
+#print axioms DuffieZhu.rareScale_isMixing
+#print axioms DuffieZhu.rareScale_gap
+#print axioms DuffieZhu.profE_even
+#print axioms DuffieZhu.profE_continuous
+#print axioms DuffieZhu.crossE_integrable
+#print axioms DuffieZhu.log_piece
+#print axioms DuffieZhu.square_upper
+#print axioms DuffieZhu.cross_lower
+#print axioms DuffieZhu.prod_quadratic
+#print axioms DuffieZhu.pow_quadratic
+#print axioms DuffieZhu.rare_scales_failure
+#print axioms DuffieZhu.two_counterparty_threshold
+
+-- Khintchine
+#print axioms DuffieZhu.halfWidth_nonneg
+#print axioms DuffieZhu.uniform_rescale
+#print axioms DuffieZhu.halfWidth_measurable
+#print axioms DuffieZhu.superlevel_finite
+#print axioms DuffieZhu.superlevel_interval
+#print axioms DuffieZhu.widthLaw_mixture
+#print axioms DuffieZhu.density_isUnimodal
+#print axioms DuffieZhu.gaussian_isUnimodal
+#print axioms DuffieZhu.gain_fourier

@@ -1,0 +1,24 @@
+{
+  "challenge_module": "PalomarChallenge",
+  "solution_module": "PalomarSolution",
+  "definition_names": [],
+  "theorem_names": [
+    "PalomarMOTComonotone.basket_call_exact_comonotone",
+    "PalomarMOTComonotone.two_branch_exact_comonotone",
+    "PalomarMOTComonotone.basket_call_separable_exact_comonotone",
+    "PalomarMOTComonotone.two_branch_optimum",
+    "PalomarMOTComonotone.basket_call_gap_eq_zero",
+    "PalomarMOTComonotone.two_kink_gap",
+    "PalomarMOTComonotone.spread_call_gap",
+    "PalomarMOTComonotone.two_asset_exact_comonotone",
+    "PalomarMOTComonotone.quadratic_gap",
+    "PalomarMOTComonotone.three_asset_sharp_gap",
+    "PalomarMOTComonotone.volatility_gap_bound",
+    "PalomarMOTComonotone.volatility_gap_sharp"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

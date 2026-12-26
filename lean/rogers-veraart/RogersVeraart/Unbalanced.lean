@@ -1,4 +1,6 @@
-import RogersVeraart.SharpnessAndBoundary
+module
+
+public import RogersVeraart.SharpnessAndBoundary
 
 /-!
 # Solvent networks with outside assets and outside creditors
@@ -22,6 +24,8 @@ A finite-horizon score `val` is defined by its one-step recursion for the walk w
 matrix
 `P`, which is killed with probability `1 - ∑ j, P i j`.
 -/
+
+@[expose] public section
 
 open Finset Matrix Filter Topology
 open scoped BigOperators
@@ -1210,7 +1214,7 @@ theorem bailoutCost_eq_iInf (hU : U.IsReduced) (ha0 : 0 ≤ a) (ha1 : a ≤ 1) (
     U.bailoutCost a b = ⨅ σ, U.orderCost a b σ := by
   obtain ⟨σ, hσ, h⟩ := U.exists_isLeast_orderCost hU ha0 ha1 hb0 hb1
   rw [bailoutCost, h.csInf_eq]
-  exact le_antisymm (le_ciInf hσ) (ciInf_le (Finite.bddBelow_range _) σ)
+  exact le_antisymm (le_ciInf hσ) (ciInf_le (Set.finite_range _).bddBelow σ)
 
 /-! ### Theorem 1: reverse pairs for `b ≤ a` -/
 

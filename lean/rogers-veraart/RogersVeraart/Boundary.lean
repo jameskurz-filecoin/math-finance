@@ -1,4 +1,6 @@
-import RogersVeraart.ClearingEquiv
+module
+
+public import RogersVeraart.ClearingEquiv
 
 /-!
 # The singular edge `b = 1`
@@ -10,6 +12,8 @@ default. Hence
 * `a > 0`: any positive seed clears, so the infimum is `0` and is not attained;
 * `a = 0`: the exact cost is the sum over strongly connected components of the minimum debt.
 -/
+
+@[expose] public section
 
 open Finset Relation
 open scoped BigOperators

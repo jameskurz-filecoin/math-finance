@@ -1,0 +1,19 @@
+{
+  "challenge_module": "PalomarChallenge",
+  "solution_module": "PalomarSolution",
+  "definition_names": [],
+  "theorem_names": [
+    "PalomarRogersVeraart.bailoutCost_le_twoBankConst",
+    "PalomarRogersVeraart.isLUB_solvent_all",
+    "PalomarRogersVeraart.perBank_expectation_le",
+    "PalomarRogersVeraart.balanced_survives_iff",
+    "PalomarRogersVeraart.reverse_pair_inequality",
+    "PalomarRogersVeraart.sharp_constant",
+    "PalomarRogersVeraart.netted_corner"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

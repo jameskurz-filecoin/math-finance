@@ -1,16 +1,18 @@
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import Mathlib.LinearAlgebra.Matrix.Block
-import Mathlib.LinearAlgebra.Matrix.ToLin
-import Mathlib.LinearAlgebra.FiniteDimensional.Basic
-import Mathlib.Order.CompleteLatticeIntervals
-import Mathlib.Order.FixedPoints
-import Mathlib.Order.Interval.Finset.Fin
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Data.Fin.Rev
-import Mathlib.Analysis.SpecificLimits.Basic
-import Mathlib.Topology.Algebra.Order.LiminfLimsup
-import Mathlib.Logic.Relation
-import Mathlib.Tactic
+module
+
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Mathlib.LinearAlgebra.Matrix.Block
+public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+public import Mathlib.Order.CompleteLatticeIntervals
+public import Mathlib.Order.FixedPoints
+public import Mathlib.Order.Interval.Finset.Fin
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Fin.Rev
+public import Mathlib.Analysis.SpecificLimits.Basic
+public import Mathlib.Topology.Algebra.Order.LiminfLimsup
+public import Mathlib.Logic.Relation
+public import Mathlib.Tactic
 
 /-!
 # Balanced Rogers–Veraart clearing networks: definitions
@@ -27,6 +29,8 @@ Conventions.
   The reversed order is `revOrder σ`.
 * Banks with zero total debt are allowed (they are always solvent and cost nothing).
 -/
+
+@[expose] public section
 
 open Finset Matrix
 open scoped BigOperators

@@ -1,0 +1,32 @@
+{
+  "challenge_module": "PalomarChallenge",
+  "solution_module": "PalomarSolution",
+  "definition_names": [],
+  "theorem_names": [
+    "PalomarDuffieZhu.mom_of_iid",
+    "PalomarDuffieZhu.gain_fourier",
+    "PalomarDuffieZhu.gain_mono",
+    "PalomarDuffieZhu.even_gain_nonpos",
+    "PalomarDuffieZhu.unimodal_isSymmetric",
+    "PalomarDuffieZhu.density_isUnimodal",
+    "PalomarDuffieZhu.gaussian_isUnimodal",
+    "PalomarDuffieZhu.unimodal_cf",
+    "PalomarDuffieZhu.sinc_floor",
+    "PalomarDuffieZhu.unimodal_cf_floor",
+    "PalomarDuffieZhu.unimodal_clearing",
+    "PalomarDuffieZhu.unimodal_clearing_two",
+    "PalomarDuffieZhu.uniform_fails",
+    "PalomarDuffieZhu.uniform_two_seven",
+    "PalomarDuffieZhu.unimodal_threshold",
+    "PalomarDuffieZhu.unimodal_threshold_two",
+    "PalomarDuffieZhu.two_counterparty_clearing",
+    "PalomarDuffieZhu.rare_scales_failure",
+    "PalomarDuffieZhu.two_counterparty_threshold",
+    "PalomarDuffieZhu.common_factor_impossibility"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "challenge_module": "PalomarFireSaleChallenge",
+  "solution_module": "PalomarFireSaleSolution",
+  "definition_names": [],
+  "theorem_names": [
+    "PalomarFireSale.firesale_decoupling_le",
+    "PalomarFireSale.firesale_decoupling_max",
+    "PalomarFireSale.firesale_decoupling_sharp",
+    "PalomarFireSale.firesale_order_independent_triage_penalty"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ]
+}

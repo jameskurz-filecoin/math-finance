@@ -1,6 +1,6 @@
 name = "duffie_zhu"
-version = "0.1.0"
-defaultTargets = ["DuffieZhu"]
+version = "0.2.0"
+defaultTargets = ["DuffieZhu", "PalomarSolution", "Audit"]
 
 [[require]]
 name = "mathlib"
@@ -9,3 +9,12 @@ rev = "v4.37.0"
 
 [[lean_lib]]
 name = "DuffieZhu"
+
+[[lean_lib]]
+name = "PalomarChallenge"
+
+[[lean_lib]]
+name = "PalomarSolution"
+
+[[lean_lib]]
+name = "Audit"

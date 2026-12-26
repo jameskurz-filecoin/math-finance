@@ -1,0 +1,169 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Joint Interbank and Fire-Sale Contagion: Lean 4.37.0 Formalization"
+  description: >-
+    Four Palomar-packaged flagship theorems in RogersVeraart/FireSale.lean
+    extending the full-square Rogers-Veraart clearing library to joint
+    multi-asset payment-price clearing under arbitrary monotone price-impact
+    curves. All 20 Lean 4.37.0 project files begin with the `module` header and
+    compile cleanly with `lake build --wfail` (zero errors, zero warnings, zero
+    sorry in all built library, solution, and audit files, zero native_decide,
+    and strictly standard Lean axioms [propext, Classical.choice, Quot.sound]).
+    PalomarFireSaleChallenge.lean (194 lines, 9,275 bytes, Mathlib-only) states
+    the four theorems with four intentional sorry stubs, discharged verbatim by
+    pure term-mode forwarding wrappers in PalomarFireSaleSolution.lean:
+    (1) multi-asset gross-loss decoupling B_FS <= sum_k gamma_k Q_k +
+    twoBankConst(a, b) * W_eff;
+    (2) uniform cash-shortfall decoupling B_FS <= max(gammaMax, twoBankConst(a, b))
+    * S_FS;
+    (3) full-parameter sharpness showing max(gammaMax, twoBankConst(a, b)) is
+    the exact least upper bound for every n >= 2 and every discount vector; and
+    (4) an explicit two-bank reciprocal loop across all a in [0, 1] and b in
+    [0, 1) where both sequential rescue orders cost 1 - b while a joint facility
+    costs (1 - b) * (1 - k + k^2) with k = a / (1 - b * (b - a)), attaining
+    exact ratio 4/3 at half recovery (1/2 sequentially vs 3/8 jointly).
+  authors:
+    - James Kurz
+  responsible_maintainers:
+    - James Kurz
+  license: MIT
+
+classification:
+  arxiv:
+    - q-fin.RM
+    - math.OC
+  msc2020:
+    - 91G45
+    - 91B30
+    - 90C05
+
+sources:
+  - title: "Joint Interbank and Fire-Sale Contagion: Exact Liquidity Decoupling and the Cost of Sequential Triage"
+    authors:
+      - James Kurz
+    id: "firesale-interbank-liquidity-preprint"
+    type: paper
+    location: "Companion repository https://github.com/jameskurz-filecoin/math-finance (papers/04-firesale-interbank-liquidity/ and lean/rogers-veraart/)"
+    relationship: formalizes
+    author_endorsement: participated
+    note: >-
+      Preprint by James Kurz (ORCID 0009-0005-1784-7675, independent
+      researcher). Formalizes Theorems 1, 2, and the parametric lower bound of
+      Theorem 3 (plus the single-order penalty) directly from the joint
+      payment-price clearing operator in Lean 4.37.0 with full liquidation on
+      strict default and monotone inverse demand curves. The general two-bank
+      4/3 upper bound and three-/four-bank numerical draws remain proved on
+      paper and checked in papers/04-firesale-interbank-liquidity/verify/verify_firesale.py.
+  - title: "Sharp Liquidity Commitments in Rogers-Veraart Clearing Networks"
+    authors:
+      - James Kurz
+    id: "doi:10.5281/zenodo.25570879"
+    type: paper
+    location: "Zenodo, 23 December 2026, https://doi.org/10.5281/zenodo.25570879 (SSRN 7858486)"
+    relationship: background
+    note: "Companion full-square interbank liquidity paper establishing twoBankConst(a, b) across [0, 1]^2 for all n >= 2."
+  - title: "Failure and Rescue in an Interbank Network"
+    authors:
+      - L. C. G. Rogers
+      - L. A. M. Veraart
+    id: "doi:10.1287/mnsc.1120.1569"
+    type: paper
+    location: "Management Science 59 (2013), no. 4, 882-898, https://doi.org/10.1287/mnsc.1120.1569"
+    relationship: background
+    note: "Introduces the Rogers-Veraart clearing operator with default recovery rates (a, b)."
+
+related_formalizations:
+  - id: "https://github.com/jameskurz-filecoin/math-finance/tree/main/lean/rogers-veraart"
+    relationship: related
+    note: "Base interbank clearing formalization (PalomarChallenge.lean / comparator_rogers_veraart.json) providing FullSquare.lean."
+
+status:
+  scope: >-
+    Unconditional Lean 4.37.0 formalization of four flagship fire-sale
+    clearing theorems in RogersVeraart/FireSale.lean (51 named library theorems,
+    2 bridge theorems, and 4 Palomar solution wrappers; 162 library, 2 bridge,
+    and 58 solution namespace declarations audited via import all) with zero
+    sorry in all built files, zero warnings under `lake build --wfail`, zero
+    native_decide, and strictly [propext, Classical.choice, Quot.sound].
+    PalomarFireSaleChallenge.lean (194 lines, 9,275 bytes) intentionally
+    contains 4 sorry stubs discharged verbatim by pure term-mode wrappers in
+    PalomarFireSaleSolution.lean. The general two-bank 4/3 upper bound for
+    sequential triage and the multi-bank stress-test tables remain on paper and
+    in verify/verify_firesale.py.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+  main_results:
+    - declaration: PalomarFireSale.firesale_decoupling_le
+      file: lean/rogers-veraart/PalomarFireSaleSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/rogers-veraart/comparator_firesale.json
+      literature_dependencies: []
+    - declaration: PalomarFireSale.firesale_decoupling_max
+      file: lean/rogers-veraart/PalomarFireSaleSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/rogers-veraart/comparator_firesale.json
+      literature_dependencies: []
+    - declaration: PalomarFireSale.firesale_decoupling_sharp
+      file: lean/rogers-veraart/PalomarFireSaleSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/rogers-veraart/comparator_firesale.json
+      literature_dependencies: []
+    - declaration: PalomarFireSale.firesale_order_independent_triage_penalty
+      file: lean/rogers-veraart/PalomarFireSaleSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/rogers-veraart/comparator_firesale.json
+      literature_dependencies: []
+
+alignment:
+  - informal_claim: "For every solvent multi-asset fire-sale network and arbitrary monotone price-impact curves bounded below by 1 - gamma_k, B_FS <= sum_k gamma_k Q_k + c*(a, b) W_eff and B_FS <= max(gammaMax, c*(a, b)) S_FS."
+    declaration: PalomarFireSale.firesale_decoupling_max
+    module: PalomarFireSaleChallenge
+    status: proved
+    note: "Accompanied by the gross-loss bound firesale_decoupling_le."
+  - informal_claim: "For every network size n >= 2, asset count m >= 1, discount vector gamma in [0, 1]^m, and recovery pair (a, b) in [0, 1]^2, max(gammaMax, c*(a, b)) is the exact least upper bound of B_FS / S_FS."
+    declaration: PalomarFireSale.firesale_decoupling_sharp
+    module: PalomarFireSaleChallenge
+    status: proved
+    note: "Attained by pure illiquid exposure and zero-holding Rogers-Veraart networks."
+  - informal_claim: "For all a in [0, 1] and b in [0, 1), on an explicit two-bank reciprocal loop with linear price impact, both sequential rescue orders cost 1 - b while a joint facility costs (1 - b)(1 - k + k^2) where k = a / (1 - b(b - a)), giving ratio 4/3 at a = b = 1/2."
+    declaration: PalomarFireSale.firesale_order_independent_triage_penalty
+    module: PalomarFireSaleChallenge
+    status: proved
+    note: "The matching general two-bank 4/3 upper bound is proved on paper and verified across 60,000 draws in verify_firesale.py."
+
+automation:
+  methods:
+    - method: agent
+      models:
+        - Anthropic Claude
+        - Google Gemini
+        - OpenAI
+      tool_setup: >-
+        Human-directed iterative proof discovery, Lean 4 formalization,
+        refactoring, and cross-model adversarial auditing orchestrated by James
+        Kurz across frontier coding/reasoning agents with Lean 4.37.0 kernel
+        verification.
+      notes: >-
+        James Kurz directed the research program, selected problem formulations
+        and verification boundaries, reviewed the definitions and main
+        statements, and takes full responsibility for the formalization and
+        companion manuscript.
+
+review:
+  status: self-assessed
+  notes: >-
+    Verified mechanically by the Lean 4.37.0 kernel (zero sorry in all built
+    files, zero warnings under `lake build --wfail`, zero admit, zero
+    native_decide, strictly [propext, Classical.choice, Quot.sound]) and
+    independently cross-model audited for mathematical fidelity and Palomar
+    v0.4 compliance. Not externally peer-reviewed.

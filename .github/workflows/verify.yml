@@ -14,48 +14,52 @@ jobs:
         include:
           - name: duffie-zhu
             dir: lean/duffie-zhu
-            build_cmd: lake build
-            audit_cmd: lake env lean DuffieZhu/Audit.lean
+            build_cmd: lake build --wfail
+            audit_cmd: lake env lean Audit.lean
             required_decls: >-
-              DuffieZhu.even_impossible
-              DuffieZhu.odd_sharp
-              DuffieZhu.lattice_negative
-              DuffieZhu.uniform_sign
-              DuffieZhu.triangular_sign
-              DuffieZhu.clearing_pl
-              DuffieZhu.clearing_dyadic
-              DuffieZhu.clearing_of_floor
+              PalomarDuffieZhu.unimodal_threshold
+              PalomarDuffieZhu.unimodal_threshold_two
+              PalomarDuffieZhu.two_counterparty_threshold
+              PalomarDuffieZhu.common_factor_impossibility
+              PalomarDuffieZhu.sinc_floor
+              PalomarDuffieZhu.gain_fourier
+              PalomarDuffieZhu.gaussian_isUnimodal
           - name: rogers-veraart
             dir: lean/rogers-veraart
-            build_cmd: lake build RogersVeraart RogersVeraart.Audit
-            audit_cmd: lake env lean RogersVeraart/Audit.lean
+            build_cmd: lake build --wfail && lake build --wfail RogersVeraart.FireSale PalomarFireSaleSolution RogersVeraart.FireSaleAudit
+            audit_cmd: lake env lean RogersVeraart/Audit.lean && lake env lean RogersVeraart/FireSaleAudit.lean
             required_decls: >-
-              RogersVeraart.reverse_pair_inequality
-              RogersVeraart.sharp_constant
-              RogersVeraart.netted_corner
-              RogersVeraart.OpenNetwork.balanced_survives_iff
-              RogersVeraart.OpenNetwork.perBank_expectation_le
-              RogersVeraart.OpenNetwork.bailoutCost_le_twoBankConst
-              RogersVeraart.OpenNetwork.isLUB_solvent_all
+              PalomarRogersVeraart.bailoutCost_le_twoBankConst
+              PalomarRogersVeraart.isLUB_solvent_all
+              PalomarRogersVeraart.perBank_expectation_le
+              PalomarRogersVeraart.balanced_survives_iff
+              PalomarRogersVeraart.reverse_pair_inequality
+              PalomarRogersVeraart.sharp_constant
+              PalomarRogersVeraart.netted_corner
+              PalomarFireSale.firesale_decoupling_le
+              PalomarFireSale.firesale_decoupling_max
+              PalomarFireSale.firesale_decoupling_sharp
+              PalomarFireSale.firesale_order_independent_triage_penalty
           - name: mot-comonotone
             dir: lean/mot-comonotone
-            build_cmd: lake build MOTComonotone MOTComonotone.Audit
+            build_cmd: lake build --wfail
             audit_cmd: lake env lean MOTComonotone/Audit.lean
             required_decls: >-
-              MOTComonotone.general_gap_bounds
-              MOTComonotone.general_gap_volatility
-              MOTComonotone.general_sharpness
-              MOTComonotone.isLUB_gap_ratio
-              MOTComonotone.main_upper_bound
-              MOTComonotone.main_upper_bound_three
-              MOTComonotone.sharp_gap
+              PalomarMOTComonotone.basket_call_exact_comonotone
+              PalomarMOTComonotone.two_branch_exact_comonotone
+              PalomarMOTComonotone.basket_call_gap_eq_zero
+              PalomarMOTComonotone.two_kink_gap
+              PalomarMOTComonotone.spread_call_gap
+              PalomarMOTComonotone.three_asset_sharp_gap
+              PalomarMOTComonotone.volatility_gap_bound
+              PalomarMOTComonotone.volatility_gap_sharp
     steps:
       - uses: actions/checkout@v4
       - name: Install elan
         run: |
           curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> $GITHUB_PATH
-      - name: Source hygiene check (zero sorry/admit/axiom/native_decide in code)
+      - name: Source hygiene check (module headers & zero sorry/admit/axiom/native_decide outside challenge stubs)
         run: |
           python3 - "${{ matrix.dir }}" <<'PY'
           import pathlib, re, sys
@@ -65,17 +69,24 @@ jobs:
               if ".lake" in p.parts:
                   continue
               s = p.read_text()
+              first = s.splitlines()[0].strip() if s.splitlines() else ""
+              if first != "module":
+                  bad.append(f"{p}:1: missing 'module' header (found {first!r})")
+              if p.name.startswith("Palomar") and p.name.endswith("Challenge.lean"):
+                  continue
               s_nc = re.sub(r"/-.*?-/", "", s, flags=re.S)
               for lineno, line in enumerate(s_nc.splitlines(), 1):
                   code = line.split("--", 1)[0]
-                  if p.name == "Audit.lean" and "throwError" in code:
+                  if "Audit.lean" in p.name and ("throwError" in code or "sorryAx" in code or "axiom" in code):
                       continue
-                  if re.search(r"\b(sorry|admit|axiom|native_decide|sorryAx|ofReduceBool|skipKernelTC)\b", code):
+                  if re.search(r"\b(sorry|admit|native_decide|sorryAx|ofReduceBool|skipKernelTC)\b", code):
+                      bad.append(f"{p}:{lineno}: {code.strip()}")
+                  if re.match(r"^\s*(?:private\s+|protected\s+)?axiom\b", code):
                       bad.append(f"{p}:{lineno}: {code.strip()}")
           if bad:
-              print("Forbidden token in Lean code:\n" + "\n".join(bad), file=sys.stderr)
+              print("Hygiene check failed:\n" + "\n".join(bad), file=sys.stderr)
               sys.exit(1)
-          print(f"Hygiene passed for {root}: 0 forbidden tokens.")
+          print(f"Hygiene passed for {root}: all files start with module, 0 forbidden tokens.")
           PY
       - name: Fetch Mathlib cache & build Lean 4 (${{ matrix.name }})
         working-directory: ${{ matrix.dir }}

@@ -1,6 +1,7 @@
 name = "rogers_veraart"
 version = "0.1.0"
-defaultTargets = ["RogersVeraart"]
+defaultTargets = ["RogersVeraart", "PalomarSolution", "RogersVeraart.Audit",
+  "PalomarFireSaleSolution", "RogersVeraart.FireSaleAudit"]
 
 [[require]]
 name = "mathlib"
@@ -9,3 +10,15 @@ rev = "v4.37.0"
 
 [[lean_lib]]
 name = "RogersVeraart"
+
+[[lean_lib]]
+name = "PalomarChallenge"
+
+[[lean_lib]]
+name = "PalomarSolution"
+
+[[lean_lib]]
+name = "PalomarFireSaleChallenge"
+
+[[lean_lib]]
+name = "PalomarFireSaleSolution"

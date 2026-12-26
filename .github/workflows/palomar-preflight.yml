@@ -1,0 +1,49 @@
+name: Palomar mechanical preflight
+
+on:
+  workflow_dispatch:
+
+jobs:
+  preflight-duffiezhu:
+    uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@da3848c7ad9afbcc0b500209447885d2578bd38a
+    with:
+      repository: ${{ github.repository }}
+      commit: ${{ github.sha }}
+      pipeline_commit: da3848c7ad9afbcc0b500209447885d2578bd38a
+      request_id: preflightdz1
+      mode: full
+      execution_profile: palomar-standard-v1
+      options: '{"project_path":"lean/duffie-zhu","formalization_metadata_path":"lean/duffie-zhu/formalization.yaml","comparator_config_path":"lean/duffie-zhu/comparator_duffie_zhu.json","authorization_relationship":"I am a responsible author or maintainer"}'
+
+  preflight-rogersveraart:
+    uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@da3848c7ad9afbcc0b500209447885d2578bd38a
+    with:
+      repository: ${{ github.repository }}
+      commit: ${{ github.sha }}
+      pipeline_commit: da3848c7ad9afbcc0b500209447885d2578bd38a
+      request_id: preflightrv1
+      mode: full
+      execution_profile: palomar-standard-v1
+      options: '{"project_path":"lean/rogers-veraart","formalization_metadata_path":"lean/rogers-veraart/formalization.yaml","comparator_config_path":"lean/rogers-veraart/comparator_rogers_veraart.json","authorization_relationship":"I am a responsible author or maintainer"}'
+
+  preflight-motcomonotone:
+    uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@da3848c7ad9afbcc0b500209447885d2578bd38a
+    with:
+      repository: ${{ github.repository }}
+      commit: ${{ github.sha }}
+      pipeline_commit: da3848c7ad9afbcc0b500209447885d2578bd38a
+      request_id: preflightmt1
+      mode: full
+      execution_profile: palomar-standard-v1
+      options: '{"project_path":"lean/mot-comonotone","formalization_metadata_path":"lean/mot-comonotone/formalization.yaml","comparator_config_path":"lean/mot-comonotone/comparator_mot_comonotone.json","authorization_relationship":"I am a responsible author or maintainer"}'
+
+  preflight-firesale:
+    uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@da3848c7ad9afbcc0b500209447885d2578bd38a
+    with:
+      repository: ${{ github.repository }}
+      commit: ${{ github.sha }}
+      pipeline_commit: da3848c7ad9afbcc0b500209447885d2578bd38a
+      request_id: preflightfs1
+      mode: full
+      execution_profile: palomar-standard-v1
+      options: '{"project_path":"lean/rogers-veraart","formalization_metadata_path":"lean/rogers-veraart/firesale/formalization.yaml","comparator_config_path":"lean/rogers-veraart/comparator_firesale.json","authorization_relationship":"I am a responsible author or maintainer"}'

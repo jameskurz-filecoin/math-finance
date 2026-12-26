@@ -1,62 +1,36 @@
-# Sharp Comonotonicity Pricing Errors in Multi-Asset Martingale Optimal Transport
+# Exact Basket-Call Dimension Reduction and Sharp Comonotonicity Errors in Multi-Asset Martingale Optimal Transport
 
 **Author:** James Kurz ([ORCID 0009-0005-1784-7675](https://orcid.org/0009-0005-1784-7675))  
 **Files:** [paper.pdf](paper.pdf) · [paper.tex](paper.tex) · [Lean 4 library](../../lean/mot-comonotone/) · [Exact verifiers](verify/)  
-**Zenodo DOI:** [`10.5281/zenodo.25570891`](https://doi.org/10.5281/zenodo.25570891) · **SSRN:** [`7858402`](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7858402)
+**Zenodo Concept DOI:** [`10.5281/zenodo.25570890`](https://doi.org/10.5281/zenodo.25570890) · **SSRN:** [`7858402`](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7858402)
 
 ## Plain-English Summary
 
-Model-free pricing of a $d$-asset basket option via martingale optimal transport (MOT) produces a linear program whose state space grows exponentially in $d$. Restricting date-one asset prices to be comonotone (driven by a single risk factor) collapses that dimension from exponential to linear. Hiew, Lim, Pass, and Souza (2023) proved this reduction is exact for two assets under irreducibility, but fails qualitatively for three or more assets.
+Model-free pricing of a $d$-asset option via two-date martingale optimal transport (MOT) leads to a linear program whose state space grows exponentially in $d$. Restricting the first-date asset vector to be comonotone (driven by a single risk factor) collapses that date-one state space from exponential to linear. Hiew, Lim, Pass, and Souza (2023/2026) proved that this single-factor reduction is exact for two assets under supermodular payoffs and showed that it can fail for three assets.
 
-This paper pins down the exact worst-case pricing loss in every dimension $d \ge 2$ without imposing artificial price caps. For any $d$ assets on $\mathbb{R}$ with finite second moments and squared-basket cross-product payoff $\sum_{i<j} y_i y_j$, single-factor reduction lowers the robust upper price by at most $\frac{d-2}{d-1}\sum_{i<j}\tau_i\tau_j$, where $\tau_i = \sqrt{\mathrm{Var}(Y_i) - \mathrm{Var}(X_i)}$ is each asset's forward volatility (observable directly from quoted variance swaps). The constant $\frac{d-2}{d-1}$ is sharp in every dimension ($0$ for $d=2$, $1/2$ for $d=3$, $2/3$ for $d=4$). On bounded price intervals of length $R$, the sharp three-asset error is $R^2/8$, and the volatility bound beats $R^2/8$ whenever $R > \sqrt{12}\,\tau$.
+This paper settles both sides of the question across every dimension $d$. First (new in **v2**), for **every single-strike basket call** $(w \cdot Y - K)_+$ with nonnegative weights (and more generally any ordered two-branch affine maximum plus integrable single-asset terms, or arbitrary signed weights after reflecting negatively weighted assets), imposing single-factor comonotonicity at date one incurs **zero pricing error in every dimension $d \ge 1$**. Because only a single exercise probability per date-one row and scalar terminal sub-measures enter the proof, the entire $(m_x m_y)^d$ pricing program collapses to an **exact polynomial-size linear program with $O(d^2 m_x m_y)$ variables** and an explicit sparse optimizer with $O(d^2 m_x m_y)$ paths. In our benchmark verifier, 20-asset baskets solve to exact optimality in 18.8 ms.
+
+Second, pricing two basket calls together, flipping a weight without reflecting, or pricing the quadratic payoff $\sum_{i<j} y_i y_j$ already breaks comonotone reduction at $d = 3$ (the two-call sum and quadratic payoff both lose $1/8$ on $[0, 1]^3$). For the quadratic payoff on $\mathbb{R}$ with finite second moments, the loss is at most $\frac{d-2}{d-1}\sum_{i<j}\tau_i\tau_j$ in observable forward volatilities $\tau_i = \sqrt{\mathrm{Var}(Y_i) - \mathrm{Var}(X_i)}$, and the coefficient $\frac{d-2}{d-1}$ is sharp for every $d \ge 2$.
 
 ## Headline Results
 
 | Result | Scope | Verification |
 | :--- | :--- | :--- |
-| Scale-free bound $0 \le G_d \le H_d \le \frac{d-2}{d-1}(W-B) \le \frac{d-2}{d-1}S_\tau \le \frac{d-2}{d-1}S_\sigma$ | All $d \ge 2$, unbounded marginals on $\mathbb{R}$ | End-to-end Lean 4 for finite supports (`general_gap_bounds`, `general_gap_volatility`); continuous extension in manuscript |
-| Exact sharp constant $\sup G_d/S_\tau = \sup H_d/S_\tau = \frac{d-2}{d-1}$ (attained on $W-B$ by a $d$-path star market) | All $d \ge 2$ | End-to-end Lean 4 (`general_sharpness`, `isLUB_gap_ratio`) |
-| Exact three-asset bounded-range error $D_3 = R^2/8$ (attained by a 4-path market) | Three assets on $[a, a+R]$ | End-to-end Lean 4 for finite supports (`main_upper_bound`, `main_upper_bound_three`, `sharp_gap`) |
-| Quadratic unit-cube bounds $\lfloor d^2/8\rfloor/8 \le D_d \le E_d \le d(d-2)/24$ and 3-path terminal-volatility constant $1/\sqrt{6}$ | General $d \ge 4$ on $[0, 1]$ and 3-path markets | Written proof + exact rational LP verifier (`verify/verify_general_d.py`) |
+| Exact basket-call and two-branch reduction ($V_d = V_d^\uparrow$, zero gap) | All $d \ge 1$, weights $w \ge 0$ (arbitrary signs via reflection), finite first moments | End-to-end Lean 4 for finite supports on $\mathbb{R}$ (`PalomarMOTComonotone.basket_call_exact_comonotone`, `two_branch_exact_comonotone`, `basket_call_gap_eq_zero`); Borel first-moment extension in manuscript |
+| Exact polynomial-time LP ($O(d^2 m_x m_y)$ variables) and sparse $O(d^2 m_x m_y)$-path optimizer | All $d \ge 1$, finitely supported marginals | Written proof (Theorem 4.1, Corollary 4.2) + exact LP verifier (`verify/verify_basket_collapse.py`: 32 binding markets agree to $2.84 \times 10^{-14}$; 20-asset median 18.8 ms) |
+| Failure with two kinks ($1$ vs. $7/8$, gap $1/8$) and mixed-sign spread ($1/2$ vs. $0$) | $d = 3$ explicit markets | End-to-end Lean 4 (`PalomarMOTComonotone.two_kink_gap`, `spread_call_gap`) |
+| Scale-free quadratic volatility bound $0 \le G_d \le H_d \le \frac{d-2}{d-1}S_\tau$ and sharp constant $\frac{d-2}{d-1}$ | All $d \ge 2$, unbounded marginals on $\mathbb{R}$ | End-to-end Lean 4 for finite supports (`volatility_gap_bound`, `volatility_gap_sharp`); continuous extension in manuscript |
+| Sharp three-asset bounded-range error $D_3 = R^2/8$ and general $d \ge 4$ unit-cube bounds | Three assets on $[a, a+R]$ and $d \ge 4$ on $[0, 1]$ | End-to-end Lean 4 for $d = 3$ (`three_asset_sharp_gap`); written proof + `verify/verify_general_d.py` for $d \ge 4$ and 3-path $1/\sqrt{6}$ |
 
-## Verbatim Lean 4 Signatures
+## Lean 4 Verification Summary
 
-All 603 declarations (486 theorems) in `lean/mot-comonotone/` depend strictly on `[propext, Classical.choice, Quot.sound]`:
-
-```lean
-@MOTComonotone.general_gap_bounds : ∀ {d : ℕ},
-  2 ≤ d →
-    ∀ {μ ν : Fin d → ℝ →₀ ℝ} {π₀ : MOTComonotone.PathLaw d},
-      MOTComonotone.IsRealMartingaleLaw μ ν π₀ →
-        0 ≤ MOTComonotone.Gd μ ν ∧
-          MOTComonotone.Gd μ ν ≤ MOTComonotone.Hd μ ν ∧
-            MOTComonotone.Hd μ ν ≤ (↑d - 2) / (↑d - 1) * (MOTComonotone.Wsum μ ν - MOTComonotone.Bsum μ) ∧
-              MOTComonotone.Wsum μ ν - MOTComonotone.Bsum μ ≤ MOTComonotone.Stau μ ν ∧
-                MOTComonotone.Stau μ ν ≤ MOTComonotone.Ssigma ν
-
-@MOTComonotone.isLUB_gap_ratio : ∀ {d : ℕ},
-  2 ≤ d →
-    IsLUB
-        {r |
-          ∃ μ ν,
-            (∃ π, MOTComonotone.IsRealMartingaleLaw μ ν π) ∧
-              0 < MOTComonotone.Stau μ ν ∧ r = MOTComonotone.Gd μ ν / MOTComonotone.Stau μ ν}
-        ((↑d - 2) / (↑d - 1)) ∧
-      IsLUB
-        {r |
-          ∃ μ ν,
-            (∃ π, MOTComonotone.IsRealMartingaleLaw μ ν π) ∧
-              0 < MOTComonotone.Stau μ ν ∧ r = MOTComonotone.Hd μ ν / MOTComonotone.Stau μ ν}
-        ((↑d - 2) / (↑d - 1))
-
-MOTComonotone.sharp_gap : IsGreatest
-  {g | ∃ μ ν, (∃ π, MOTComonotone.IsMartingaleLaw μ ν π) ∧ g = MOTComonotone.V μ ν - MOTComonotone.Vup μ ν} (1 / 8)
-```
+All **740 audited declarations (567 theorems)** across 15 `module` files in `lean/mot-comonotone/` (including **12 standalone flagship theorems** in `PalomarChallenge.lean` / `PalomarSolution.lean`) compile with `lake build --wfail` (0 errors, 0 warnings) and depend strictly on `[propext, Classical.choice, Quot.sound]`.
 
 ## Reproducing Locally
 
 ```sh
-(cd ../../lean/mot-comonotone && lake build MOTComonotone MOTComonotone.Audit && lake env lean MOTComonotone/Audit.lean)
-python3 verify/verify.py
-python3 verify/verify_general_d.py
+(cd ../../lean/mot-comonotone && lake build --wfail && lake env lean MOTComonotone/Audit.lean)
+python3 -B -W error verify/verify_basket_collapse.py
+python3 -B verify/verify.py
+python3 -B verify/verify_general_d.py
 ```

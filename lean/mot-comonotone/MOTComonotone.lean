@@ -1,10 +1,13 @@
-import MOTComonotone.Defs
-import MOTComonotone.SharpMarket
-import MOTComonotone.ScalarLemma
-import MOTComonotone.Coupling
-import MOTComonotone.Kernel
-import MOTComonotone.TwoAssetReduction
-import MOTComonotone.MixtureBound
-import MOTComonotone.MainTheorem
-import MOTComonotone.GeneralD
-import MOTComonotone.Audit
+module
+
+public import MOTComonotone.Defs
+public import MOTComonotone.SharpMarket
+public import MOTComonotone.ScalarLemma
+public import MOTComonotone.Coupling
+public import MOTComonotone.Kernel
+public import MOTComonotone.TwoAssetReduction
+public import MOTComonotone.MixtureBound
+public import MOTComonotone.MainTheorem
+public import MOTComonotone.GeneralD
+public import MOTComonotone.BasketCallExact
+public import MOTComonotone.Flagship

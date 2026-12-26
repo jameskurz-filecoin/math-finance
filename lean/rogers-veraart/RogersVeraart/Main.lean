@@ -1,4 +1,6 @@
-import RogersVeraart.SharpnessAndBoundary
+module
+
+public import RogersVeraart.SharpnessAndBoundary
 
 /-!
 # Headline theorems
@@ -6,6 +8,8 @@ import RogersVeraart.SharpnessAndBoundary
 Throughout, `0 ≤ a ≤ 1` and `0 ≤ b ≤ 1` are the recovery rates on the injected bailout and on
 interbank receipts, and `N` ranges over balanced zero-diagonal networks of any size.
 -/
+
+@[expose] public section
 
 open Finset Filter Topology
 open scoped BigOperators

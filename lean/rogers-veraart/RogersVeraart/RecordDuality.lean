@@ -1,4 +1,6 @@
-import RogersVeraart.RecordScore
+module
+
+public import RogersVeraart.RecordScore
 
 /-!
 # Record duality and the reverse-pair inequality
@@ -10,6 +12,8 @@ import RogersVeraart.RecordScore
 * `reverse_pair_le`: `B_σ + B_σrev ≤ W (1 - b²) / (1 - b² + a b)`.
 * `exists_clearing_bailout_le`: some clearing bailout costs at most `cConst a b * W`.
 -/
+
+@[expose] public section
 
 open Finset Matrix Filter Topology
 open scoped BigOperators
@@ -752,7 +756,7 @@ theorem bailoutCost_eq_iInf (ha0 : 0 ≤ a) (ha1 : a ≤ 1) (hb0 : 0 ≤ b) (hb1
     N.bailoutCost a b = ⨅ σ, N.orderCost a b σ := by
   obtain ⟨σ, hσ, h⟩ := N.exists_isLeast_orderCost ha0 ha1 hb0 hb1
   rw [bailoutCost, h.csInf_eq]
-  exact le_antisymm (le_ciInf hσ) (ciInf_le (Finite.bddBelow_range _) σ)
+  exact le_antisymm (le_ciInf hσ) (ciInf_le (Set.finite_range _).bddBelow σ)
 
 /-- **Main upper bound**: some nonnegative clearing bailout costs at most `cConst a b * W`. -/
 theorem exists_clearing_bailout_le (ha0 : 0 ≤ a) (ha1 : a ≤ 1) (hb0 : 0 ≤ b) (hb1 : b < 1) :

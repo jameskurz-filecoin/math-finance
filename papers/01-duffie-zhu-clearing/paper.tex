@@ -11,6 +11,8 @@
 \newtheorem{corollary}{Corollary}
 \newtheorem{lemma}{Lemma}
 \newtheorem{proposition}{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
 \newcommand{\E}{\mathbb E}
 \newcommand{\Prob}{\mathbb P}
 \newcommand{\ind}{\mathbf 1}
@@ -30,10 +32,10 @@
 \date{December 2026}
 \subjclass[2020]{Primary 91G40, 91G45; Secondary 60E15, 68V20}
 \keywords{Central clearing, counterparty credit risk, Duffie--Zhu model, bilateral netting, distribution-free bounds, unimodal distributions, formal verification, Lean~4}
-\thanks{ORCID: \href{https://orcid.org/0009-0005-1784-7675}{0009-0005-1784-7675}. JEL Classification: G13, G23, G28, C61. Companion Lean~4 formalization, 140-bit Arb verifiers, and source archive: \href{https://doi.org/10.5281/zenodo.25570849}{doi:10.5281/zenodo.25570849}.}
+\thanks{ORCID: \href{https://orcid.org/0009-0005-1784-7675}{0009-0005-1784-7675}. JEL Classification: G13, G23, G28, C61. The Lean~4 formalization, the 140-bit Arb verifiers and the source are in the public repository \url{https://github.com/jameskurz-filecoin/math-finance} and are archived on Zenodo, \href{https://doi.org/10.5281/zenodo.25570848}{doi:10.5281/zenodo.25570848}.}
 \begin{document}
 \begin{abstract}
-When does clearing one of $K$ asset classes reduce a dealer's expected positive exposure? In the Duffie--Zhu model with Gaussian positions the answer depends only on variances. We find how many other dealers, $M$, guarantee a reduction for every law in a given class. For independent, equally weighted, symmetric unimodal positions the guarantee holds exactly from $M=8$ when $K=2$ and from $M=4K-1$ when $K\ge3$. The Gaussian count is $4K-2$. Without unimodality the bound $4K-1$ still holds for odd $K$, while for even $K$ no dealer count suffices. For unimodal laws, if the cleared class is $w\ge3$ times as large as each of the others, the sharp count is $\lceil1+2(K-1)/\sqrt w\rceil$. For arbitrary weights, two counterparties suffice exactly when the square roots of the relative weights sum to at most $1/2$. Portfolios with the same Gaussian count can therefore need very different numbers of dealers. A common factor across classes keeps the Gaussian count bounded as $K$ grows but leaves the robust count linear in $K$. A common factor across dealers removes every finite guarantee.
+When does clearing one of $K$ asset classes reduce a dealer's expected positive exposure? In the Duffie--Zhu model with Gaussian positions the answer depends only on variances. We find how many other dealers, $M$, guarantee a reduction for every law in a given class. For independent, equally weighted, symmetric unimodal positions the guarantee holds exactly from $M=8$ when $K=2$ and from $M=4K-1$ when $K\ge3$. The Gaussian count is $4K-2$. Without unimodality the bound $4K-1$ still holds for odd $K$, while for even $K$ no dealer count suffices. For unimodal laws, if the cleared class is $w\ge3$ times as large as each of the others, the sharp count is $\lceil1+2(K-1)/\sqrt w\rceil$. For arbitrary weights, two counterparties suffice exactly when the square roots of the relative weights sum to at most $1/2$. Portfolios with the same Gaussian count can therefore need very different numbers of dealers. A common factor across classes keeps the Gaussian count bounded as $K$ grows but leaves the robust count linear in $K$. A common factor across dealers removes every finite guarantee. The equal-weight thresholds for unimodal laws, the two-counterparty criterion and the impossibility result for a factor across dealers are formalized in Lean~4 on Mathlib measures, with no external interval-arithmetic certificate. The results for general symmetric laws with odd $K$ and for large and small cleared classes are proved in the text, with 140-bit Arb certificates where numerical bounds are needed.
 \end{abstract}
 \maketitle
 
@@ -189,6 +191,29 @@ $K$ & $w=\frac14$ & $\frac12$ & $\frac34$ & $1$ & $\frac32$ & $2$ & $3$ & $4$\\
 
 A large cleared class looks favorable under normality, because little bilateral netting is lost. Rare exposures at many scales change that. They make the bilateral loss of order $\sum_j\sqrt{\lambda_j}$, compared with $(\sum_j\lambda_j^2)^{1/2}$ for Gaussian positions. For example, with $K=5$, four relative weights of $0.05$ and the weights $(10^{-4},10^{-4},10^{-4},\sqrt{0.01-3\cdot10^{-8}})$ both have $R=0.01$ and Gaussian count $2$. Two counterparties suffice for every unimodal law in the second portfolio but not in the first.
 
+\begin{table}[ht]
+\caption{Dealer counts for equal and weighted clearing. Entries are the first beneficial number $M$ of other dealers, with total dealers $N=M+1$ in parentheses. ``Unimodal'' means every nondegenerate symmetric unimodal law with finite mean.}\label{tab:counts}
+\centering\footnotesize
+\setlength{\tabcolsep}{4.6pt}
+\begin{tabular}{@{}rcccccccc@{}}
+\toprule
+&\multicolumn{2}{c}{$w=1$}&\multicolumn{2}{c}{$w=3$}&\multicolumn{2}{c}{$w=4$}&\multicolumn{2}{c}{$w=5$}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(l){8-9}
+$K$&Gaussian&Unimodal&Gaussian&Unimodal&Gaussian&Unimodal&Gaussian&Unimodal\\
+\midrule
+2&6 (7)&8 (9)&2 (3)&3 (4)&2 (3)&2 (3)&2 (3)&2 (3)\\
+3&10 (11)&11 (12)&3 (4)&4 (5)&3 (4)&3 (4)&2 (3)&3 (4)\\
+4&14 (15)&15 (16)&4 (5)&5 (6)&3 (4)&4 (5)&2 (3)&4 (5)\\
+5&18 (19)&19 (20)&4 (5)&6 (7)&3 (4)&5 (6)&3 (4)&5 (6)\\
+6&22 (23)&23 (24)&4 (5)&7 (8)&3 (4)&6 (7)&3 (4)&6 (7)\\
+8&30 (31)&31 (32)&5 (6)&10 (11)&4 (5)&8 (9)&3 (4)&8 (9)\\
+10&38 (39)&39 (40)&6 (7)&12 (13)&5 (6)&10 (11)&4 (5)&10 (11)\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:counts} gives exact counts for equal class sizes and for a cleared class three, four or five times as large as each of the others. The Gaussian columns use \eqref{eq:wgauss}. The unimodal columns use Theorem~\ref{th:uni} at $w=1$ and Theorem~\ref{th:weights}(a) for $w\ge3$. In a portfolio of $K$ classes, $w$ is the size of the class moved to clearing relative to each of the others. Moving one of several similar classes is the case $w=1$, and moving a dominant class is the case $w\ge3$. The dominant class needs fewer dealers under either rule, but for $K\ge5$ the gap between the two rules is wider than at equal weights. In the U.S. Treasury market the clearing requirement applies to eligible cash transactions from December 31, 2026 and to eligible repo transactions from June 30, 2027 \cite{SEC}. To read the table for either phase, take cash or repo as the cleared class, let $K$ count that class and the classes netted bilaterally with it, and let $w$ be its relative size. The counts assume independent positions of a common shape and equal sizes for the remaining classes. They treat one class at a time and do not model margin or netting between cash and repo at the clearing house.
+
 \subsection{Common factors}
 Return to equal weights. We consider two ways to correlate positions. Primitive shocks are independent, symmetric and unimodal, and the factor and idiosyncratic families may have different laws.
 
@@ -243,6 +268,8 @@ This paper & Sharp dealer counts that guarantee a saving over symmetric or symme
 
 \subsection{Method and organization}
 The saving is an integral over frequencies of a kernel that changes sign once. A characteristic function cannot take unrelated values at different frequencies. For unimodal laws a convexity inequality for $\sin x/x$ relates \emph{all} real dilations up to the first zero, and this reduces the problem to one integral for the uniform law plus a tail estimate (Section~\ref{sec:uni}). For general symmetric laws only the dilations by $2$ and $3$ are used, with certificates checked by interval arithmetic (Sections~\ref{sec:reduce}--\ref{sec:bounds}). Section~\ref{sec:lower} proves the triangular counterexample. Sections~\ref{sec:weights} and \ref{sec:factor} treat unequal weights and common factors. Section~\ref{sec:checks} lists exact examples and states what Lean, Arb and the text each establish.
+
+Three of the results are formalized in Lean~4 for Mathlib measures, without external interval-arithmetic certificates. They are the thresholds of Theorem~\ref{th:uni}, the two-counterparty criterion and its counterexamples in Theorem~\ref{th:weights}(b), and the impossibility statement in Theorem~\ref{th:factor}(b). For $K\ge3$ the Lean proof of sufficiency in Theorem~\ref{th:uni} is different from the one in Section~\ref{sec:uni} and rests on one elementary inequality, given in Remark~\ref{rem:elem}. The results for general symmetric laws with odd $K$, for large cleared classes and for small cleared classes are proved in the text, with 140-bit Arb certificates where numerical bounds are needed. Section~\ref{sec:scope} states the exact scope.
 
 \section{When can equal-weight clearing first help?}\label{sec:first}
 \subsection{Monotonicity in participation}
@@ -448,6 +475,44 @@ Finally $h(\phi)+1\ge-\epsilon_K(\kappa)$ by \eqref{eq:floor}, where
 In the same units the tail of \eqref{eq:first} costs at most $\sqrt K\epsilon_K(\kappa)/\pi\le\sqrt6\,\epsilon_6(\kappa)/\pi<0.0119$, since successive ratios are at most $\sqrt{7/6}\,(27/23)\kappa<1$. The unrounded enclosures leave a margin greater than $0.0052$. The same margin shows $H_K>0$, so $T=\infty$ is covered.
 
 This proves sufficiency in Theorem~\ref{th:uni} for $K=2$, for $K=3$ and $K=5$, for $K=4$, and for all $K\ge6$. Necessity at $K=2$ follows from $G_{2,7}(U)<0$ and \eqref{eq:mon}. Necessity for $K\ge3$ is the triangular statement, proved in Section~\ref{sec:lower}. No positive lower bound proportional to $\E|X|$ is possible: if $Y$ is a Bernoulli variable with small mean $p$, then $G_{K,M}/\E|X|=M(M-2K+1)p/3+O_{K,M}(p^2)$.
+
+\subsection{A proof without numerical certificates}\label{sec:elem}
+\begin{remark}[Elementary certificate]\label{rem:elem}
+For $K\ge3$ the Lean proof of sufficiency replaces the inverse sinc and the Arb constants by one inequality, proved in \code{DuffieZhu/SincCurve.lean}:
+\begin{equation}\label{eq:curve}
+ 9f(x)+3f(x)^2\le5\cos x+7\qquad(x\in\R).
+\end{equation}
+By symmetry and continuity take $x>0$. On $(0,\pi]$ we have $0\le f(x)\le1-x^2/6+x^4/120$, and $\cos x$ is at least its Taylor polynomial of degree ten. With $r=x^2\le10$, the right side of \eqref{eq:curve} minus the left is therefore at least
+\[
+ r^3\Big[\frac{(10-r)^2}{72000}+\frac{13\,r(10-r)}{672000}+\frac{37\,r^2}{9072000}\Big]\ge0 .
+\]
+On $(\pi,2\pi]$ we have $-1\le f(x)\le0$, so the left side is at most $0$ and the right side is at least $2$. Beyond $2\pi$ we have $-1\le f(x)\le\frac16$, and the left side is at most $\frac{19}{12}$.
+
+\emph{Dilations.} On $(0,\infty)$,
+\[
+ \frac{\mathrm d}{\mathrm dx}\,x^2\Big(\frac1{1-f(x)}-\frac3{10}\Big)
+ =\frac{x\,[5\cos x+7-9f(x)-3f(x)^2]}{5\,(1-f(x))^2}\ge0 .
+\]
+Comparing the values at $x$ and $\ell x$ bounds $1-f(\ell x)$ by a concave function of $1-f(x)$. Jensen's inequality passes the bound to $d(t)=1-\phi(t)$:
+\[
+ d(\ell t)\le\frac{\ell^2d(t)}{1+\frac3{10}(\ell^2-1)d(t)}\qquad(\ell\ge1).
+\]
+
+\emph{One integral.} Let $T$ be the first positive zero of $\phi$. Put $s(t)=\sqrt{d(t)}$ for $t<T$ and $s(t)=1$ for $t\ge T$. The dilation bound implies that $v\,\mu\{s>v\}/(1-\frac3{20}v^2)$ is nonincreasing on $(0,1)$. The kernel $k(v)=v^{-1}\,\mathrm dh(1-v^2)/\mathrm dv$ changes sign once, from positive to negative, so its integral against the weight $1-\frac3{20}v^2$ controls the gain. With $\beta_n=\int_0^1(1-v^2)^n\dd v$ and $M=4K-1$ this integral is
+\[
+ I_K=M\Big[\beta_{K-1}\Big(1+\frac3{20(2K+1)}\Big)-2\beta_{M-1}\Big(1-\frac3{20(8K-1)}\Big)\Big].
+\]
+The recursion $\beta_{n+1}=\frac{2n+2}{2n+3}\beta_n$ shows that $(n+\frac45)\beta_n^2$ is nonincreasing. Hence
+\[
+ I_K\ge M\beta_{K-1}\Big[\frac3{20(2K+1)}+\frac3{20(8K-1)}-\frac1{20(K-\frac3{10})}\Big]>0 .
+\]
+
+\emph{The tail.} If the integral of $h(\phi(t))+1$ over $[T,\infty)$ against $\mu$ is at least $-c/T$, then $I_K>\frac{17}{20}c$ gives $G_{K,M}>0$. If $T=\infty$ there is no tail and $c=0$. For odd $K$ take $c=0$ by \eqref{eq:oddsign}. For $K\ge5$ of either parity $c=\epsilon_K(0.2174)$ from \eqref{eq:eps} suffices. For $K=4$ the cubic tail bound above, with $\kappa=0.2174$ and rational constants, gives $I_4>\frac{17}{20}c$. This proves sufficiency in Theorem~\ref{th:uni} for every $K\ge3$. Lean checks each step, including the floor $f\ge-0.2174$. For $K=2$ it follows the same plan, with a weight built from the monotonicity of $t(1+\phi(t))$ and the sharper inequality
+\[
+ f(x)-\cos x\le2\big(1-f(x)\big)-\tfrac35\big(1-f(x)\big)^2-\tfrac9{50}\big(1-f(x)\big)^3 .
+\]
+For necessity Lean uses the uniform law, at $M=4K-2$ for $K\ge3$ and at $M=7$ for $K=2$.
+\end{remark}
 
 \section{All symmetric laws: three frequency scales}\label{sec:reduce}
 We now drop unimodality and prove sufficiency in Theorem~\ref{th:main}. The reduction again uses layers, but only the dilations by $2$ and $3$. By \eqref{eq:mon} we may fix $M=4K-1$, $K\ge3$. Assume either that $K$ is odd or that $\phi\ge0$. Set
@@ -1133,78 +1198,105 @@ Let $R=M(a_K-a_{K-1})/a_M$. Conditional Jensen gives $a_m\ge a_{m-1}$, so $a_M\g
  R=1+\tfrac12(M-2K+1)p+O_{K,M}(p^2).
 \]
 Their characteristic functions $1-p+p\cos t$ are nonnegative for $p\le1/2$. Hence, for odd $K\ge3$ and for the restricted even classes of Corollary~\ref{cor:even}, the infimum of $R$ is 1 and unattained when $M\ge4K-1$. The same holds for unimodal laws at the counts of Theorem~\ref{th:uni}, by the Bernoulli mixture at the end of Section~\ref{sec:six}. A guaranteed sign therefore gives no fixed proportional margin. For $K\ge3$ at smaller counts the triangular witness has $R<1$. For unrestricted even $K$, fair signs attain the minimum zero at every count.
-\begin{table}[p]
+
+\begin{table}[!tp]
 \centering
-\caption{Theorem-to-Lean 4 declaration map, 130 of 130}\label{tab:lean}
-\small
-\begin{minipage}{.99\linewidth}
-The common prefix is \code{DuffieZhu.} Numbers give inclusive positions among the \texttt{\#print axioms} requests in \code{Audit.lean}. A namespace in the middle column applies to every name in that row. Rows 54--129 belong to \code{CoreReduction.lean} and row 130 to \code{Floor.lean}.
-\end{minipage}
-\par\medskip
+\caption{Lean declarations for the results of this paper. The first block lists the 20 statements of \code{PalomarChallenge.lean}. The last column gives the library file in \code{DuffieZhu/} that contains the proof.}\label{tab:lean}
 \footnotesize
-\begin{tabular}{@{}rlp{.612\linewidth}@{}}
+\begin{tabular}{@{}p{.300\linewidth}p{.455\linewidth}l@{}}
 \toprule
-Audit & Result or namespace & Declarations in audit order\\
+Result & Declarations & File\\
 \midrule
-1--10 & Model, \code{SymLaw} & \raggedright \code{const}, \code{add}, \code{sub}, \code{mul}, \code{mono}, \code{swap}, \code{last}, \code{iid_add}, \code{iid_mul}, \code{iid_mono}\tabularnewline[2pt]
+\multicolumn{3}{@{}l}{\emph{No hypothesis beyond the law and the counts, namespace \code{PalomarDuffieZhu}}}\\[2pt]
+Independent copies & \raggedright \code{mom_of_iid} & \code{General}\tabularnewline[2pt]
+Fourier formula \eqref{eq:h} & \raggedright \code{gain_fourier} & \code{Khintchine}\tabularnewline[2pt]
+Monotonicity \eqref{eq:mon} & \raggedright \code{gain_mono} & \code{General}\tabularnewline[2pt]
+Even $K$, $M\le2K-1$ & \raggedright \code{even_gain_nonpos} & \code{General}\tabularnewline[2pt]
+Unimodal class & \raggedright \code{unimodal_isSymmetric}, \code{unimodal_cf} & \code{Unimodal}\tabularnewline[2pt]
+Densities, Gaussian laws & \raggedright \code{density_isUnimodal}, \code{gaussian_isUnimodal} & \code{Khintchine}\tabularnewline[2pt]
+Floor $-0.2174$ & \raggedright \code{sinc_floor}, \code{unimodal_cf_floor} & \code{Unimodal}\tabularnewline[2pt]
+Thm.~\ref{th:uni}, $K\ge3$, sufficiency & \raggedright \code{unimodal_clearing} & \code{TailLoss}\tabularnewline[2pt]
+Thm.~\ref{th:uni}, $K=2$, sufficiency & \raggedright \code{unimodal_clearing_two} & \code{TwoClasses}\tabularnewline[2pt]
+Thm.~\ref{th:uni}, uniform witness & \raggedright \code{uniform_fails}, \code{uniform_two_seven} & \code{Sharpness}\tabularnewline[2pt]
+Thm.~\ref{th:uni}, thresholds & \raggedright \code{unimodal_threshold}, \code{unimodal_threshold_two} & \code{Sharpness}\tabularnewline[2pt]
+Thm.~\ref{th:weights}(b), sufficiency & \raggedright \code{two_counterparty_clearing} & \code{UnequalWeights}\tabularnewline[2pt]
+Thm.~\ref{th:weights}(b), necessity & \raggedright \code{rare_scales_failure}, \code{two_counterparty_threshold} & \code{RareScales}\tabularnewline[2pt]
+Thm.~\ref{th:factor}(b), impossibility & \raggedright \code{common_factor_impossibility} & \code{CommonFactor}\tabularnewline[2pt]
 \midrule
-11--15 & Monotonicity, \eqref{eq:mon} & \raggedright \code{leaveOne}, \code{moment_step}, \code{moment_antitone}, \code{gain_monotone}, \code{gain_nonpos}\tabularnewline[2pt]
+\multicolumn{3}{@{}l}{\emph{Conditional on a certificate, namespace \code{DuffieZhu}}}\\[2pt]
+Thm.~\ref{th:main}, Cor.~\ref{cor:even}(a) & \raggedright \code{general_clearing_of_certificate} & \code{General}\tabularnewline[2pt]
+Cor.~\ref{cor:even}(b) & \raggedright \code{general_clearing_of_floor} & \code{General}\tabularnewline[2pt]
+The same, finite laws & \raggedright \code{clearing_of_certificate}, \code{clearing_pl}, \code{clearing_dyadic} & \code{CoreReduction}\tabularnewline[2pt]
+ & \raggedright \code{clearing_of_floor} & \code{Floor}\tabularnewline[2pt]
 \midrule
-16--28 & Thm.~\ref{th:main}, fair signs & \raggedright \code{rad_step}, \code{rad_support}, \code{rad_recurrence}, \code{mass_unreachable}, \code{mass_binomial}, \code{b_pos}, \code{rad_odd_step}, \code{rad_even_step}, \code{rad_closed}, \code{rad_positive}, \code{even_impossible}, \code{odd_sharp}, \code{rad_even_closed}\tabularnewline[2pt]
-29--32 & Thm.~\ref{th:main}, even bound & \raggedright \code{kernel_strict}, \code{even_kernel}, \code{sparse_expansion}, \code{sparse_sharp}\tabularnewline[2pt]
+\multicolumn{3}{@{}l}{\emph{Finite laws and rational identities, namespace \code{DuffieZhu}}}\\[2pt]
+Thm.~\ref{th:main}, fair signs & \raggedright \code{even_impossible}, \code{odd_sharp} & \code{RademacherAndEven}\tabularnewline[2pt]
+Sparse laws \eqref{eq:rare} & \raggedright \code{sparse_sharp} & \code{RademacherAndEven}\tabularnewline[2pt]
+Exact examples & \raggedright \code{lattice_negative}, \code{uniform_sign}, \code{triangular_sign} & \code{GaussianRefutation}\tabularnewline[2pt]
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!tp]
+\centering
+\caption{Audited theorems by file. Each has one axiom report.}\label{tab:files}
+\footnotesize
+\begin{tabular}{@{}lp{.600\linewidth}r@{}}
+\toprule
+Part & Files and number of theorems & Total\\
 \midrule
-33 & Gaussian rule \eqref{eq:normal} & \raggedright \code{gaussian_cutoff}\tabularnewline[2pt]
-34--49 & \code{LatticeWalk} & \raggedright \code{eval_plus}, \code{eval_scale}, \code{next}, \code{start}, \code{eval_count}, \code{moment}, \code{row1}, \code{row2}, \code{row3}, \code{row4}, \code{row5}, \code{row6}, \code{row7}, \code{row8}, \code{row9}, \code{row10}\tabularnewline[2pt]
-50--53 & Exact examples & \raggedright \code{lattice_gain}, \code{lattice_negative}, \code{uniform_sign}, \code{triangular_sign}\tabularnewline[2pt]
+Finite symmetric laws & \raggedright \code{Defs}~10, \code{Monotonicity}~5, \code{RademacherAndEven}~17, \code{GaussianRefutation}~21, \code{CoreReduction}~76, \code{Floor}~1 & 130\tabularnewline[2pt]
+General measures & \raggedright \code{General}~31 & 31\tabularnewline[2pt]
+Unimodal class & \raggedright \code{Unimodal}~22, \code{Khintchine}~9 & 31\tabularnewline[2pt]
+Sufficiency, $K\ge3$ & \raggedright \code{SincCurve}~12, \code{Stopped}~20, \code{UnconditionalCerts}~23, \code{TailLoss}~11 & 66\tabularnewline[2pt]
+Sufficiency, $K=2$ & \raggedright \code{CubicCurve}~11, \code{ScaleValue}~9, \code{TwoClasses}~20 & 40\tabularnewline[2pt]
+Necessity & \raggedright \code{UniformUpper}~16, \code{Sharpness}~21 & 37\tabularnewline[2pt]
+Unequal weights & \raggedright \code{UnequalWeights}~7, \code{RareScales}~38 & 45\tabularnewline[2pt]
+Factor across dealers & \raggedright \code{CommonFactor}~15 & 15\tabularnewline[2pt]
 \midrule
-54--59 & Lemma~\ref{lem:angle} and cap & \raggedright \code{tangent_two}, \code{tangent_three}, \code{phi_range}, \code{phi_tangent}, \code{angle}, \code{negative_removal}\tabularnewline[2pt]
-60--62 & Truncation, margins & \raggedright \code{truncation}, \code{asymptotic_margins}, \code{uniform_margin}\tabularnewline[2pt]
-63--67 & Fourier divisors & \raggedright \code{power_separation}, \code{log_gap}, \code{log_separation}, \code{integer_distance}, \code{sine_separation}\tabularnewline[2pt]
-68 & Thm.~\ref{th:uni}, sign test & \raggedright \code{sign_change}\tabularnewline[2pt]
-69--75 & Integral tests & \raggedright \code{scale_integrable}, \code{drop_positive}, \code{transfer_positive}, \code{summation_by_parts}, \code{weighted_shift}, \code{cob_nonneg}, \code{pl_positive}\tabularnewline[2pt]
-76--78 & \code{Test} & \raggedright \code{weight}, \code{sub}, \code{dilate}\tabularnewline[2pt]
-79--82 & Lemma~\ref{lem:cert}, sums & \raggedright \code{dyadic_bound}, \code{dyadic_difference}, \code{cob_strict}, \code{dyadic_summation}\tabularnewline[2pt]
-83--86 & \code{Certificate} & \raggedright \code{cut_test}, \code{cut_nonneg}, \code{period_le}, \code{potential_pos}\tabularnewline[2pt]
-87 & Lemma~\ref{lem:cert} & \raggedright \code{dyadic_positive}\tabularnewline[2pt]
-88--97 & Kernel and signs & \raggedright \code{profile_continuous}, \code{kernel_test}, \code{g_small}, \code{cos_gap}, \code{scaled_square}, \code{pK_small}, \code{pK_large}, \code{dyadic_pK}, \code{profile_derivative}, \code{kernel_integral}\tabularnewline[2pt]
-98--105 & Fourier comparison & \raggedright \code{unit_integrable}, \code{scale_pos}, \code{scalar_cost}, \code{expected_cost}, \code{sin_mean}, \code{iid_cost}, \code{moment_cost}, \code{gain_cost}\tabularnewline[2pt]
-106 & Thm.~\ref{th:main}, exclusion & \raggedright \code{even_gain_nonpos}\tabularnewline[2pt]
-107--115 & Layer integration & \raggedright \code{layer_nn}, \code{layer_meas}, \code{layer_integral}, \code{layer_mass}, \code{layer_integrable}, \code{section_integrable}, \code{density_decay}, \code{density_valid}, \code{layer_fubini}\tabularnewline[2pt]
-116--121 & Reduction & \raggedright \code{theta_range}, \code{cos_theta}, \code{radius_meas}, \code{radius_valid}, \code{density_cap}, \code{gain_reduction}\tabularnewline[2pt]
-122--124 & Thm.~\ref{th:main}, Cor.~\ref{cor:even}(a) & \raggedright \code{clearing_of_certificate}, \code{clearing_pl}, \code{clearing_dyadic}\tabularnewline[2pt]
-125--129 & Thm.~\ref{th:uni}, \code{Triangular} & \raggedright \code{derivative}, \code{factor}, \code{crossing}, \code{middle_bound}, \code{uniform_negative}\tabularnewline[2pt]
-130 & Cor.~\ref{cor:even}(b), floor & \raggedright \code{clearing_of_floor}\tabularnewline[2pt]
+Library & 21 files & 395\\
+Main statements & \code{PalomarSolution}~22 & 22\\
+\midrule
+All & & 417\\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \subsection{What is proved where}\label{sec:scope}
-The results rest on three kinds of evidence, and no one of them covers everything.
+The results rest on Lean proofs, interval arithmetic and written arguments. No one of them covers everything.
 
-\emph{Lean.} The Lean~4 development has 130 theorems about finite symmetric laws, represented by the structure \code{SymLaw}, together with kernel inequalities and rational identities. It proves monotonicity in $M$, the fair-sign and even-$K$ impossibility results, the even-$K$ exclusion bound, the finite-law Fourier reduction, and the exact rational refutations. It also proves \emph{conditional} upper bounds. These take a certificate as a hypothesis and conclude that clearing helps, for odd $K$, for $\phi\ge0$, or (in \code{clearing_of_floor}) for $\phi\ge-c$. The triangular theorem takes the transformed identity, integrability and scaled estimates as hypotheses.
+\emph{Lean, without certificates.} The development uses Lean and Mathlib 4.37.0. A law is a Mathlib measure on $\R$, of type \texttt{MeasureTheory.Measure}~$\R$, and $a_m$ is an integral against a product measure. The file \code{PalomarChallenge.lean} imports only Mathlib, defines the model and states 20 theorems. The file \code{PalomarSolution.lean} proves them from a library of 395 theorems, using two lemmas that translate definitions. This makes 417 audited theorems, counted in Table~\ref{tab:files}. Each depends on exactly \code{propext}, \code{Classical.choice} and \code{Quot.sound}. The command \code{lake build --wfail} completes with no warnings. Table~\ref{tab:lean} matches the 20 statements to the results of this paper. None of them takes a numerical bound or an outside computation as a hypothesis.
+\begin{itemize}
+\item For every nondegenerate symmetric integrable law Lean proves the monotonicity \eqref{eq:mon}, the Fourier formula \eqref{eq:h} with its constant $\pi/2$, and $G_{K,M}\le0$ for even $K$ and $1\le M\le2K-1$.
+\item The thresholds of Theorem~\ref{th:uni} are proved as equivalences, for $K=2$ and for every $K\ge3$. The witness is the uniform law. The triangular statement for all $K$ is proved only in Section~\ref{sec:lower}.
+\item The criterion of Theorem~\ref{th:weights}(b) is proved for arbitrary weights with $w_K\ne0$, together with a bounded counterexample for every $M<1+2\sum_{j<K}\sqrt{|w_j/w_K|}$. The statement for fixed $R$ is proved only in the text.
+\item The impossibility statement of Theorem~\ref{th:factor}(b) is proved for every $\gamma\ne0$, every $\eta$ and every $K\ge2$. One pair of bounded laws with unit variance fails at every $M\ge1$. The Gaussian count in the same part is proved only in the text.
+\end{itemize}
 
-No nondegenerate finite law is unimodal, since $UY$ has no atom away from zero. So no \code{SymLaw} theorem applies to any nondegenerate unimodal law, and none covers Theorem~\ref{th:uni}, \ref{th:weights} or \ref{th:factor}. Lean does not verify the continuous-law proofs of those theorems, the analytic estimates or the numerical certificates. No Python output enters Lean as a premise.
+The formal unimodal class is Khintchine's representation, the laws of $UY$ with $Y\ge0$ independent of $U$ and $0<\E Y<\infty$. It allows an atom at zero. Lean proves that the class contains every law with finite mean and an even density that is nonincreasing on $(0,\infty)$, and in particular every nondegenerate centered Gaussian law. The uniform witness for Theorem~\ref{th:uni} has a density. The formal counterexamples for Theorems~\ref{th:weights}(b) and \ref{th:factor}(b) use the atom, so Lean does not show necessity or impossibility within the smaller class of laws with densities.
 
-\emph{Arb.} Three programs check the numerical inputs with 140-bit ball arithmetic and exact rational arithmetic. A comparison passes only if the enclosing intervals certify it.
+\emph{Lean, conditional on certificates.} For symmetric laws that need not be unimodal, the upper bound $M\ge4K-1$ is formalized only as an implication. For odd $K$ or $\phi\ge0$, \code{general_clearing_of_certificate} assumes that the kernel integral in \eqref{eq:reduce} is positive for every admissible density. For $\phi\ge-c$, \code{general_clearing_of_floor} assumes the same for a corrected kernel, together with the comparisons of Section~\ref{sec:cffloor}. The versions for finite laws are \code{clearing_of_certificate} and \code{clearing_of_floor}. The certificates that discharge these assumptions are checked by Arb and do not enter Lean.
+
+\emph{Arb.} Three programs check the numerical inputs of the written proofs with 140-bit ball arithmetic and exact rational arithmetic. A comparison passes only if the enclosing intervals certify it.
 \begin{itemize}
 \item \code{verify_arb.py}: the certificates of Section~\ref{sec:bounds} and the constants of Section~\ref{sec:lower}.
-\item \code{verify_unimodal.py}: the uniform moments, $H_3$, $H_5$, the margins for $K=2,4$ and $K\ge6$, the sinc floor, and the floor certificates of Section~\ref{sec:cffloor}.
+\item \code{verify_unimodal.py}: the uniform moments, $H_3$, $H_5$, the margins for $K=2,4$ and $K\ge6$, the sinc floor, and the floor certificates of Section~\ref{sec:cffloor}. The Lean proof of Theorem~\ref{th:uni} uses none of these.
 \item \code{verify_unequal_factor.py}: all 56 cells of Table~\ref{tab:grid}, with the upper ends at $w=1$ and $w\ge3$ taken from Theorems~\ref{th:uni} and \ref{th:weights}(a), the other upper certificates, explicit bounded counterexamples for $w\ge3$, the small-$w$ expansion coefficients with exact thresholds at five parameter pairs, and the witnesses and upper margins of Section~\ref{sec:factor}.
 \end{itemize}
 
-\emph{Text.} The analytic arguments are in this paper only. These are the first-zero comparison, the layer and duality arguments, the asymptotic expansion, the continuous-law forms of the Fourier reduction, and the constructions of witnesses.
+\emph{Text.} The following are not formalized: the certificates for general symmetric laws, Theorem~\ref{th:weights}(a), (c) and (d), the 56 cells of Table~\ref{tab:grid}, and Theorem~\ref{th:factor}(a) with its Gaussian counts. Their analytic arguments are in this paper only. These are the layer and duality arguments, the asymptotic expansion and the constructions of witnesses. The first-zero comparison of Section~\ref{sec:uni} is a separate written proof of sufficiency in Theorem~\ref{th:uni}.
 
 \subsection{Running the checks}
-The archive is \href{https://doi.org/10.5281/zenodo.25570849}{doi:10.5281/zenodo.25570849}. From its root run \code{bash verify_all.sh}. The tested environment uses Lean and Mathlib 4.37.0, Python 3.11, python-flint 0.9.0 and NumPy 2.4.6. Set \code{PY} to select the Python interpreter. The script checks the Lean sources for forbidden tokens, builds the library, and compares fresh axiom reports with all 130 expected names. Each depends on exactly \code{propext}, \code{Classical.choice} and \code{Quot.sound}. The script then runs the three programs. The four stored arrays in \code{scripts/} and the rational modes are candidate inputs. Verification uses neither an optimizer nor saved logs.
+The source is at \url{https://github.com/jameskurz-filecoin/math-finance} and is archived at \href{https://doi.org/10.5281/zenodo.25570848}{doi:10.5281/zenodo.25570848}. In \code{lean/duffie-zhu} run \code{lake build --wfail}. This builds the library and \code{PalomarSolution.lean} and prints the 417 axiom reports. The separate target \code{PalomarChallenge} contains statements only, with each proof deliberately left as \code{sorry}.
 
-The option \code{--full}, which also needs SciPy, adds a floating-point stress suite of 8,400 randomized comparisons at the claimed upper counts for unequal weights and common factors. It found no violation. Such searches are exploratory, and no proof depends on them.
+The three Arb programs are in \code{papers/01-duffie-zhu-clearing/verify}. The tested environment uses Python 3.11, python-flint 0.9.0 and NumPy 2.4.6. The four stored arrays in \code{scripts/} and the rational modes are candidate inputs. Verification uses neither an optimizer nor saved logs. The option \code{--full} of \code{verify_unequal_factor.py}, which also needs SciPy, adds a floating-point stress suite of 8,400 randomized comparisons at the claimed upper counts for unequal weights and common factors. It found no violation. Such searches are exploratory, and no proof depends on them.
 
-In Table~\ref{tab:lean}, the two uniform-sum declarations evaluate rational expressions, and the derivation of \eqref{eq:uniform} from continuous uniforms is supplied here. The finite-law Fourier reduction proves a positive normalization, sufficient for signs. The formal density absorbs the factor $\sqrt K$ in \eqref{eq:reduce}. The Lean proof of Lemma~\ref{lem:cert} uses the bounded sum $S_K(s)/s$ and the strictly positive integral of $\sigma(s)-\sigma(2s)$, which equals half the mass of $\sigma$.
+The declarations \code{uniform_sign} and \code{triangular_sign} evaluate rational expressions, and the derivation of \eqref{eq:uniform} from continuous uniforms is supplied here. The finite-law Fourier reduction proves a positive normalization, sufficient for signs, and \code{gain_fourier} supplies its value. The formal density absorbs the factor $\sqrt K$ in \eqref{eq:reduce}. The Lean proof of Lemma~\ref{lem:cert} uses the bounded sum $S_K(s)/s$ and the strictly positive integral of $\sigma(s)-\sigma(2s)$, which equals half the mass of $\sigma$.
 
 \section*{Scope and AI-Assisted Research Disclosure}
 The results concern expected positive exposure when one class is cleared in a complete network. They do not address margin, default funds, default probabilities or the welfare effects of clearing. The common-factor results are for equal weights and the two factor structures defined above.
 
-AI tools, OpenAI Codex and Claude Opus 5.6 (Anthropic), assisted with mathematical exploration, proof development, proof review, verification code, drafting and typesetting. The Lean audit and Arb computations cover the claims described in Section~\ref{sec:scope}. They leave the analytic arguments for mathematical review.
+AI tools, OpenAI Codex and Anthropic Claude, assisted with mathematical exploration, proof development, Lean formalization, proof review, verification code, drafting and typesetting. Section~\ref{sec:scope} states which claims Lean and Arb check. The other arguments are left for mathematical review.
 
 \begin{thebibliography}{9}
 \bibitem{CK} R. Cont and T. Kokholm (2014).
@@ -1234,6 +1326,10 @@ Inequalities of M. G. Krein, Yu. V. Linnik and E. A. Gorin for positive definite
 \bibitem{Sch} E. Schubert (2021).
 \href{https://www.sisap.org/2021/preprints/03_Schubert.pdf}{A triangle inequality for cosine similarity?}
 \emph{Similarity Search and Applications}, SISAP 2021, 32--44.
+
+\bibitem{SEC} U.S. Securities and Exchange Commission (2025).
+\href{https://www.federalregister.gov/documents/2025/03/04/2025-03351/extension-of-compliance-dates-for-standards-for-covered-clearing-agencies-for-us-treasury-securities}{Extension of compliance dates for standards for covered clearing agencies for U.S. Treasury securities}.
+\emph{Federal Register} \textbf{90}, 11134.
 
 \bibitem{vF} A. von Felbert (2015).
 Network structure and counterparty credit risk. \arx{1504.06789}.

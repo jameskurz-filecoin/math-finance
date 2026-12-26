@@ -1,12 +1,36 @@
 # Sharp comonotonicity errors in multi-asset martingale optimal transport: Lean 4 formalization
 
-Lean 4.37.0 and Mathlib v4.37.0. Build with `~/.elan/bin/lake build`.
+Lean 4.37.0 and Mathlib v4.37.0. Build with `lake build --wfail`. Every file is a `module`.
 
-There is no `sorry`, no added axiom and no `native_decide`. The last command in `Audit.lean` checks every
-declaration of the library and fails the build if one depends on anything except `propext`,
-`Classical.choice` and `Quot.sound`.
+The library and `PalomarSolution.lean` have no `sorry`, no added axiom and no `native_decide`. The last
+command in `MOTComonotone/Audit.lean` checks every declaration of both and fails the build if one depends on
+anything except `propext`, `Classical.choice` and `Quot.sound`. `PalomarChallenge.lean` states 12 theorems
+with `sorry` by design and is not a default target.
 
-The library has 603 declarations, 486 of them theorems. `GeneralD.lean` contributes 293 and 238.
+The library has 669 declarations, 535 of them theorems. `PalomarSolution.lean` adds 71 and 32.
+
+## Payoffs with one kink have no gap, for any number of assets (`BasketCallExact.lean`)
+
+All laws are finitely supported on `ℝ`, with no bound on the supports, and `d` is arbitrary.
+
+| Theorem | Content |
+|---|---|
+| `basket_call_exact_comonotone` | If `w ≥ 0`, every martingale law is dominated, for `(∑ wᵢ yᵢ - K)₊`, by a martingale law with the same `2d` marginals and a comonotone date-one law. |
+| `two_branch_exact_comonotone` | The same for `max (∑ aᵢ yᵢ + c₀) (∑ bᵢ yᵢ + c₁)` with `a ≤ b`. |
+| `basket_call_separable_exact_comonotone` | The same for a basket call plus any payoff `∑ fᵢ(yᵢ) + c₀`. |
+| `..._unit` | The basket call and two-branch theorems inside the class `IsMartingaleLaw` of laws on `[0,1]`. |
+| `two_branch_optimum`, `basket_call_optimum` | In a feasible market both optimal values are attained and equal. |
+| `two_branch_sSup_eq`, `basket_call_sSup_eq` | The two suprema agree in every market. |
+| `two_kink_gap` | For `(y₁+y₂+y₃-1)₊ + (y₁+y₂+y₃-2)₊` on the sharp market the optima are `1` and `7/8`. |
+| `spread_call_gap` | For `(y₁+y₂-y₃-1)₊` and three fair coins (the same marginals at both dates) the optima are `1/2` and `0`. |
+| `sharp_dichotomy` | On the sharp market all basket calls with `w ≥ 0` have equal optima, while two kinks and the quadratic payoff lose `1/8`. |
+
+The proof is a primal exchange argument and uses no duality. For a one-kink payoff only the exercise
+probability of a row and the first moments on the exercise event matter, asset by asset. So replacing two
+rows `x, x'` by `x ⊓ x'` and `x ⊔ x'` splits into scalar problems (`scalar_swap`), which are solved by moving
+mass between four measures. A payoff with this exchange property is called `Exchangeable`, and
+`exists_comonotone_of_exchangeable` shows that it has no gap: maximizers of `E c(Y) + ε E(∑ Xᵢ)²` are
+comonotone for every `ε > 0`.
 
 ## What is proved for `d ≥ 2` assets on `ℝ` (`GeneralD.lean`)
 
@@ -64,6 +88,8 @@ input laws are martingale laws with the stated marginals.
 | `MixtureBound.lean` | Sections 4, 6 | `mix_at_rank`, `mixture_bound` |
 | `MainTheorem.lean` | Theorem 1.2(a) | the four theorems above |
 | `GeneralD.lean` | Theorem 1.1, Sections 2 to 5 | the theorems for `d` assets above |
+| `BasketCallExact.lean` | new | the one-kink theorems and the two counterexamples above |
+| `Flagship.lean` | | the headline results in terms of `freeValues`, `comonotoneValues` and `gap` |
 | `Audit.lean` | | axiom checks |
 
 `Coupling.lean` and `Kernel.lean` are shared support files.
@@ -77,3 +103,14 @@ input laws are martingale laws with the stated marginals.
   estimates in Case II are pointwise affine bounds on `min(t,c) - min(t,b)`.
 * The rank intervals are the atoms of the chain coupling of the date-one marginals, matched to each pair law
   by `chain_unique`.
+
+## Challenge and solution
+
+`PalomarChallenge.lean` imports only Mathlib and states 12 theorems. `PalomarSolution.lean` proves them in term
+mode by forwarding to the library. `comparator_mot_comonotone.json` is the configuration for
+
+```
+lake comparator --config comparator_mot_comonotone.json
+```
+
+which needs Linux with `bubblewrap`.

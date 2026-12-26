@@ -22,7 +22,7 @@ This paper determines the exact sharp liquidity commitment across the **entire t
 
 ## Verbatim Lean 4 Signatures
 
-All 935 declarations (761 theorems) in `lean/rogers-veraart/` depend strictly on `[propext, Classical.choice, Quot.sound]`:
+All 1,024 audited declarations (790 theorems across `RogersVeraart` and `PalomarRogersVeraart`) in `lean/rogers-veraart/` depend strictly on `[propext, Classical.choice, Quot.sound]`:
 
 ```lean
 @RogersVeraart.OpenNetwork.perBank_expectation_le : ∀ {n : ℕ} (U : RogersVeraart.OpenNetwork n) {a b : ℝ},
@@ -60,7 +60,7 @@ All 935 declarations (761 theorems) in `lean/rogers-veraart/` depend strictly on
 ## Reproducing Locally
 
 ```sh
-(cd ../../lean/rogers-veraart && lake build RogersVeraart RogersVeraart.Audit && lake env lean RogersVeraart/Audit.lean)
+(cd ../../lean/rogers-veraart && lake build --wfail && lake env lean RogersVeraart/Audit.lean)
 python3 verify/verify_unbalanced.py
 python3 verify/verify_certificates.py
 python3 verify/paper_checks.py

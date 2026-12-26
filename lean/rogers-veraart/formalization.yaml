@@ -1,0 +1,198 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Sharp Liquidity Commitments in Rogers-Veraart Clearing Networks: Lean 4.37.0 Full-Square Formalization"
+  description: >-
+    Seven Palomar-packaged flagship theorems selected from 941 library
+    declarations (761 library theorems; 1,024 total audited declarations and 790
+    theorems including PalomarSolution.lean) across 13 Lean 4.37.0 modules,
+    compiling with zero sorry, zero warnings (`lake build --wfail`), zero
+    native_decide, zero custom axioms, and strictly standard Lean axioms
+    [propext, Classical.choice, Quot.sound], accompanied by the separately
+    compiled 261-line Mathlib-only PalomarChallenge.lean stub (7 intentional
+    sorry placeholders by design as the unproved challenge statement stub).
+    Every Lean file begins with the `module` header.
+    The formalization establishes end-to-end from the Rogers-Veraart clearing
+    fixed-point operator:
+    (1) for every recovery pair (a, b) in [0, 1]^2 and every solvent network of
+    size n >= 2 with outside assets and outside creditors (`OpenNetwork`), the
+    minimal clearing injection satisfies bailoutCost <= twoBankConst(a, b) * S,
+    and `twoBankConst(a, b)` is the exact least upper bound of B / S over all
+    solvent networks of size n >= 2;
+    (2) for 0 <= a < b < 1, under the Plackett-Luce random rescue order with
+    clipped rational clock rates, every individual bank satisfies the stronger
+    per-bank bound E[s_i^*] <= twoBankConst(a, b) * r_i (proved via an explicit
+    144-coefficient Bernstein certificate inside the Lean kernel);
+    (3) the exact boundary characterizing when the balanced two-bank constant
+    survives unchanged for general solvent networks (`balanced_survives_iff`);
+    and (4) for balanced networks (`Network`), the reverse-pair Markov record
+    inequality, the sharp constant (1 - b^2) / (2 * (1 - b^2 + a * b)), and the
+    bilaterally netted zero-recovery sharp constant 1 / 3 (`netted_corner`).
+  authors:
+    - James Kurz
+  responsible_maintainers:
+    - James Kurz
+  license: MIT
+
+classification:
+  arxiv:
+    - q-fin.RM
+    - math.OC
+  msc2020:
+    - 91G45
+    - 91B30
+    - 90C05
+    - 60J10
+
+sources:
+  - title: "Sharp Liquidity Commitments in Rogers-Veraart Clearing Networks"
+    authors:
+      - James Kurz
+    id: "doi:10.5281/zenodo.25570879"
+    type: paper
+    location: "Zenodo, 23 December 2026, https://doi.org/10.5281/zenodo.25570879 (SSRN 7858486; companion repository https://github.com/jameskurz-filecoin/math-finance)"
+    relationship: formalizes
+    author_endorsement: participated
+    note: >-
+      Preprint by James Kurz (ORCID 0009-0005-1784-7675, independent
+      researcher). All seven headline theorems in the manuscript are formalized
+      unconditionally end-to-end from the Rogers-Veraart clearing operator in
+      Lean 4.37.0 with zero sorry in all built library, solution, and audit
+      files, zero warnings under `lake build --wfail`, zero native_decide, and
+      strictly standard axioms [propext, Classical.choice, Quot.sound].
+  - title: "Failure and Rescue in an Interbank Network"
+    authors:
+      - L. C. G. Rogers
+      - L. A. M. Veraart
+    id: "doi:10.1287/mnsc.1120.1569"
+    type: paper
+    location: "Management Science 59 (2013), no. 4, 882-898, https://doi.org/10.1287/mnsc.1120.1569"
+    relationship: background
+    note: "Introduces the Rogers-Veraart clearing operator with default recovery rates (a, b) formalized in OpenNetwork.Phi and Network.Phi."
+  - title: "Systemic Risk in Financial Networks: A Survey"
+    authors:
+      - Matthew O. Jackson
+      - Agathe Pernoud
+    id: "doi:10.1146/annurev-economics-083120-111540"
+    type: paper
+    location: "Annual Review of Economics 13 (2021), 171-202, https://doi.org/10.1146/annurev-economics-083120-111540"
+    relationship: background
+    note: "Background on financial network bailout bounds and the zero-recovery 1/2 threshold."
+
+related_formalizations: []
+
+status:
+  scope: >-
+    Unconditional end-to-end Lean 4.37.0 formalization of all seven flagship
+    theorems from Paper 02 (doi:10.5281/zenodo.25570879) directly from the
+    Rogers-Veraart clearing operator: full-square upper bound and exact least
+    upper bound `twoBankConst(a, b)` for every n >= 2 across all (a, b) in
+    [0, 1]^2, stronger per-bank Plackett-Luce expectation bound for a < b < 1,
+    exact balanced-constant survival characterization, balanced reverse-pair
+    inequality and sharp constant, and the netted zero-recovery constant 1/3.
+    All 14 built library, solution, and audit files compile with zero sorry,
+    zero warnings (`lake build --wfail`), zero native_decide, zero custom
+    axioms, and strictly [propext, Classical.choice, Quot.sound].
+    PalomarChallenge.lean (261 lines, 11,123 bytes) intentionally contains 7
+    sorry stubs as the unproved challenge statement stub discharged verbatim by
+    pure term-mode forwarding wrappers in PalomarSolution.lean.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+  main_results:
+    - declaration: PalomarRogersVeraart.bailoutCost_le_twoBankConst
+      file: lean/rogers-veraart/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/rogers-veraart/comparator_rogers_veraart.json
+      literature_dependencies: []
+    - declaration: PalomarRogersVeraart.isLUB_solvent_all
+      file: lean/rogers-veraart/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/rogers-veraart/comparator_rogers_veraart.json
+      literature_dependencies: []
+    - declaration: PalomarRogersVeraart.perBank_expectation_le
+      file: lean/rogers-veraart/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/rogers-veraart/comparator_rogers_veraart.json
+      literature_dependencies: []
+    - declaration: PalomarRogersVeraart.balanced_survives_iff
+      file: lean/rogers-veraart/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/rogers-veraart/comparator_rogers_veraart.json
+      literature_dependencies: []
+    - declaration: PalomarRogersVeraart.reverse_pair_inequality
+      file: lean/rogers-veraart/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/rogers-veraart/comparator_rogers_veraart.json
+      literature_dependencies: []
+    - declaration: PalomarRogersVeraart.sharp_constant
+      file: lean/rogers-veraart/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/rogers-veraart/comparator_rogers_veraart.json
+      literature_dependencies: []
+    - declaration: PalomarRogersVeraart.netted_corner
+      file: lean/rogers-veraart/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/rogers-veraart/comparator_rogers_veraart.json
+      literature_dependencies: []
+
+alignment:
+  - informal_claim: "For every recovery pair (a, b) in [0, 1]^2 and every solvent Rogers-Veraart network of size n >= 2 with outside assets and outside creditors, the minimal clearing injection satisfies B <= c*(a, b) * S, where c*(a, b) = twoBankConst(a, b) is the exact three-phase two-bank constant, and c*(a, b) is the exact least upper bound over all solvent networks of size n >= 2."
+    declaration: PalomarRogersVeraart.isLUB_solvent_all
+    module: PalomarChallenge
+    status: proved
+    note: "Accompanied by the pointwise upper bound bailoutCost_le_twoBankConst."
+  - informal_claim: "For 0 <= a < b < 1 and any reduced solvent network, under the Plackett-Luce random rescue ordering with clipped rational clock rates, every individual bank satisfies E[s_i^*] <= twoBankConst(a, b) * r_i."
+    declaration: PalomarRogersVeraart.perBank_expectation_le
+    module: PalomarChallenge
+    status: proved
+    note: "Proved inside the Lean kernel via an explicit 144-coefficient Bernstein positivity certificate."
+  - informal_claim: "For a, b in [0, 1] with b < 1, the balanced two-bank constant survives unchanged for general solvent networks if and only if a >= b or (a, b) lies in the Phase I region."
+    declaration: PalomarRogersVeraart.balanced_survives_iff
+    module: PalomarChallenge
+    status: proved
+    note: "Exact algebraic characterization of the Phase I / Phase II boundary."
+  - informal_claim: "For balanced Rogers-Veraart networks, the reverse-pair Markov record inequality gives the exact sharp worst-case bailout ratio (1 - b^2) / (2 * (1 - b^2 + a * b)), and bilateral netting reduces the zero-recovery constant from 1/2 to exactly 1/3."
+    declaration: PalomarRogersVeraart.sharp_constant
+    module: PalomarChallenge
+    status: proved
+    note: "Accompanied by reverse_pair_inequality and netted_corner."
+
+automation:
+  methods:
+    - method: agent
+      models:
+        - Anthropic Claude
+        - Google Gemini
+        - OpenAI
+      tool_setup: >-
+        Human-directed iterative proof discovery, Lean 4 formalization,
+        refactoring, and cross-model adversarial auditing orchestrated by James
+        Kurz across frontier coding/reasoning agents with Lean 4.37.0 kernel
+        verification.
+      notes: >-
+        James Kurz directed the research program, selected problem formulations
+        and verification boundaries, reviewed the definitions and main
+        statements, and takes full responsibility for the formalization and
+        companion manuscript.
+
+review:
+  status: self-assessed
+  notes: >-
+    Verified mechanically by the Lean 4 kernel (v4.37.0, zero sorry in all 14
+    built library, solution, and audit files, zero warnings under
+    `lake build --wfail`, zero admit, zero native_decide, strictly
+    [propext, Classical.choice, Quot.sound]) and independently cross-model
+    audited for mathematical fidelity and Palomar v0.4 compliance. Not
+    externally peer-reviewed.

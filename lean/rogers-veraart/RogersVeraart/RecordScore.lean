@@ -1,4 +1,6 @@
-import RogersVeraart.ClearingEquiv
+module
+
+public import RogersVeraart.ClearingEquiv
 
 /-!
 # Record scores of finite paths
@@ -11,6 +13,8 @@ Records for the reversed order are weak running maxima of the same path.
 * `score_eq_recScore`: the explicit score agrees with a one-line recursion.
 * `score_add_score_rev_le`: the pathwise reverse-pair bound for `a ≤ b`.
 -/
+
+@[expose] public section
 
 open Finset Matrix Filter Topology
 open scoped BigOperators

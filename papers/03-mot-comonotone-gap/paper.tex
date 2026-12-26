@@ -12,7 +12,7 @@
 \usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
 
 \hypersetup{
-  pdftitle={Sharp Comonotonicity Pricing Errors in Multi-Asset Martingale Optimal Transport},
+  pdftitle={Exact Basket-Call Dimension Reduction and Sharp Comonotonicity Errors in Multi-Asset Martingale Optimal Transport},
   pdfauthor={James Kurz}}
 
 \theoremstyle{plain}
@@ -45,45 +45,62 @@
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 
-\title[Sharp comonotonicity errors in multi-asset MOT]{Sharp Comonotonicity Pricing Errors in Multi-Asset Martingale Optimal Transport}
+\title[Basket-call reduction and comonotonicity errors in MOT]{Exact Basket-Call Dimension Reduction and\\ Sharp Comonotonicity Errors in Multi-Asset\\ Martingale Optimal Transport}
 \author{James Kurz}
+\address{Independent Researcher}
 \email{james.kurz@gmail.com}
 \date{December 2026}
 \subjclass[2020]{Primary 49Q22, 91G20; Secondary 60G42, 90C05}
 \keywords{Martingale optimal transport, robust pricing, comonotone coupling, multi-asset options, basket options, convex order, formal verification}
-\thanks{ORCID: \href{https://orcid.org/0009-0005-1784-7675}{0009-0005-1784-7675}. JEL Classification: G12, G13, C61. Companion Lean~4 formalization, verification scripts, and source archive: \href{https://doi.org/10.5281/zenodo.25570891}{doi:10.5281/zenodo.25570891}.}
+\thanks{ORCID: \href{https://orcid.org/0009-0005-1784-7675}{0009-0005-1784-7675}. JEL Classification: G12, G13, C61. Companion Lean~4 formalization and verification scripts: \url{https://github.com/jameskurz-filecoin/math-finance} and \href{https://doi.org/10.5281/zenodo.25570890}{doi:10.5281/zenodo.25570890}.}
 
 \begin{document}
 
 \begin{abstract}
-Consider $d$ assets observed at two dates, with all one-dimensional marginal laws known. The robust upper price of the payoff $\sum_{i<j}y_iy_j$, or equivalently of a squared basket, is its largest expectation over martingale laws with these marginals. Hiew, Lim, Pass and Souza proved that, for two assets with irreducible marginals, one may assume the date-one prices to be comonotone, that is, driven by a single factor. They also showed that this can fail for three assets. We determine how much it can fail by. For marginals on the real line with finite second moments, imposing comonotonicity at date one lowers the robust price by at most $\frac{d-2}{d-1}\sum_{i<j}\tau_i\tau_j$, where $\tau_i$ is the root mean square price change of asset $i$ between the dates. The constant is sharp for every $d$. It also bounds the distance from the comonotone price to the sum of the two-asset prices, and there it remains sharp when $\tau_i$ is replaced by the terminal standard deviation. For three assets on intervals of length $R$ the error is at most $R^2/8$, and an explicit market attains this constant. For $d$ assets on the unit interval the largest error lies between $\lfloor d^2/8\rfloor/8$ and $d(d-2)/24$. If an unrestricted optimizer for three assets has at most three paths, a smaller sharp constant $1/\sqrt6$ holds for terminal standard deviations. The upper bounds come from one construction, which averages the conditional laws that each asset inherits from its $d-1$ pair problems. For finitely supported marginals, the volatility bound, its sharpness for the pricing error, and the three-asset theorem on the unit interval are formalized in Lean~4.
+We study two-date martingale laws with prescribed one-dimensional marginals. For a basket call with nonnegative weights, requiring the date-one vector to be comonotone leaves the robust upper price unchanged in every dimension. The same holds for the maximum of two affine functions with ordered slopes plus integrable separable terms. The proof exchanges scalar measures on and off exercise and needs only first moments. For $d$ assets with at most $m_x$ and $m_y$ atoms per marginal at the two dates, the price is therefore the value of a linear program with $O(d^2m_xm_y)$ variables. The optimizer can depend on the strike. We give a three-asset market in which the sum of two calls loses $1/8$ under the restriction, as does the sum of pairwise products. For this quadratic payoff we bound the loss by $\frac{d-2}{d-1}\sum_{i<j}\tau_i\tau_j$, where $\tau_i$ is the root mean square increment, and show that the coefficient is sharp for every $d\ge2$. On the unit cube the largest loss lies between $\lfloor d^2/8\rfloor/8$ and $d(d-2)/24$, and both bounds equal $1/8$ for three assets. If some three-asset optimizer has at most three paths, the bound holds with terminal standard deviations in place of the $\tau_i$ and the sharp coefficient $1/\sqrt6$. The finite-support call theorem, the counterexamples and the principal quadratic bounds are formalized in Lean~4.
 \end{abstract}
 
 \maketitle
 
 \section{Introduction}
 
-\subsection{The problem}
-Let $d\ge2$, and let $\mu_i$ and $\nu_i$, $i=1,\dots,d$, be probability laws on $\R$ with finite second moments and $\mu_i\cx\nu_i$ in convex order. We read $\mu_i$ and $\nu_i$ as the laws of the price of asset $i$ at two future dates, as implied by quoted call prices. A \emph{market model} is a law of $(X,Y)\in\R^d\times\R^d$ with
+\subsection{One factor at the first date}
+Suppose that a single factor drives all assets at the first of two dates. We ask how much this assumption lowers a robust upper price. For a basket call with nonnegative weights it costs nothing. Two calls priced together can already incur a loss.
+
+Let $d\ge1$ and let $\mu_i\cx\nu_i$ be Borel laws on $\R$ in convex order with finite first moments. Write $\Mart(\mu,\nu)$ for the laws of $(X,Y)$ with
 \[
-  X_i\sim\mu_i,\qquad Y_i\sim\nu_i,\qquad \E[Y\mid X]=X .
+ X_i\sim\mu_i,\qquad Y_i\sim\nu_i,\qquad \E[Y\mid X]=X .
 \]
-The quotes say nothing about the dependence between assets. The robust upper price of
+In $\Martup(\mu,\nu)$ we also require $X_i=F_{\mu_i}^{-1}(U)$ for a common uniform rank $U$ on $(0,1)$. Write $V_d(C)$ and $\Vup_d(C)$ for the respective suprema of $\E C(Y)$. Both sets are nonempty by Strassen's theorem \cite{Strassen}. If the convex order failed for some asset, both would be empty.
+
+\begin{theorem}[Exact basket-call and two-branch reduction]\label{thm:call}
+For every $d\ge1$, $w\in[0,\infty)^d$ and $K\in\R$, let $C(y)=(w\cdot y-K)_+$. More generally one may take
+\begin{equation}\label{eq:branches}
+ C(y)=\max\{a\cdot y+c_0,b\cdot y+c_1\}+\sum_{i=1}^d f_i(y_i),
+ \qquad a_i\le b_i ,
+\end{equation}
+where $a,b\in\R^d$, $c_0,c_1\in\R$ and each $f_i$ is Borel and $\nu_i$-integrable. For every $\pi\in\Mart(\mu,\nu)$ some $\pi^\uparrow\in\Martup(\mu,\nu)$ satisfies $\E_{\pi^\uparrow}C(Y)\ge\E_\pi C(Y)$. Both suprema are attained and $V_d(C)=\Vup_d(C)$.
+\end{theorem}
+
+The proof in Section~\ref{sec:call} rests on the fact that all assets in a date-one state share one exercise probability. Once the exercise decision is fixed, the payoff is linear and only scalar terminal laws matter. Remark~\ref{rem:signs} covers basket puts and weights of either sign. For finite supports the same observation removes the products over assets from the pricing problem, and Section~\ref{sec:lp} gives an exact linear program with $O(d^2m_xm_y)$ variables for marginal support sizes bounded by $m_x$ and $m_y$ at the respective dates.
+
+The date-one law of $\pi^\uparrow$ is fixed, but its conditional terminal laws may depend on $K$. Section~\ref{sec:dichotomy} gives a market in which no comonotone model is optimal for the strikes $1$ and $2$ at once, and the sum of the two calls has the same pricing error as a quadratic payoff. A spread call in the same section shows that a gap can also appear when the two slope vectors are incomparable.
+
+\subsection{Quadratic prices}
+For the quadratic problem assume $d\ge2$ and finite second moments. We suppress the payoff argument in $V_d$ and $\Vup_d$ when the payoff is
 \begin{equation}\label{eq:payoff}
-  c_d(y)=\sum_{1\le i<j\le d}y_iy_j
+ c_d(y)=\sum_{1\le i<j\le d}y_iy_j .
 \end{equation}
-is the value $V_d$ of the linear program that maximizes $\E[c_d(Y)]$ over all market models. Since
+Since
 \begin{equation}\label{eq:basket}
-  (y_1+\dots+y_d)^2=y_1^2+\dots+y_d^2+2c_d(y)
+ (y_1+\dots+y_d)^2=y_1^2+\dots+y_d^2+2c_d(y)
 \end{equation}
-and the diagonal terms are fixed by the marginals, this is the same problem as bounding the price of the squared basket $(Y_1+\dots+Y_d)^2$.
+and the diagonal terms have fixed expectations, the pricing error for the squared basket is twice that for $c_d$.
 
-A natural way to reduce the size of this program is to let one factor drive all assets at date one, so that $X_i=F_{\mu_i}^{-1}(U)$ for a single uniform variable $U$. Write $\Vup_d$ for the value under this restriction. If $\mu_i$ has $m_i$ atoms, the restricted program has at most $m_1+\dots+m_d-d+1$ date-one states in place of $m_1m_2\cdots m_d$. Clearly $\Vup_d\le V_d$. The question is what the restriction costs.
+\subsection{Prior results on supermodular payoffs}
+Hiew, Lim, Pass and Souza \cite{HLPS} study this question for $d$ assets and $N\ge2$ dates, with payoffs $\sum_t c_t(x_t)$ in which every $c_t$ is supermodular. For $d=2$ their Theorem~2.3 shows that some optimal model has a comonotone date-one law, provided the marginals of each asset form an irreducible sequence and mild continuity and moment conditions hold. If $c_1$ is strictly supermodular, every optimal model has this property. In our setting this says that, for irreducible marginals, the reduction to one factor is exact for the payoff $y_1y_2$. In their Section~4.2, Example~4.2 shows that the reduction fails for $d=3$, already for the payoff \eqref{eq:payoff}. They exhibit marginals for which no optimal model is comonotone at date one. We use the numbering of version~3 of their preprint. Their example motivates the quantitative question for $c_d$.
 
-\subsection{What was known}
-Hiew, Lim, Pass and Souza \cite{HLPS} study this question for $d$ assets and $N\ge2$ dates, with payoffs $\sum_t c_t(x_t)$ in which every $c_t$ is supermodular. For $d=2$ their Theorem~2.3 shows that some optimal model has a comonotone date-one law, provided the marginals of each asset form an irreducible sequence and mild continuity and moment conditions hold. If $c_1$ is strictly supermodular, every optimal model has this property. In our setting this says that, for irreducible marginals, the reduction to one factor is exact for the payoff $y_1y_2$. In their Section~4.2, Example~4.2 shows that the reduction fails for $d=3$, already for the payoff \eqref{eq:payoff}. They exhibit marginals for which no optimal model is comonotone at date one. The qualitative picture is therefore theirs. (We refer to the numbering of version~3 of the arXiv paper.) What remained open is the size of the error.
-
-\subsection{Results}
+\subsection{Quadratic error bounds}
 For $i\ne j$ let $W_{ij}$ be the largest value of $\E[Y_iY_j]$ over two-asset market models with marginals $\mu_i,\mu_j,\nu_i,\nu_j$, and put $W=\sum_{i<j}W_{ij}$. We study the two gaps
 \[
   G_d=V_d-\Vup_d,\qquad H_d=W-\Vup_d .
@@ -95,7 +112,7 @@ The first is the pricing error. The second compares the comonotone price with th
   \tau_i^2=\E\bigl[(Y_i-X_i)^2\bigr]=\sigma_i^2-\operatorname{Var}X_i,\\
   S_\sigma=\sum_{i<j}\sigma_i\sigma_j,\qquad S_\tau=\sum_{i<j}\tau_i\tau_j .
 \end{gather*}
-The quantities $B$, $S_\sigma$ and $S_\tau$ can be read off from the marginals, and $W$ requires only two-asset programs. The first theorem needs no bound on the supports.
+The quantities $B$, $S_\sigma$ and $S_\tau$ can be read off from the marginals, and $W$ requires only two-asset programs. Our first quadratic bound needs no bound on the supports.
 
 \begin{theorem}[Scale-free bound]\label{thm:general}
 Let $d\ge2$ and let $\mu_i\cx\nu_i$, $i=1,\dots,d$, be Borel probability laws on $\R$ with finite second moments. Then
@@ -109,7 +126,7 @@ The constant is sharp for every $d$. Over all markets with a positive denominato
 and finitely supported markets suffice for each supremum. There are markets with $G_d=H_d=\frac{d-2}{d-1}(W-B)$ and $W>B$. For $d\ge3$ the first and the third supremum in \eqref{eq:sup} are not attained.
 \end{theorem}
 
-For $d=2$ both gaps vanish, so the reduction to one factor is exact for all marginals with finite second moments. The second theorem concerns bounded price ranges. Put
+For $d=2$ both gaps vanish, so the reduction to one factor is exact for all marginals with finite second moments. The next theorem concerns bounded price ranges. Put
 \begin{equation}\label{eq:DE}
   D_d=\sup G_d,\qquad E_d=\sup H_d,\qquad\text{over all }\mu_i\cx\nu_i\text{ on }[0,1],\ i=1,\dots,d .
 \end{equation}
@@ -131,7 +148,7 @@ and there is a market with $V_3-\Vup_3=R^2/8$. In particular $D_3=E_3=\frac18$, 
 
 The bounds in \eqref{eq:cube} agree for $d=2$ and $d=3$. For $d\ge4$ we do not know the exact constants. For the squared basket \eqref{eq:basket} all bounds on price differences double. In particular the sharp constant for three assets is $R^2/4$.
 
-The third theorem concerns three assets again. By a \emph{path} of a model we mean an atom of the law of $(X,Y)$. Put $Q_\sigma=\sum_i\sigma_i^2$ and $Q_\tau=\sum_i\tau_i^2$.
+We next restrict the number of paths in a three-asset optimizer. By a \emph{path} of a model we mean an atom of the law of $(X,Y)$. Put $Q_\sigma=\sum_i\sigma_i^2$ and $Q_\tau=\sum_i\tau_i^2$.
 
 \begin{theorem}[Three paths]\label{thm:three}
 Let $d=3$, and suppose that some optimizer of the unrestricted problem $V_3$ has at most three paths. Then
@@ -168,7 +185,7 @@ The threshold does not depend on $d$. For $d=3$ the comparison is between $\frac
 \end{remark}
 
 \subsection{Method}
-The upper bounds are constructive. For each pair of assets we take an optimal two-asset model with a comonotone date-one law. For general marginals such a model exists by an exchange argument (Section~\ref{sec:two}), which needs neither duality nor irreducibility. At a common date-one rank, each asset then has $d-1$ candidate terminal laws, one from each pair in which it takes part. We average the \emph{laws} and couple the $d$ averages through a single uniform variable (Section~\ref{sec:mix}). By concavity of the maximal product moment, the averaged model keeps at least the fraction $1/(d-1)$ of the excess $W_{ij}-\int x_ix_j$ of every pair at the same time. This gives \eqref{eq:chain}. Section~\ref{sec:sharp} contains two families of markets that show sharpness. For bounded ranges, the terms discarded in this argument are kept and grouped into triples of assets. Section~\ref{sec:scalar} bounds each triple by $\frac14$ through an inequality for six scalar random variables, and Section~\ref{sec:cube} gives the lower bound for many assets by copying a three-asset market. Section~\ref{sec:three} treats three-path optimizers by an explicit rearrangement of two rows. Section~\ref{sec:short} considers a simpler construction for three assets, which extends one optimal pair by a third asset. It can lose $\frac15$ for a poor choice of the optimal pair model, so it does not prove Theorem~\ref{thm:main} without a selection rule.
+The quadratic upper bounds are constructive. For each pair of assets we take an optimal two-asset model with a comonotone date-one law. For general marginals such a model exists by an exchange argument (Section~\ref{sec:two}), which needs neither duality nor irreducibility. At a common date-one rank, each asset then has $d-1$ candidate terminal laws, one from each pair in which it takes part. We average the \emph{laws} and couple the $d$ averages through a single uniform variable (Section~\ref{sec:mix}). By concavity of the maximal product moment, the averaged model keeps at least the fraction $1/(d-1)$ of the excess $W_{ij}-\int x_ix_j$ of every pair at the same time. This gives \eqref{eq:chain}. Section~\ref{sec:sharp} contains two families of markets that show sharpness. For bounded ranges, the terms discarded in this argument are kept and grouped into triples of assets. Section~\ref{sec:scalar} bounds each triple by $\frac14$ through an inequality for six scalar random variables, and Section~\ref{sec:cube} gives the lower bound for many assets by copying a three-asset market. Section~\ref{sec:three} treats three-path optimizers by an explicit rearrangement of two rows. Section~\ref{sec:short} considers a simpler construction for three assets, which extends one optimal pair by a third asset. It can lose $\frac15$ for a poor choice of the optimal pair model, so it does not prove Theorem~\ref{thm:main} without a selection rule.
 
 \subsection{Relation to earlier work}
 Table~\ref{tab:prior} places the results among the papers closest to them. Further background on the vectorial problem is in Lim \cite{Lim} and in Eckstein, Guo, Lim and Ob\l\'oj \cite{EGLO}. As recalled in \cite[Remark~2.9]{HLPS}, the latter authors found a condition on the marginals, called linear increments, under which the reduction does hold for two dates, quadratic payoffs and any number of assets.
@@ -186,6 +203,7 @@ Beiglb\"ock, Juillet 2016 \cite{BJ} & One asset, two dates & Variational princip
 Beiglb\"ock, Nutz, Touzi 2017 \cite{BNT} & One asset, two dates & Quasi-sure duality with dual attainment for general marginals & Not applicable\\\addlinespace
 Nutz, Stebegg, Tan 2020 \cite{NST} & One asset, several dates & Left-monotone transports; strong duality & Not applicable\\\addlinespace
 Hiew, Lim, Pass, Souza 2023 \cite{HLPS} & $d$ assets, $N\ge2$ dates, supermodular $c_t$ & Structure of optimizers and a reduced algorithm for $d=2$ & Exact for $d=2$ (irreducible marginals); can fail for $d\ge3$\\\addlinespace
+Present paper & $d$ assets, two dates, ordered affine branches & Theorems~\ref{thm:call} and~\ref{thm:lp}, exact LP of polynomial size & Exact in every dimension\\\addlinespace
 Present paper & $d$ assets, two dates, payoff \eqref{eq:payoff} & Bounds \eqref{eq:chain}, \eqref{eq:main}, \eqref{eq:cube} & Error at most $\frac{d-2}{d-1}S_\tau$, sharp; at most $R^2/8$ for $d=3$, attained\\
 \bottomrule
 \end{tabularx}
@@ -193,11 +211,11 @@ Present paper & $d$ assets, two dates, payoff \eqref{eq:payoff} & Bounds \eqref{
 
 \section{Setting and elementary facts}\label{sec:setup}
 
-For laws $\mu_1,\dots,\mu_d$ and $\nu_1,\dots,\nu_d$ on $\R$ with finite second moments let $\Mart(\mu,\nu)$ be the set of laws of $(X,Y)\in\R^d\times\R^d$ with $X_i\sim\mu_i$, $Y_i\sim\nu_i$ and $\E[Y\mid X]=X$. A set in $\R^d$ is a \emph{chain} if any two of its points are comparable in the coordinatewise order. A law on $\R^d$ is \emph{comonotone} if its support is a chain, and $\Martup(\mu,\nu)$ is the subset of $\Mart(\mu,\nu)$ in which the law of $X$ is comonotone. We write $\wedge$ and $\vee$ for coordinatewise minimum and maximum, and
+For the quadratic results, given laws $\mu_1,\dots,\mu_d$ and $\nu_1,\dots,\nu_d$ on $\R$ with $\mu_i\cx\nu_i$ and finite second moments, let $\Mart(\mu,\nu)$ be the set of laws of $(X,Y)\in\R^d\times\R^d$ with $X_i\sim\mu_i$, $Y_i\sim\nu_i$ and $\E[Y\mid X]=X$. A set in $\R^d$ is a \emph{chain} if any two of its points are comparable in the coordinatewise order. A law on $\R^d$ is \emph{comonotone} if its support is a chain, and $\Martup(\mu,\nu)$ is the subset of $\Mart(\mu,\nu)$ in which the law of $X$ is comonotone. We write $\wedge$ and $\vee$ for coordinatewise minimum and maximum, and
 \[
   V_d=\max_{\Mart(\mu,\nu)}\E[c_d(Y)],\qquad \Vup_d=\max_{\Martup(\mu,\nu)}\E[c_d(Y)] .
 \]
-All variables in a market model are square integrable, so these expectations are finite.
+In the quadratic setting all variables are square integrable. The chain characterization below holds without moment assumptions.
 
 For a finite measure $\mu$ on $\R$ with distribution function $F_\mu(y)=\mu((-\infty,y])$ we use the left-continuous quantile function $F_\mu^{-1}(t)=\inf\{y\in\R:F_\mu(y)\ge t\}$ for $0<t<\mu(\R)$, so that $F_\mu^{-1}(t)\le y$ if and only if $t\le F_\mu(y)$. The infimum is over the whole line, also for laws on $[0,1]$.
 
@@ -251,9 +269,287 @@ where $\gamma$ runs over all couplings of $P$ and $Q$. Write $\mean(P)$ for the 
 For real $a$ put $e_a(t)=\ind\{a>t\}-\ind\{0>t\}$. Then $a=\int_\R e_a(t)\dd t$ and $|a|=\int_\R|e_a(t)|\dd t$. By Fubini's theorem $\int ab\dd\gamma=\iint\int e_a(t)e_b(v)\dd\gamma\dd t\dd v$. Expanding the product, the inner integral is $\gamma(a>t,\,b>v)$ plus terms that depend only on $P$ and $Q$. Always $\gamma(a>t,\,b>v)\le\min\{s_P(t),s_Q(v)\}$, and for the comonotone coupling the two events are nested and equality holds. This proves (i). On $[0,1]$ the integrals can be restricted to $t,v\in[0,1]$, where $\ind\{0>t\}=0$, and this gives (iv). For (ii), mix the maximizing couplings of the pairs $(P_k,Q_k)$ with weights $w_k$. The result is a coupling of the two mixtures. For (iii) use the product coupling.
 \end{proof}
 
+\subsection{A static benchmark}
+If one drops the martingale constraint, a single terminal coupling maximizes every nonnegatively weighted call. We record the argument to distinguish this static price from the value in Theorem~\ref{thm:call}.
+
+\begin{lemma}\label{lem:static}
+For integrable terminal marginals $\nu_i$, write $Q_i=F_{\nu_i}^{-1}$. Over all couplings of these marginals, the largest expectation of $(w\cdot Y-K)_+$ for $w\ge0$ is
+\[
+ \max_{0\le p\le1}\left\{\sum_i w_i\int_{1-p}^1 Q_i(u)\dd u-Kp\right\}.
+\]
+The common quantile coupling attains it for every $K$.
+\end{lemma}
+\begin{proof}
+If an event $D$ has probability $0<p<1$, put $t_i=Q_i(1-p)$. Then
+\[
+ \E[Y_i\ind_D]\le p t_i+\E[(Y_i-t_i)_+]=\int_{1-p}^1 Q_i(u)\dd u .
+\]
+The equality follows by integrating the positive part above rank $1-p$ and holds also at atoms. The bound is immediate for $p=0,1$. Apply it on the exercise event and sum with weights $w_i$. Conversely, with $Y_i=Q_i(U)$ the reward $(w\cdot Y-K)\ind\{U>1-p\}$ realizes the displayed expression for each $p$ and is bounded by the call. The expression is continuous in $p$ by integrability.
+\end{proof}
+
+The martingale constraint can bind even with two assets. Let both terminal laws and the first initial law be fair coins, and let $X_2=1/2$. Then $Y_1=X_1$ and $\Prob(Y_2=1\mid X)=1/2$. Thus $(Y_1+Y_2-1)_+$ has price $1/4$ under every model, whereas its static price is $1/2$. Exactness of the date-one reduction does not remove this difference.
+
+\section{Exact reduction for one kink}\label{sec:call}
+
+\subsection{The finite exchange}
+\begin{proof}[Proof of Theorem~\ref{thm:call} for finite supports]
+Subtract the first affine branch and the separable terms in \eqref{eq:branches}. Their expectations are finite and fixed by the marginals. This leaves the call with $w=b-a\ge0$ and $K=c_0-c_1$. The models form a nonempty compact polytope, since they are carried by the product of the finite supports. Among the models that maximize the call choose one that also maximizes $\E[(\sum_i X_i)^2]$. We show that its date-one support is a chain.
+
+Suppose that it contains two incomparable states $x,x'$. Consider the conditional laws of $Y$ in these two rows, and label an outcome by $1$ if $w\cdot Y>K$ and by $0$ otherwise. Name the rows so that their conditional probabilities $p$ and $q$ of label $1$ satisfy $p\le q$. We shall construct new rows with means $x\wedge x'$ and $x\vee x'$. For each asset the sum of the two terminal laws is preserved, and so are the four label masses.
+
+\emph{Scalar exchange.} Fix a coordinate. Let $a_1,a_0$ be the parts of its terminal law in the row of $x$ with labels $1$ and $0$, and let $b_1,b_0$ be the parts in the row of $x'$. The tuple $(a_1,a_0,b_1,b_0)$ has masses $(p,1-p,q,1-q)$. Write $m(\eta)=\int z\dd\eta(z)$, $A=m(a_1+a_0)$ and $B=m(b_1+b_0)$. We look for a new tuple with the same masses and the same sum, whose first row has mean $\min(A,B)$ and whose exercised moment is at least $m(a_1+b_1)$. If $A\le B$, keep the tuple. If $A>B$ and $p=q$, interchange the rows. There remains the case $A>B$ and $p<q$, in which $q>0$ and $p<1$. Put
+\[
+ s=p/q,\qquad t=(q-p)/(1-p),\qquad u=(1-s)b_1,\qquad v=t a_0 .
+\]
+Then $u\le b_1$ and $v\le a_0$, and both have mass $q-p$. If $m(u)\le m(v)$, use
+\[
+ (s b_1,\ b_0+u,\ a_1+v,\ (1-t)a_0).
+\]
+The first row now has law $b_1+b_0$ and mean $B$. The exercised moment changes by $m(v)-m(u)\ge0$. If $m(u)>m(v)$, first form
+\[
+ (s b_1,\ b_0+v,\ a_1+u,\ (1-t)a_0).
+\]
+This preserves the combined exercised law $a_1+b_1$ and gives the first row the mean $L=B-m(u)+m(v)<B<A$. The mixture of the original tuple with weight $(B-L)/(A-L)$ and of the last tuple with weight $(A-B)/(A-L)$ has first-row mean $B$ and the same exercised moment. In every case all four masses and the sum of the measures are unchanged, so the second row has mean $\max(A,B)$.
+
+\emph{Reassembly.} For each row and label the $d$ scalar measures have the same mass. If it is positive, couple them by the product of their normalizations, multiplied by this mass. If it is zero, there is nothing to couple. The labelled reward, which pays $w\cdot Y-K$ on label $1$ and nothing on label $0$, has total expectation over the two rows equal to the sum over $i$ of $w_i$ times the exercised moment of asset $i$, less $K(p+q)$. It does not decrease, because $w_i\ge0$. Before the exchange it was the call value of the two rows. After the exchange a label need not describe exercise, but the call dominates the labelled reward pointwise. So the call value of the two rows does not decrease.
+
+Let $\varepsilon>0$ be at most the mass of either old row. Remove mass $\varepsilon$ from each of them and add mass $\varepsilon$ of each new row, at the states $x\wedge x'$ and $x\vee x'$. The initial marginals are preserved because $\{x_i,x'_i\}=\{(x\wedge x')_i,(x\vee x')_i\}$ as multisets. The terminal marginals and the martingale property hold by construction, also if a new state was already present. The new model is still optimal for the call, and $\E[(\sum_iX_i)^2]$ increases by
+\[
+ 2\varepsilon\Big(\sum_i(x_i-x'_i)_+\Big)\Big(\sum_i(x'_i-x_i)_+\Big)>0
+\]
+as one sees by expanding the squares. Both factors are positive because $x$ and $x'$ are incomparable. This contradicts the choice of the model. So the date-one support is a chain, and by Lemma~\ref{lem:chain} the model belongs to $\Martup(\mu,\nu)$. It attains $V_d(C)$, which proves all assertions.
+\end{proof}
+
+\subsection{Borel marginals with finite first moments}
+\begin{proof}[Completion of the proof of Theorem~\ref{thm:call}]
+Since the $Y_i$ and $f_i(Y_i)$ are integrable, we may subtract fixed expectations as above and work with the call. Rounding the two dates separately can destroy the martingale property, so we discretize by conditional expectations.
+
+\emph{Discretization.} Let $(X,Y)$ have law $\pi\in\Mart(\mu,\nu)$. Partition $\R$ into the intervals $[k2^{-n},(k+1)2^{-n})$ with $-n2^n\le k<n2^n$ and the two tails $(-\infty,-n)$ and $[n,\infty)$. Let $\mathcal F_n$ be the finite $\sigma$-field generated by the cells of $X_1,\dots,X_d$, and let $\mathcal G_n$ be generated by the cells of all $X_i$ and $Y_i$. The partitions are refined as $n$ grows. So these $\sigma$-fields increase, and together they generate $\sigma(X)$ and $\sigma(X,Y)$, respectively. Set
+\[
+ X^n=\E[X\mid\mathcal F_n],\qquad Y^n=\E[Y\mid\mathcal G_n].
+\]
+Since $\mathcal F_n\subset\mathcal G_n$ and $\E[Y\mid X]=X$, we have $\E[Y^n\mid\mathcal F_n]=\E[Y\mid\mathcal F_n]=X^n$. Conditioning on $X^n$, which is $\mathcal F_n$-measurable, gives $\E[Y^n\mid X^n]=X^n$. Hence $(X^n,Y^n)$ is a martingale model with finitely many values, and its marginals are in convex order. By L\'evy's upward theorem $(X^n,Y^n)\to(X,Y)$ in $L^1$.
+
+\emph{Passage to the limit.} The finite result, applied to the marginals of $(X^n,Y^n)$, gives a law $\rho_n$ with the same marginals and a comonotone date-one law, under which the call has at least the value $\E(w\cdot Y^n-K)_+$. By the $L^1$ convergence, each scalar marginal of $\rho_n$ converges weakly to the corresponding $\mu_i$ or $\nu_i$ and has uniformly integrable absolute values in $n$. By a union bound the laws $\rho_n$ are tight. For $z=(x,y)\in\R^{2d}$ and $T>0$,
+\[
+ \|z\|_1\ind\{\|z\|_1>T\}
+ \le 2d\sum_{j=1}^{2d}|z_j|\ind\{|z_j|>T/(2d)\},
+\]
+because the largest $|z_j|$ is at least $\|z\|_1/(2d)$. So $\|z\|_1$ is uniformly integrable under the laws $\rho_n$. Pass to a weakly convergent subsequence with limit $\rho$. Its marginals are $\mu_i$ and $\nu_i$. By truncation and uniform integrability, the integrals of every continuous function of at most linear growth converge along the subsequence. In particular $\int h(x)(y_i-x_i)\dd\rho=0$ for every bounded continuous $h$. A finite signed measure on $\R^d$ is determined by its integrals of bounded continuous functions, so $\int\ind\{x\in A\}(y_i-x_i)\dd\rho=0$ for every Borel set $A$. Hence $\rho\in\Mart(\mu,\nu)$.
+
+\emph{Comonotonicity.} Let $\lambda_n$ and $\lambda$ be the date-one laws of $\rho_n$ and $\rho$. Along the subsequence $\lambda_n\otimes\lambda_n\to\lambda\otimes\lambda$ weakly. The set of comparable pairs in $\R^d\times\R^d$ is closed and has full measure under every $\lambda_n\otimes\lambda_n$. By the portmanteau theorem it has full measure under $\lambda\otimes\lambda$. If two points of $\supp\lambda$ were incomparable, they would have neighborhoods $O,O'$ of positive $\lambda$-mass such that no point of $O$ is comparable with a point of $O'$, a contradiction. So $\supp\lambda$ is a chain and $\rho\in\Martup(\mu,\nu)$ by Lemma~\ref{lem:chain}.
+
+\emph{Conclusion.} The call is continuous and of linear growth. Passing to the limit in $\E_{\rho_n}(w\cdot Y-K)_+\ge\E(w\cdot Y^n-K)_+$ gives the asserted inequality with $\pi^\uparrow=\rho$, and therefore $V_d(C)=\Vup_d(C)$. For attainment consider sequences in $\Mart(\mu,\nu)$ or in $\Martup(\mu,\nu)$. Their marginals are fixed, so the tail bound and the closedness arguments above apply without change and show that both sets are weakly compact. They are nonempty by the kernel construction in the proof of Lemma~\ref{lem:exist}, which uses only first moments. The expectation of the call is weakly continuous on them and attains its maximum. The terms subtracted at the beginning have the same expectation under every model, so continuity of the $f_i$ is not needed.
+\end{proof}
+
+\begin{remark}[Puts and weights of either sign]\label{rem:signs}
+Interchanging the two branches in \eqref{eq:branches} covers the case $a\ge b$, and in particular basket puts $(K-w\cdot y)_+$ with $w\ge0$. For arbitrary $a,b\in\R^d$ put $\theta_i=1$ if $a_i\le b_i$ and $\theta_i=-1$ otherwise. The substitution of $(\theta_iX_i,\theta_iY_i)$ for $(X_i,Y_i)$ preserves the martingale property and the convex order of the marginals, and it turns the slopes into $\theta_ia_i\le\theta_ib_i$. By Theorem~\ref{thm:call} some unrestricted optimizer has a date-one law for which $(\theta_1X_1,\dots,\theta_dX_d)$ is comonotone. One factor therefore still suffices at date one, but assets with $\theta_i=-1$ move against the others. The common quantile coupling itself need not be optimal, as Proposition~\ref{prop:spread} shows.
+\end{remark}
+
+\section{An exact polynomial-size linear program}\label{sec:lp}
+
+In this section $\mu_i\cx\nu_i$ have finite supports. Let $m_{x,i}=|\supp\mu_i|$ and $m_{y,i}=|\supp\nu_i|$, with respective maxima $m_x$ and $m_y$ over $i$. List the atoms of $\nu_i$ as $z_{ij}$ with masses $n_{ij}>0$. The cumulative masses of the $\mu_i$, taken in increasing order of the atoms, split $(0,1)$ into $R$ intervals, where
+\[
+ R\le 1+\sum_i(m_{x,i}-1).
+\]
+On the $r$-th interval the common quantile vector has a constant value $x_r=(x_{r1},\dots,x_{rd})$. Write $w_r^X$ for the length of this interval, which should not be confused with the basket weights $w_i$. At each split point some coordinate jumps, so the rows $x_1\le\dots\le x_R$ are distinct. By Lemma~\ref{lem:chain} the comonotone date-one law gives mass $w_r^X$ to $x_r$.
+
+For a model with this date-one law put $D=\ind\{w\cdot Y>K\}$ and set
+\[
+ \lambda_r=\Prob(X=x_r,D=1),\qquad
+ p^e_{rij}=\Prob(X=x_r,D=e,Y_i=z_{ij})
+\]
+for $e\in\{0,1\}$. So $\lambda_r/w_r^X$ is the conditional exercise probability in row $r$, and the label $D$ is common to all assets. We keep these scalar quantities as variables and drop the joint terminal law. The resulting program does not prescribe which vectors of terminal atoms may carry the label $1$. Nothing is lost, because the call dominates the labelled reward for any choice of labels.
+
+\begin{theorem}[Exact polynomial-time formulation]\label{thm:lp}
+Let $w\in[0,\infty)^d$ and $K\in\R$. The unrestricted price $V_d(C)$ of the call $C(y)=(w\cdot y-K)_+$ is
+\begin{equation}\label{eq:lpobj}
+ \max_{\lambda,p}\ \sum_{r=1}^R\left(\sum_{i,j}w_i z_{ij}p^1_{rij}-K\lambda_r\right)
+\end{equation}
+over nonnegative variables $\lambda_r,p^e_{rij}$ subject to
+\begin{equation}\label{eq:lp}
+\begin{aligned}
+ \sum_j p^1_{rij}&=\lambda_r,&\quad
+ \sum_j p^0_{rij}&=w_r^X-\lambda_r &&(r,i),\\
+ \sum_j z_{ij}(p^0_{rij}+p^1_{rij})&=w_r^X x_{ri} &&&&(r,i),\\
+ \sum_r(p^0_{rij}+p^1_{rij})&=n_{ij} &&&&(i,j).
+\end{aligned}
+\end{equation}
+There are $R+2R\sum_i m_{y,i}=O(d^2m_xm_y)$ variables and $3Rd+\sum_i m_{y,i}$ equality constraints, some of them redundant. If $w$, $K$ and all atoms and masses are rational, the price can be computed exactly in time polynomial in the binary length of these data.
+\end{theorem}
+
+\begin{proof}
+By Theorem~\ref{thm:call} some model in $\Martup(\mu,\nu)$ attains the unrestricted price. The quantities $\lambda_r,p^e_{rij}$ of this model satisfy \eqref{eq:lp} by the definition of the labels, the martingale property and the terminal marginals. Their objective value is the expected call. So the program is feasible, and its value is at least the price.
+
+Conversely, take any feasible point. The mass equations imply $0\le\lambda_r\le w_r^X$. For each $r,e$ the scalar measures $p^e_{r,i}=\sum_j p^e_{rij}\delta_{z_{ij}}$ all have the same mass $s$, equal to $\lambda_r$ or $w_r^X-\lambda_r$. For $s>0$ put the measure
+\[
+ \delta_{x_r}\otimes\left(s\bigotimes_{i=1}^d (p^e_{r,i}/s)\right)
+\]
+on paths, and the zero measure for $s=0$. Sum over rows and labels. By \eqref{eq:lp} the result has the required row masses, row means and terminal marginals, so it is a model in $\Martup(\mu,\nu)$. The labelled reward $e(w\cdot Y-K)$ integrates to the objective at the given point, and it is bounded by the call. So the objective is at most the price. This proves that the value of the program is the price, and that it is attained.
+
+Each row contributes one variable $\lambda_r$, two variables per terminal atom of each asset, and three equations per asset. Each terminal atom adds one equation. Since $R\le dm_x$, the number of variables is $O(d^2m_xm_y)$. For rational data the coefficients are obtained by sorting cumulative sums, subtracting neighboring ones and forming the products in \eqref{eq:lpobj} and \eqref{eq:lp}. All sums can be written over the product of the input denominators, whose binary length is at most that of the input. So the program has polynomial binary length, and rational linear programs can be solved exactly in polynomial time \cite[Chapter~13]{Schrijver}.
+\end{proof}
+
+For comparison, the program over all paths has $\prod_i(m_{x,i}m_{y,i})$ variables, which is $(m_xm_y)^d$ for uniform sizes. For the payoff \eqref{eq:branches} use $w=b-a$ and $K=c_0-c_1$, and add $c_0+\sum_i\int(a_i z+f_i(z))\dd\nu_i(z)$ to the price. The complexity statement extends if $a,b,c_0,c_1$ and the values of the $f_i$ on the supports are rational.
+
+Two hypotheses can be examined separately. The second half of the proof turns every feasible point into a martingale model. So if the convex order fails for some asset, then \eqref{eq:lp} has no solution. The condition $w\ge0$ enters only through Theorem~\ref{thm:call}. For arbitrary $w\in\R^d$ the same proof shows that the program computes $\Vup_d(C)$. To obtain $V_d(C)$ for such $w$, apply the theorem after the change of signs in Remark~\ref{rem:signs}.
+
+\begin{corollary}[A sparse optimizer]\label{cor:sparse}
+Under the assumptions of Theorem~\ref{thm:lp}, some model in $\Martup(\mu,\nu)$ attains the unrestricted price with at most $2R(1+\sum_i(m_{y,i}-1))$ paths.
+\end{corollary}
+\begin{proof}
+Take an optimal solution of the program. In the second half of the proof of Theorem~\ref{thm:lp}, use the common quantile coupling in place of the product for each row and label of positive mass. The labelled reward is unchanged, so the resulting model is optimal. Each coupling has at most $\sum_i(m_{y,i}-1)$ interior breakpoints, and hence at most $1+\sum_i(m_{y,i}-1)$ paths. There are at most $2R$ couplings.
+\end{proof}
+
+\section{One and two strikes on the sharp market}\label{sec:dichotomy}
+
+\subsection{A market with error \texorpdfstring{$1/8$}{1/8}}\label{sec:market}
+
+Table~\ref{tab:free} specifies a market through its unrestricted optimizer. We call it the \emph{sharp market}, because it attains the constant in Theorem~\ref{thm:main}(a). Figure~\ref{fig:market} shows it together with the comonotone optimizer.
+
+\begin{table}[ht]
+\caption{The unrestricted optimizer (left) and the comonotone optimizer (right). Each path in the right table has mass $\frac14$.}
+\label{tab:free}
+\small
+\begin{tabular}[t]{@{}ccc@{}}
+\toprule
+Mass & $X$ & $Y$\\
+\midrule
+$\frac14$ & $(\half,\half,\half)$ & $(0,0,0)$\\[2pt]
+$\frac14$ & $(\half,\half,\half)$ & $(1,1,1)$\\[2pt]
+$\frac12$ & $(0,1,\half)$ & $(0,1,\half)$\\
+\bottomrule
+\end{tabular}
+\hspace{1.2cm}
+\begin{tabular}[t]{@{}ccc@{}}
+\toprule
+$X$ & First outcome $Y$ & Second outcome $Y$\\
+\midrule
+$x^L=(0,\half,\half)$ & $(0,0,0)$ & $(0,1,1)$\\[2pt]
+$x^H=(\half,1,\half)$ & $(0,1,\half)$ & $(1,1,\half)$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The marginals are $\mu_1=\half(\delta_0+\delta_{1/2})$, $\mu_2=\half(\delta_{1/2}+\delta_1)$, $\mu_3=\delta_{1/2}$ and
+\[
+  \nu_1=\tfrac14(3\delta_0+\delta_1),\qquad
+  \nu_2=\tfrac14(\delta_0+3\delta_1),\qquad
+  \nu_3=\tfrac14(\delta_0+2\delta_{1/2}+\delta_1).
+\]
+
+\begin{proposition}\label{prop:market}
+In this market $V_3=W=1$ and $\Vup_3=\frac78$.
+\end{proposition}
+\begin{proof}
+\emph{Unrestricted value.} Both tables satisfy the martingale condition and have the stated marginals. The left table has value $\frac14\cdot3+\frac12\cdot\frac12=1$. On $[0,1]^3$ we have $c_3(y)\le 2y_1+y_3$, and $\E[2Y_1+Y_3]=1$, so $V_3=1$. The terminal outcomes $(0,0,0)\le(0,1,\half)\le(1,1,1)$ form a chain. By Lemma~\ref{lem:M}(i) this law maximizes every $\E[Y_iY_j]$ over all couplings of $\nu_i$ and $\nu_j$, hence over all two-asset models. So $W=1$.
+
+\emph{Comonotone value.} The right table has value $\frac14(0+1+\half+2)=\frac78$. For the matching upper bound we use a dual certificate. By Lemma~\ref{lem:chain} a comonotone date-one law gives mass $\half$ to each of $x^L$ and $x^H$. Let $\psi(t)=\half\ind\{t=1\}$ and
+\[
+  \phi(x^L)=\tfrac14,\quad h(x^L)=(2,\half,0),\qquad \phi(x^H)=\tfrac54,\quad h(x^H)=(\tfrac32,0,1).
+\]
+We claim that for both rows $x$ and all $y\in\{0,1\}\times\{0,1\}\times\{0,\half,1\}$
+\begin{equation}\label{eq:dual}
+  \phi(x)+\psi(y_3)+h(x)\cdot(y-x)\ \ge\ c_3(y).
+\end{equation}
+Note that $bt\le \half b+\psi(t)$ for $b\in\{0,1\}$ and $t\in\{0,\half,1\}$. At $x^L$ the left side of \eqref{eq:dual} is $2y_1+\half y_2+\psi(y_3)$. It dominates $c_3(y)$ because $y_1(y_2+y_3)\le2y_1$ and $y_2y_3\le\half y_2+\psi(y_3)$. At $x^H$ the left side is $\frac32y_1+y_3+\psi(y_3)$. It dominates $c_3(y)$ because $y_2(y_1+y_3)\le y_1+y_3$ and $y_1y_3\le\half y_1+\psi(y_3)$. Taking expectations in \eqref{eq:dual} removes the hedge term and gives
+\[
+  \Vup_3\le\half\bigl(\tfrac14+\tfrac54\bigr)+\half\,\nu_3(\{1\})=\tfrac34+\tfrac18=\tfrac78. \qedhere
+\]
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=3.5,>={Stealth[length=2mm]},
+  start/.style={circle,fill=blue!65!black,inner sep=2.1pt},
+  finish/.style={circle,draw=orange!80!black,fill=white,thick,inner sep=1.7pt},
+  move/.style={->,thick,gray!60!black,shorten >=3pt,shorten <=3pt},
+  lab/.style={font=\footnotesize}]
+\begin{scope}
+  \draw[gray!45] (0,0) rectangle (1,1);
+  \draw[move] (.5,.5)--(0,0);
+  \draw[move] (.5,.5)--(1,1);
+  \node[finish] at (0,0) {};
+  \node[finish] at (1,1) {};
+  \node[circle,draw=orange!80!black,thick,inner sep=3.4pt] at (0,1) {};
+  \node[start] at (0,1) {};
+  \node[start] at (.5,.5) {};
+  \draw[dashed,blue!65!black,shorten >=6pt,shorten <=5pt] (0,1)--(.5,.5);
+  \node[lab,below right=1pt] at (.5,.5) {mass $\frac12$};
+  \node[lab,above right=2pt] at (0,1) {mass $\frac12$, $y_3=\frac12$};
+  \node[lab,below=3pt] at (0,0) {$y_3=0$};
+  \node[lab,right=3pt] at (1,1) {$y_3=1$};
+  \node[lab,below=2pt] at (.6,0) {asset 1};
+  \node[lab,rotate=90] at (-.11,.5) {asset 2};
+  \node[lab] at (.5,-.27) {(a) Unrestricted: $V_3=1$};
+\end{scope}
+\begin{scope}[xshift=2.0cm]
+  \draw[gray!45] (0,0) rectangle (1,1);
+  \draw[move] (0,.5)--(0,0);
+  \draw[move] (0,.5)--(0,1);
+  \draw[move] (.5,1)--(0,1);
+  \draw[move] (.5,1)--(1,1);
+  \draw[blue!65!black,thick,shorten >=4pt,shorten <=4pt] (0,.5)--(.5,1);
+  \node[finish] at (0,0) {};
+  \node[finish] at (0,1) {};
+  \node[finish] at (1,1) {};
+  \node[start] at (0,.5) {};
+  \node[start] at (.5,1) {};
+  \node[lab,right=4pt] at (0,.5) {$x^L$, mass $\frac12$};
+  \node[lab,below=5pt,anchor=north] at (.68,.97) {$x^H$, mass $\frac12$};
+  \node[lab,below=3pt] at (0,0) {$y_3=0$};
+  \node[lab,above=3pt] at (0,1) {$y_3=1$ or $\frac12$};
+  \node[lab,above=3pt] at (1,1) {$y_3=\frac12$};
+  \node[lab,below=2pt] at (.6,0) {asset 1};
+  \node[lab,rotate=90] at (-.11,.5) {asset 2};
+  \node[lab] at (.5,-.27) {(b) Comonotone at date one: $\Vup_3=\frac78$};
+\end{scope}
+\end{tikzpicture}
+\caption{The sharp market in the plane of assets 1 and 2 (horizontal and vertical). The third asset starts at $\frac12$ in every state. Filled dots are date-one states and open circles are terminal prices, each reached with conditional probability $\frac12$ along an arrow. In (a) the two date-one states are incomparable (dashed line), and the state $(0,1)$ does not move. In (b) they form a chain (solid line).}
+\label{fig:market}
+\end{figure}
+
+\subsection{One strike, two strikes and the quadratic payoff}
+
+\begin{theorem}[Dichotomy on the sharp market]\label{thm:dichotomy}
+In the sharp market $V_3(C)=\Vup_3(C)$ for every basket call $C$ with nonnegative weights. Put $S=y_1+y_2+y_3$ and $C_k(y)=(S-k)_+$. Then
+\[
+ \begin{array}{cccc}\toprule
+  \text{Payoff} & V_3(\cdot) & \Vup_3(\cdot) & \text{Gap}\\ \midrule
+  C_1 & 3/4 & 3/4 & 0\\
+  C_2 & 1/4 & 1/4 & 0\\
+  C_1+C_2 & 1 & 7/8 & 1/8\\
+  c_3 & 1 & 7/8 & 1/8\\ \bottomrule
+ \end{array}
+\]
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:call} gives the first assertion. In every model $Y_1,Y_2\in\{0,1\}$ and $Y_3\in\{0,\half,1\}$. For such $y$ both $C_1+C_2$ and $c_3$ equal $0$, $y_3$ or $1+2y_3$ according to whether $y_1+y_2$ is $0$, $1$ or $2$. So the last two rows are Proposition~\ref{prop:market}. For the same $y$ we have $C_1(y)\le y_1+y_3$ and $C_2(y)\le y_1$. The expectations of these bounds are $\frac34$ and $\frac14$, and the unrestricted model of Table~\ref{tab:free} attains both. The first assertion now gives the first two rows.
+\end{proof}
+
+No comonotone model attains both call prices, since it would give their sum the value $1$. We have not determined the largest gap of $C_1+C_2$ over all markets on the unit cube.
+
+Integration over strikes has the same effect. For $y\in[0,1]^3$,
+\[
+ c_3(y)=\int_0^3(S-K)_+\dd K-\tfrac12\sum_i y_i^2 .
+\]
+The terminal outcomes of the unrestricted model in Table~\ref{tab:free} form a chain. By Lemmas~\ref{lem:chain} and~\ref{lem:static} this model attains the price of the call for every strike $K$, and by Theorem~\ref{thm:call} this is also the comonotone price. Integrating the comonotone call prices over $K$ and subtracting the fixed diagonal term therefore gives $\E[c_3(Y)]=1$ under this model. A single comonotone model gives at most $7/8$.
+
+\subsection{A spread call}
+\begin{proposition}[Incomparable slopes]\label{prop:spread}
+Let $P(y)=(y_1+y_2-y_3-1)_+$ and $0\le\epsilon<1/2$. If each $\mu_i$ is uniform on $\{\epsilon,1-\epsilon\}$ and each $\nu_i$ is uniform on $\{0,1\}$, then $V_3(P)=1/2$ and $\Vup_3(P)=\epsilon$.
+\end{proposition}
+\begin{proof}
+Write binary vectors as strings. On $\{0,1\}^3$ the payoff is the indicator of $110$, so its price is at most $\Prob(Y_1=1)=1/2$. Give $X$ equal mass at $(1-\epsilon,1-\epsilon,\epsilon)$ and $(\epsilon,\epsilon,1-\epsilon)$. In the first row let $Y$ be $110$ with probability $1-\epsilon$ and $001$ with probability $\epsilon$, and in the second row interchange the two probabilities. This is a martingale model with the given marginals, and $\Prob(Y=110)=1/2$.
+
+In a comonotone model $X$ takes the values $(\epsilon,\epsilon,\epsilon)$ and $(1-\epsilon,1-\epsilon,1-\epsilon)$ with probability $1/2$ each. The conditional probability of $110$ is at most that of $Y_1=1$ in the low row and at most that of $Y_3=0$ in the high row. Both bounds equal $\epsilon$. They are attained if each row gives conditional probability $\epsilon$ to each of $110$ and $001$ and the remaining $1-2\epsilon$ to $000$ in the low row and to $111$ in the high row. The row means are correct, and the terminal marginals are uniform on $\{0,1\}$.
+\end{proof}
+
+For $\epsilon=0$ the market is static, since equal second moments force $Y_i=X_i$ almost surely. For $\epsilon>0$ every increment has variance $\epsilon(1-\epsilon)>0$. The unrestricted optimizer in the proof is the one predicted by Remark~\ref{rem:signs}, in which asset~$3$ moves against the other two. We have shown that a second kink or incomparable slopes can create a gap. We do not characterize the payoffs with zero gap.
+
 \section{Two assets: an exchange argument}\label{sec:two}
 
-This section proves that for two assets the comonotone restriction costs nothing. In the irreducible case this is contained in \cite[Theorem~2.3]{HLPS}, whose proof goes through the attainment of dual optimizers. The proof below works directly on market models. For finite supports it is the one formalized in Lean. A second proof for finite supports, by linear programming duality, is given in Appendix~\ref{app:dual}.
+For the product payoff with two assets the comonotone restriction costs nothing. In the irreducible case this is contained in \cite[Theorem~2.3]{HLPS}, whose proof goes through the attainment of dual optimizers. The proof below works directly on market models. For finite supports it is the one formalized in Lean. A second proof for finite supports, by linear programming duality, is given in Appendix~\ref{app:dual}.
 
 For a law $\kappa$ on $\R^2$ with finite second moments write $\Pi(\kappa)=\int y_1y_2\,\kappa(\mathrm{d}y)$.
 
@@ -449,7 +745,7 @@ In this market, with $L=\sum_{i<j\le m}r_j$,
 \[
   V_d=W=L+m\lambda v,\qquad \Vup_d=L+\lambda v,\qquad B=L .
 \]
-Hence $G_d=H_d=(d-2)\lambda v=\frac{d-2}{d-1}(W-B)$. Moreover $\tau_i^2=v$ for the leaves and $\tau_d^2=\sigma_d^2=\lambda^2v$, so
+Hence $G_d=H_d=(d-2)\lambda v=\frac{d-2}{d-1}(W-B)$. Here $\tau_i^2=v$ for the leaves and $\tau_d^2=\sigma_d^2=\lambda^2v$, so
 \begin{equation}\label{eq:leafratio}
   \frac{G_d}{S_\tau}=\frac{H_d}{S_\tau}=\frac{(m-1)\lambda}{\binom m2+m\lambda}\ \longrightarrow\ \frac{m-1}{m}=\frac{d-2}{d-1}\qquad(\lambda\to\infty).
 \end{equation}
@@ -538,113 +834,7 @@ The two terms on the right are at most $\int x_ix_j\dd u$ and $\tau_i\tau_j$, so
 We do not know whether $\sup H_d/S_\tau$ is attained for $d\ge3$. Equality would force $W-\E_{\widehat\pi}[c_d(Y)]=\frac{d-2}{d-1}(W-B)$ for every choice of optimal comonotone pair models. All terms discarded in \eqref{eq:avg} would then vanish at almost every rank.
 \end{remark}
 
-\section{Three assets on a bounded range}\label{sec:three-range}
-
-\subsection{A market with error \texorpdfstring{$1/8$}{1/8}}\label{sec:market}
-
-Table~\ref{tab:free} specifies a market through its unrestricted optimizer. Figure~\ref{fig:market} shows it together with the comonotone optimizer.
-
-\begin{table}[ht]
-\caption{The unrestricted optimizer (left) and the comonotone optimizer (right). Each path in the right table has mass $\frac14$.}
-\label{tab:free}
-\small
-\begin{tabular}[t]{@{}ccc@{}}
-\toprule
-Mass & $X$ & $Y$\\
-\midrule
-$\frac14$ & $(\half,\half,\half)$ & $(0,0,0)$\\[2pt]
-$\frac14$ & $(\half,\half,\half)$ & $(1,1,1)$\\[2pt]
-$\frac12$ & $(0,1,\half)$ & $(0,1,\half)$\\
-\bottomrule
-\end{tabular}
-\hspace{1.2cm}
-\begin{tabular}[t]{@{}ccc@{}}
-\toprule
-$X$ & First outcome $Y$ & Second outcome $Y$\\
-\midrule
-$x^L=(0,\half,\half)$ & $(0,0,0)$ & $(0,1,1)$\\[2pt]
-$x^H=(\half,1,\half)$ & $(0,1,\half)$ & $(1,1,\half)$\\
-\bottomrule
-\end{tabular}
-\end{table}
-
-The marginals are $\mu_1=\half(\delta_0+\delta_{1/2})$, $\mu_2=\half(\delta_{1/2}+\delta_1)$, $\mu_3=\delta_{1/2}$ and
-\[
-  \nu_1=\tfrac14(3\delta_0+\delta_1),\qquad
-  \nu_2=\tfrac14(\delta_0+3\delta_1),\qquad
-  \nu_3=\tfrac14(\delta_0+2\delta_{1/2}+\delta_1).
-\]
-
-\begin{proposition}\label{prop:market}
-In this market $V_3=W=1$ and $\Vup_3=\frac78$.
-\end{proposition}
-\begin{proof}
-\emph{Unrestricted value.} Both tables satisfy the martingale condition and have the stated marginals. The left table has value $\frac14\cdot3+\frac12\cdot\frac12=1$. On $[0,1]^3$ we have $c_3(y)\le 2y_1+y_3$, and $\E[2Y_1+Y_3]=1$, so $V_3=1$. The terminal outcomes $(0,0,0)\le(0,1,\half)\le(1,1,1)$ form a chain. By Lemma~\ref{lem:M}(i) this law maximizes every $\E[Y_iY_j]$ over all couplings of $\nu_i$ and $\nu_j$, hence over all two-asset models. So $W=1$.
-
-\emph{Comonotone value.} The right table has value $\frac14(0+1+\half+2)=\frac78$. For the matching upper bound we use a dual certificate. By Lemma~\ref{lem:chain} a comonotone date-one law gives mass $\half$ to each of $x^L$ and $x^H$. Let $\psi(t)=\half\ind\{t=1\}$ and
-\[
-  \phi(x^L)=\tfrac14,\quad h(x^L)=(2,\half,0),\qquad \phi(x^H)=\tfrac54,\quad h(x^H)=(\tfrac32,0,1).
-\]
-We claim that for both rows $x$ and all $y\in\{0,1\}\times\{0,1\}\times\{0,\half,1\}$
-\begin{equation}\label{eq:dual}
-  \phi(x)+\psi(y_3)+h(x)\cdot(y-x)\ \ge\ c_3(y).
-\end{equation}
-Note that $bt\le \half b+\psi(t)$ for $b\in\{0,1\}$ and $t\in\{0,\half,1\}$. At $x^L$ the left side of \eqref{eq:dual} is $2y_1+\half y_2+\psi(y_3)$. It dominates $c_3(y)$ because $y_1(y_2+y_3)\le2y_1$ and $y_2y_3\le\half y_2+\psi(y_3)$. At $x^H$ the left side is $\frac32y_1+y_3+\psi(y_3)$. It dominates $c_3(y)$ because $y_2(y_1+y_3)\le y_1+y_3$ and $y_1y_3\le\half y_1+\psi(y_3)$. Taking expectations in \eqref{eq:dual} removes the hedge term and gives
-\[
-  \Vup_3\le\half\bigl(\tfrac14+\tfrac54\bigr)+\half\,\nu_3(\{1\})=\tfrac34+\tfrac18=\tfrac78. \qedhere
-\]
-\end{proof}
-
-\begin{figure}[t]
-\centering
-\begin{tikzpicture}[scale=3.5,>={Stealth[length=2mm]},
-  start/.style={circle,fill=blue!65!black,inner sep=2.1pt},
-  finish/.style={circle,draw=orange!80!black,fill=white,thick,inner sep=1.7pt},
-  move/.style={->,thick,gray!60!black,shorten >=3pt,shorten <=3pt},
-  lab/.style={font=\footnotesize}]
-\begin{scope}
-  \draw[gray!45] (0,0) rectangle (1,1);
-  \draw[move] (.5,.5)--(0,0);
-  \draw[move] (.5,.5)--(1,1);
-  \node[finish] at (0,0) {};
-  \node[finish] at (1,1) {};
-  \node[circle,draw=orange!80!black,thick,inner sep=3.4pt] at (0,1) {};
-  \node[start] at (0,1) {};
-  \node[start] at (.5,.5) {};
-  \draw[dashed,blue!65!black,shorten >=6pt,shorten <=5pt] (0,1)--(.5,.5);
-  \node[lab,below right=1pt] at (.5,.5) {mass $\frac12$};
-  \node[lab,above right=2pt] at (0,1) {mass $\frac12$, $y_3=\frac12$};
-  \node[lab,below=3pt] at (0,0) {$y_3=0$};
-  \node[lab,right=3pt] at (1,1) {$y_3=1$};
-  \node[lab,below=2pt] at (.6,0) {asset 1};
-  \node[lab,rotate=90] at (-.11,.5) {asset 2};
-  \node[lab] at (.5,-.27) {(a) Unrestricted: $V_3=1$};
-\end{scope}
-\begin{scope}[xshift=2.0cm]
-  \draw[gray!45] (0,0) rectangle (1,1);
-  \draw[move] (0,.5)--(0,0);
-  \draw[move] (0,.5)--(0,1);
-  \draw[move] (.5,1)--(0,1);
-  \draw[move] (.5,1)--(1,1);
-  \draw[blue!65!black,thick,shorten >=4pt,shorten <=4pt] (0,.5)--(.5,1);
-  \node[finish] at (0,0) {};
-  \node[finish] at (0,1) {};
-  \node[finish] at (1,1) {};
-  \node[start] at (0,.5) {};
-  \node[start] at (.5,1) {};
-  \node[lab,right=4pt] at (0,.5) {$x^L$, mass $\frac12$};
-  \node[lab,below=5pt,anchor=north] at (.68,.97) {$x^H$, mass $\frac12$};
-  \node[lab,below=3pt] at (0,0) {$y_3=0$};
-  \node[lab,above=3pt] at (0,1) {$y_3=1$ or $\frac12$};
-  \node[lab,above=3pt] at (1,1) {$y_3=\frac12$};
-  \node[lab,below=2pt] at (.6,0) {asset 1};
-  \node[lab,rotate=90] at (-.11,.5) {asset 2};
-  \node[lab] at (.5,-.27) {(b) Comonotone at date one: $\Vup_3=\frac78$};
-\end{scope}
-\end{tikzpicture}
-\caption{The sharp market in the plane of assets 1 and 2 (horizontal and vertical). The third asset starts at $\frac12$ in every state. Filled dots are date-one states and open circles are terminal prices, each reached with conditional probability $\frac12$ along an arrow. In (a) the two date-one states are incomparable (dashed line), and the state $(0,1)$ does not move. In (b) they form a chain (solid line).}
-\label{fig:market}
-\end{figure}
+\section{Loss on triples of assets}\label{sec:three-range}
 
 \subsection{The loss of the averaged mixture, triple by triple}\label{sec:triples}
 Suppose now that all prices lie in $[0,1]$. The proof of Theorem~\ref{thm:general} used only the last term of \eqref{eq:avg}. Here we keep the others. For a set $\mathcal T$ of three assets and a rank $u$ put
@@ -1040,13 +1230,37 @@ The example is a failure of selection. Extending the diagonal pair model of the 
 \section{Formal and computational verification}\label{sec:verify}
 
 \subsection{Lean formalization}
-The main bounds are formalized in Lean~4 \cite{Lean4} (version 4.37.0) with Mathlib \cite{Mathlib}. Laws are finitely supported functions into the reals, and the date-one restriction is that the support of $X$ is a chain. The library has two parts.
+The formalization uses Lean~4.37.0 \cite{Lean4} with Mathlib \cite{Mathlib}. Laws are finitely supported functions into $\R$, and in the restricted problem the date-one support is required to be a chain. Twelve main statements are collected in \lean{PalomarChallenge.lean}, with placeholders for the proofs, and are proved in \lean{PalomarSolution.lean}. Both files use the namespace \lean{PalomarMOTComonotone}. Table~\ref{tab:palomar} relates them to the paper. The default build checks the solution and its dependencies separately from the file of statements.
 
-\emph{Any number of assets on the line.} The file \lean{GeneralD.lean} treats $d\ge2$ assets with finitely supported marginals on $\R$, without a bound on the supports. The maximal product moment \eqref{eq:M} is \lean{Mreal}, defined as a supremum over couplings and proved to be attained. The theorem \lean{averaged_mixture} says that every family of comonotone pair models yields a comonotone $d$-asset model with the same marginals, whose terminal law in each date-one state is the common quantile coupling of the averaged laws, and whose value is within $\frac{d-2}{d-1}$ times (pair sum minus $B$) of the pair sum. The theorem \lean{general_gap_bounds} is the chain \eqref{eq:chain} for the optimal values. The theorem \lean{general_sharpness} gives the market of Section~\ref{sec:leaves} with $h=1/(d-1)$ and $p=\half$, with $G_d/(W-B)=\frac{d-2}{d-1}$ exactly, an unrestricted optimizer with at most $d$ paths, and $G_d/S_\tau\to\frac{d-2}{d-1}$. The theorem \lean{isLUB_gap_ratio} gives the values of the first two suprema in \eqref{eq:sup}.
+\begin{table}[ht]
+\caption{The twelve main Lean statements and their counterparts in the paper, for finite supports. Each declaration has the same name in both files.}
+\label{tab:palomar}
+\small
+\begin{tabularx}{\textwidth}{@{}L{8.5cm}Y@{}}
+\toprule
+Declaration & Result\\
+\midrule
+\lean{basket_call_exact_comonotone} & Theorem~\ref{thm:call}, call dominance\\
+\lean{two_branch_exact_comonotone} & Ordered branches in \eqref{eq:branches}, $f_i=0$\\
+\lean{basket_call_separable_exact_comonotone} & Call plus separable terms and a constant\\
+\lean{two_branch_optimum} & Common attained two-branch optimum\\
+\lean{basket_call_gap_eq_zero} & Zero gap for nonnegative weights\\
+\addlinespace
+\lean{two_kink_gap} & Theorem~\ref{thm:dichotomy}, sum of two calls\\
+\lean{spread_call_gap} & Proposition~\ref{prop:spread}, $\epsilon=0$\\
+\addlinespace
+\lean{two_asset_exact_comonotone} & Theorem~\ref{thm:two}, two-asset dominance\\
+\lean{quadratic_gap} & Proposition~\ref{prop:market}, the two quadratic optima\\
+\lean{three_asset_sharp_gap} & Theorem~\ref{thm:main}(a), $D_3=1/8$\\
+\lean{volatility_gap_bound} & Theorem~\ref{thm:general}, $0\le G_d\le\frac{d-2}{d-1}S_\tau$\\
+\lean{volatility_gap_sharp} & Theorem~\ref{thm:general}, supremum of $G_d/S_\tau$\\
+\bottomrule
+\end{tabularx}
+\end{table}
 
-\emph{Three assets on $[0,1]$.} The formal upper bound reads: for any three two-asset martingale laws with matching marginals on $[0,1]$, there is a comonotone date-one three-asset martingale law whose value is within $\frac18$ of the sum of the three pair values. Applied to optimal pair laws this is the left inequality of \eqref{eq:main} for $R=1$. The statement \lean{sharp_gap} says that $\frac18$ is the greatest value of $V_3-\Vup_3$ over all finitely supported marginals on $[0,1]$ that admit a martingale law.
+The recorded default build with \texttt{lake build -{}-wfail} completed with zero warnings. The audit covers $740$ declarations in the library and the solution, including generated ones. Of these $567$ are theorems, and the twelve main statements are among them. The audit rejects new axioms and checks that each declaration depends only on a subset of \lean{[propext, Classical.choice, Quot.sound]}. Each of the twelve proofs uses exactly these three axioms.
 
-The library has $603$ declarations, counting those generated automatically, and $486$ of them are theorems. The three-asset part accounts for $310$ declarations and $248$ theorems, and \lean{GeneralD.lean} for $293$ and $238$. The sources contain no \lean{sorry}, \lean{admit}, \lean{native_decide} or added axiom. A final command inspects every declaration and stops the build unless all of them depend only on the three standard axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. Tables~\ref{tab:leangen} and~\ref{tab:lean} match the paper with the library.
+In \lean{BasketCallExact.lean} the four-measure exchange is \lean{scalar_swap}. The steps from scalar measures to a pair of rows and then to a chain are \lean{basketCall_exchange}, \lean{Exchangeable.uncross} and \lean{exists_comonotone_of_exchangeable}. The last proof uses a vanishing positive multiple of the squared initial sum as a secondary objective. The declaration \lean{sharp_dichotomy} combines the call equality and both pairs of optima on the market \lean{sharpInit}, \lean{sharpTerm}. Tables~\ref{tab:leangen} and~\ref{tab:lean} identify further results in the library namespace \lean{MOTComonotone}.
 
 \begin{table}[ht]
 \caption{Results for $d$ assets and their Lean declarations. All are in \texttt{lean/MOTComonotone/GeneralD.lean}, for finitely supported laws on $\R$.}
@@ -1100,77 +1314,65 @@ Axiom check of all declarations & final command & \lean{Audit.lean}\\
 \end{tabularx}
 \end{table}
 
-The following parts of the paper are not formalized.
+The following results lie outside the formalization.
 \begin{itemize}[leftmargin=2em]
-\item All statements about marginals without finite support, in every theorem.
+\item All extensions beyond finite support, Remark~\ref{rem:signs}, Lemma~\ref{lem:static}, Theorem~\ref{thm:lp} and Corollary~\ref{cor:sparse}, the individual strike values and integral argument in Section~\ref{sec:dichotomy}, and Proposition~\ref{prop:spread} for $\epsilon>0$.
 \item In Theorem~\ref{thm:general}, the value of the third supremum in \eqref{eq:sup} with Proposition~\ref{prop:nested}, the statements on attainment, and Proposition~\ref{prop:leaves} for other values of $h$ and $p$.
 \item In Theorem~\ref{thm:main}, the scaling to intervals of length $R$ and part (b), with Proposition~\ref{prop:mix} for $d\ge4$ and Proposition~\ref{prop:growth}.
 \item The middle term of \eqref{eq:avg}, and uniqueness in Lemma~\ref{lem:chain} for $d\ge3$. The identity \eqref{eq:mixvalue} is used in the proof of \lean{averaged_mixture} but is not stated separately.
 \item Theorem~\ref{thm:three} and everything else in Section~\ref{sec:three}.
 \item The identity $W=1$ for the sharp market of Section~\ref{sec:market}, which is not stated separately in this normalization, the optimality claim in Lemma~\ref{lem:scalar}, Remark~\ref{rem:tight} and Appendix~\ref{app:dual}.
-\item Strassen's theorem. The Lean statements assume that a martingale law exists, where the text assumes convex order.
+\item Strassen's theorem. The formal dominance and attainment results take a feasible law as input.
 \end{itemize}
-The formal proof follows the text with these changes. Uniform variables and quantile functions are replaced by finite couplings supported on chains, and the integral \eqref{eq:Munit} by a finite sum over a discrete law of thresholds. In \lean{GeneralD.lean} the results of Lemma~\ref{lem:M}(i) and Theorem~\ref{thm:two} on the line are obtained from those on $[0,1]$ by an affine change of variables, which is possible because the supports are finite. The reduction to deterministic slots is an induction that shrinks the supports by explicit perturbations. The estimates in Case~II are pointwise affine bounds in place of averages of tails.
-
-\subsection{Independent numerical checks}
-The proofs do not depend on computation. Tables~\ref{tab:checksgen} and~\ref{tab:checks} list checks made independently of the Lean development. The exact checks use rational or integer arithmetic.
-
-For $d$ assets, the script \mbox{\lean{verify_general_d.py}} certifies optimal values of finite linear programs. A solver proposes masses and dual prices. The script then reconstructs rational numbers and checks all primal equations, all dual inequalities and the equality of the two values exactly. The certified markets are both families of Section~\ref{sec:sharp}, the copies of Section~\ref{sec:cube}, and further diagnostic examples, with two to six assets. The sampled markets include these families, perturbations of them, and random martingale tables with rare rows, disparate scales and frozen assets. For each one the script solves the free and the restricted problem for all assets and for every pair, builds the averaged mixture, and tests \eqref{eq:avg}, \eqref{eq:chain}, \eqref{eq:tripleloss} and the bound $\Lambda_{\mathcal T}\le\frac14$. After rescaling to unit diameter the inequalities are tested with tolerance $2\cdot10^{-7}$. The largest sampled ratios $H_d/S_\sigma$ lie between $0.386$ and $0.517$, well below $\frac{d-2}{d-1}$. Sharpness for $S_\sigma$ rests on Proposition~\ref{prop:nested}.
-
-\begin{table}[ht]
-\caption{Checks for $d$ assets and for parts of Section~\ref{sec:three}. The script \texttt{verify\_all.sh} runs the exact checks and $100$ sampled markets for each $d$. The option \texttt{-{}-full} of \texttt{verify\_general\_d.py} runs all $8{,}000$.}
-\label{tab:checksgen}
-\small
-\begin{tabularx}{\textwidth}{@{}YL{2.2cm}L{4.1cm}L{3.75cm}@{}}
-\toprule
-Check & Arithmetic & Size & Result\\
-\midrule
-Certified optimal values, $2\le d\le6$ & exact & $29$ markets, $504$ linear programs & all values and gaps as stated\\\addlinespace
-Market of Section~\ref{sec:scaled}: plans, hedges, variances & exact & $4$ values of $\lambda$ & $G_3=\lambda/8$\\\addlinespace
-Rearrangement of Lemma~\ref{lem:rearr}: feasibility and loss & exact & $4{,}000$ parameter choices & loss equals the bound\\\addlinespace
-Inequality \eqref{eq:six} & floating point & $400{,}000$ points & largest ratio $1.000000$\\
-\midrule
-Sampled markets, $d=3,4,5,6$ & floating point & $8{,}000$ markets, $152{,}000$ linear programs & no violation\\\addlinespace
-Largest $G_d/S_\tau$ for $d=3,4,5,6$ & floating point & the same markets & $0.4997$, $0.6659$, $0.7489$, $0.7982$\\\addlinespace
-Largest $G_d$ on unit ranges, $d=3,4,5,6$ & floating point & the same markets & $0.1195$, $0.1942$, $0.2797$, $0.4306$\\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-The linear programming experiments for three assets on $[0,1]$ use floating-point arithmetic and test the bound $\frac18$ with tolerance $10^{-7}$. They look for a counterexample, but they are not blind searches. The alternating search fixes dual prices of the restricted problem and then moves the marginals to increase the error. It reaches $\frac18$ up to the tolerance from $19$ starts, all of which use the grid $\{0,\half,1\}$ that contains the sharp market. From the other starts it reaches at most $0.120365$. The largest error among the sampled markets comes from distortions of the sharp market, and the differential evolution runs in a four-path family that contains it.
-
-\begin{table}[ht]
-\caption{Checks for three assets on $[0,1]$. The first three rows are recomputed by the script \texttt{verify\_all.sh}. For the experiments the script checks the recorded logs and does not repeat the runs.}
-\label{tab:checks}
-\small
-\begin{tabularx}{\textwidth}{@{}YL{2.2cm}L{4.1cm}L{3.75cm}@{}}
-\toprule
-Check & Arithmetic & Size & Result\\
-\midrule
-Certificates of Proposition~\ref{prop:market} & exact & all $24$ dual inequalities & $V_3=1$, $\Vup_3=\frac78$\\\addlinespace
-Example of Proposition~\ref{prop:short} & exact & one market & values $\frac{51}{40}$ and $\frac{43}{40}$\\\addlinespace
-Lemma~\ref{lem:scalar} on the grid $\{0,\frac18,\dots,1\}$ & exact & $177^3=5{,}545{,}233$ triples of extreme pairs & maximum exactly $\frac14$\\
-\midrule
-Sampled markets, both programs solved & floating point & $2{,}520$ markets & largest error $0.116954$\\\addlinespace
-Alternating search, best step per start & floating point & $2{,}100$ starts, one result each & largest error $0.125000$\\\addlinespace
-Differential evolution, both programs solved & floating point & $5{,}472$ evaluations & largest error $0.124859$\\\addlinespace
-Total of the three experiments & & $10{,}092$ evaluations & no violation of $\frac18$\\\addlinespace
-Pair prices minus averaged mixture & floating point & the $2{,}520$ sampled markets & largest loss $0.118273$\\
-\bottomrule
-\end{tabularx}
-\end{table}
-
-The formalization, certificates, and logs are archived at \href{https://doi.org/10.5281/zenodo.25570891}{doi:10.5281/zenodo.25570891}. The formal and exact checks are rerun, and the experiment logs are checked, by one command, {\small\texttt{bash verify\_all.sh}}, from the root of the accompanying source directory. It scans the Lean sources, builds the library, checks the axiom report, and runs the scripts \mbox{\lean{verify.py}}, \mbox{\lean{summarize.py}} and \mbox{\lean{verify_general_d.py}}. It returns a nonzero exit status if any step fails.
-
-\section{Scope and AI-assisted research disclosure}
-
-\subsection*{Scope}
-The results concern two dates and the payoff \eqref{eq:payoff}. We do not treat other supermodular payoffs or more dates. For $d\ge4$ assets on a bounded range the exact constants are open, as are the entries of Table~\ref{tab:constants} that are given as intervals and the attainment of $\sup H_d/S_\tau$. The machine-checked statements cover finitely supported marginals and are listed in Section~\ref{sec:verify}. The failure of the one-factor reduction for three assets is due to Hiew, Lim, Pass and Souza \cite{HLPS}. The contribution here is the size of the error, together with the constructions that attain or approach the bounds.
-
-\subsection*{Use of AI tools}
-Large language models were used extensively in this work, including in the search for the extremal markets and the proofs, in writing the Lean formalization and the verification scripts, and in drafting this manuscript. OpenAI Codex was used for the derivation of the results for $d$ assets and for three paths, and for the numerical verification of these results. Claude Opus~5.6 (Anthropic) wrote the Lean development, took part in drafting the manuscript, and in separate sessions carried out adversarial reviews. These covered the proof for three assets, the results for $d$ assets, the results for three paths, and finally the full manuscript. The reviews found no error in the proofs. They led to corrections in the exposition and in the description of the formalization and the numerical checks. Such reviews are not a substitute for refereeing. The evidence for the theorems rests on the written proofs and, for the parts that are formalized, on the Lean kernel, which checks the formal proof independently of how it was produced. The author takes responsibility for the content.
+In Lean, finite couplings on chains replace uniform ranks, and a finite sum over thresholds replaces \eqref{eq:Munit}. In \lean{GeneralD.lean}, affine rescaling extends Lemma~\ref{lem:M}(i) and Theorem~\ref{thm:two} from the unit interval to arbitrary finite supports. The scalar argument uses induction on support size and pointwise affine bounds in Case~II.
 
 \FloatBarrier
+\subsection{Independent computational checks}\label{sec:numeric}
+The standalone script \path{verify/verify_basket_collapse.py} assembles two linear programs for the same market. One is \eqref{eq:lpobj}--\eqref{eq:lp}. The other has a variable $\pi(x,y)$ for every pair of grid points, with all scalar marginals as constraints and the equation $\sum_y (y_i-x_i)\pi(x,y)=0$ for each $x$ and $i$. The calculation is reproduced from the source directory by
+\begin{center}
+\small\texttt{python3 -B -W error verify/verify\_basket\_collapse.py}
+\end{center}
+
+Each asset has two initial atoms, obtained as the ordered means of two random positive probability vectors on $\{0,16,32\}$ with denominator $16$. We mix them using a random initial mass with denominator $128$ to obtain the terminal marginal. The initial split points are distinct. Basket weights are positive integers. The script calls a market \emph{binding} when its martingale price is strictly below the price under the common terminal quantile without martingale constraints. Lemma~\ref{lem:static} identifies this benchmark with the static maximum.
+
+With seed $20261226$, the first $165$ three-asset draws yielded $32$ binding cases. On these the two floating-point prices differed by at most about $2.8422\cdot10^{-14}$, and the rational optima agreed in all $165$ draws. For every solve, including those timed below, the script reconstructs rational primal and dual vectors from the numerical output. For a maximization problem with data $(A,b,c)$ it checks
+\[
+ x\ge0,\qquad Ax=b,\qquad A^\top u\ge c,\qquad c^\top x=b^\top u
+\]
+in rational arithmetic, after scaling masses to integers. The checks certify optimality for the particular matrices constructed.
+
+\begin{table}[ht]
+\caption{Binding markets with two initial and three terminal atoms per asset. Times are median wall-clock milliseconds over five calls to the solver, excluding assembly and rational certification. Only the three-asset full LP was timed.}
+\label{tab:benchmark}
+\small
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$d$ & $R$ & Full variables & Reduced variables & Equalities & Reduced ms & Full ms\\
+\midrule
+3 & 4 & 216 & 76 & 45 & 0.520542 & 1.143334\\
+5 & 6 & 7\,776 & 186 & 105 & 0.851459 & \textemdash\\
+10 & 11 & 60\,466\,176 & 671 & 360 & 2.975458 & \textemdash\\
+20 & 21 & 3\,656\,158\,440\,062\,976 & 2\,541 & 1\,320 & 18.817750 & \textemdash\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:benchmark} uses the first binding three-asset case and the first binding draw at each subsequent dimension in the same random stream. The run used Python~3.9.6, NumPy~2.0.2 and SciPy~1.13.1 on Darwin arm64. The timer covers only the call to \texttt{linprog} with the HiGHS dual simplex method. Timings vary with the machine and its load.
+
+The earlier quadratic verification scripts archived at \href{https://doi.org/10.5281/zenodo.25570891}{doi:10.5281/zenodo.25570891} use integer or rational checks for the sharp market, scalar inequalities on finite grids and selected primal and dual certificates. The accompanying floating-point searches test examples and are separate from the proofs.
+
+\FloatBarrier
+\section{Scope and use of AI systems}
+
+\subsection*{Scope}
+All results concern two dates. Theorem~\ref{thm:call} holds for Borel marginals with finite first moments, and the quadratic bounds for finite second moments. The linear program of Theorem~\ref{thm:lp} needs finite supports. We leave open the exact constants on the unit cube for $d\ge4$, the values enclosed by intervals in Table~\ref{tab:constants}, and whether $\sup H_d/S_\tau$ is attained.
+
+The twelve statements of Table~\ref{tab:palomar} are proved in Lean for finite supports. The extension to Borel marginals and the linear program are proved only in the text. The Python script certifies the optima of individual linear programs in exact arithmetic. Its timings and floating-point comparisons are empirical.
+
+\subsection*{Use of AI systems}
+The author used large language models extensively to search for extremal markets, derive proofs, develop the Lean formalization and Python verifiers, and draft and revise the manuscript. Separate AI-assisted reviews examined the arguments and the descriptions of the formal and numerical checks. The author takes responsibility for the statements, proofs and interpretation of the computations.
+
+
 \appendix
 \section{A second proof of the two-asset reduction by duality}\label{app:dual}
 
@@ -1275,6 +1477,11 @@ M.~Nutz, F.~Stebegg, and X.~Tan,
 \emph{Multiperiod martingale transport},
 Stochastic Process. Appl. \textbf{130} (2020), no.~3, 1568--1615.
 \href{https://doi.org/10.1016/j.spa.2019.05.010}{doi:10.1016/j.spa.2019.05.010}.
+
+\bibitem{Schrijver}
+A.~Schrijver,
+\emph{Theory of linear and integer programming},
+Wiley-Interscience Series in Discrete Mathematics, John Wiley \& Sons, Chichester, 1986.
 
 \bibitem{Strassen}
 V.~Strassen,

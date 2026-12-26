@@ -1,4 +1,6 @@
-import RogersVeraart.Defs
+module
+
+public import RogersVeraart.Defs
 
 /-!
 # Clearing bailouts and the order linear programs
@@ -9,6 +11,8 @@ import RogersVeraart.Defs
 * `sStar_clearing`: the equality solution clears.
 * `exists_order_of_clearing`: every clearing bailout satisfies the order LP of some order.
 -/
+
+@[expose] public section
 
 open Finset Matrix
 open scoped BigOperators

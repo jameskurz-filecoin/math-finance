@@ -1,0 +1,481 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,array,tabularx}
+\usepackage{microtype,xcolor,tikz}
+\usetikzlibrary{arrows.meta}
+\definecolor{navy}{RGB}{29,63,103}
+\definecolor{teal}{RGB}{0,105,90}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+\hypersetup{pdftitle={Joint Interbank and Fire-Sale Contagion: Exact Liquidity Decoupling and the Cost of Sequential Triage},pdfauthor={James Kurz}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\FS}{\mathrm{FS}}
+\newcommand{\eff}{\mathrm{eff}}
+\newcommand{\B}{B_{\FS}}
+\newcommand{\Sfs}{S_{\FS}}
+\newcommand{\W}{W_{\eff}}
+\newcommand{\simul}{B_{\mathrm{sim}}}
+\newcommand{\seq}{B_{\mathrm{seq}}}
+\newcommand{\cs}{c^*(a,b)}
+\newcommand{\gm}{\gamma_{\max}}
+\newcommand{\T}{^{\mathsf T}}
+\newcommand{\lean}[1]{\path{#1}}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\setlength{\emergencystretch}{1em}
+\title[Joint interbank and fire-sale contagion]{Joint Interbank and Fire-Sale Contagion:\\ Exact Liquidity Decoupling\\ and the Cost of Sequential Triage}
+\author{James Kurz}
+\date{December 2026}
+\thanks{Independent Researcher. \href{mailto:james.kurz@gmail.com}{james.kurz@gmail.com}. ORCID: \href{https://orcid.org/0009-0005-1784-7675}{0009-0005-1784-7675}. Companion repository: \href{https://github.com/jameskurz-filecoin/math-finance}{github.com/jameskurz-filecoin/math-finance}.}
+\keywords{Financial networks, clearing payments, fire sales, liquidity commitments, default costs}
+\begin{document}
+\begin{abstract}
+How much cash must a lender commit to rule out a self-fulfilling default when defaulting banks sell their assets? For each fixed number of banks $n\ge2$ the sharp fraction of the cash shortfall is the larger of the greatest asset discount and the sharp interbank fraction at par. Inverse demand may have jumps. The proof assigns a price allowance only to debts that holdings can cover at par.
+
+A facility that commits funds to two banks at once can cost less than either order of rescue. In one example at half recovery both orders cost $1/2$ against a joint cost of $3/8$. With two banks the better order never costs more than $3/2$ times the joint facility, and this constant is sharp. It falls to $4/3$, also sharp, if one of the banks needs no funds when the other pays in full, as is always the case when neither has outside creditors. With three banks the ratio can exceed $3/2$.
+\end{abstract}
+\maketitle
+
+\section{Introduction}
+
+Suppose that a bank can pay its debts if its borrowers pay in full and its securities trade at par. If its borrowers default, the bank may have to sell. The sale lowers the value of the same securities at other banks, so even a bank with no interbank creditors can start a second round of defaults.
+
+We ask how much a lender must commit before payments and prices are determined. The commitment must make full payment at par the only outcome. One safe course is to cover the largest possible loss on every portfolio and then solve the interbank problem at par. This can be expensive, since a bank with a million in debt and ten million in securities may need no protection at all. We show how to charge only the part of the debt exposed to a fall in price. The resulting bound is sharp for each number of banks and each vector of discount limits.
+
+The timing of the commitment also matters. The debts in Figure~\ref{fig:loop} are one unit from bank 0 to bank 1 and half a unit in return. Bank 0 also holds securities worth one half at par. When it defaults, the securities sell for half their par value. At half recovery a joint facility commits $1/4$ to the first bank and $1/8$ to the second. The first amount covers the loss on the securities and also raises what the second bank receives in a default. A lender required to secure one bank before advancing funds to the other loses part of this benefit. With two banks the loss is at most half the joint cost. Proposition~\ref{prop:cap} shows that this bound cannot be improved, and gives a condition under which it drops to a third.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[font=\small,>=Stealth]
+\node[draw=navy,thick,minimum width=17mm,minimum height=11mm] (A) at (0,0) {Bank 0};
+\node[draw=navy,thick,minimum width=17mm,minimum height=11mm] (B) at (4,0) {Bank 1};
+\draw[->,navy,thick] ([yshift=6pt]A.east)--node[above] {$1$} ([yshift=6pt]B.west);
+\draw[->,navy,thick] ([yshift=-6pt]B.west)--node[below] {$1/2$} ([yshift=-6pt]A.east);
+\node[below,align=center,font=\footnotesize] at (0,-.6) {Asset worth $1/2$ at par,\\ $1/4$ on sale};
+\begin{scope}[shift={(8,0)},x=1cm,y=.68cm]
+\foreach \y/\label in {1/Joint,0/Bank 0 first,-1/Bank 1 first}
+  \node[left] at (0,\y) {\label};
+\foreach \y/\x/\v in {1/2/4,0/4/2,-1/2/4}{
+  \fill[navy] (0,\y-.38) rectangle (\x,\y+.38);
+  \node[white] at (\x/2,\y) {$1/\v$};
+}
+\fill[teal] (2,.62) rectangle (3,1.38);
+\node[white] at (2.5,1) {$1/8$};
+\fill[teal] (2,-1.38) rectangle (4,-.62);
+\node[white] at (3,-1) {$1/4$};
+\node[below,font=\footnotesize] at (2,-1.52) {Funds to bank 0 (left) and bank 1 (right)};
+\end{scope}
+\end{tikzpicture}
+\caption{Debts and minimum commitments at half recovery.}\label{fig:loop}
+\end{figure}
+
+The price feedback follows Cifuentes, Ferrucci and Shin \cite{CFS}. Feinstein \cite{F} studies joint payments and prices with several assets and a choice of sales. Here the sale rule is fixed: a defaulter sells its whole portfolio, and a bank that can pay sells nothing. We use the two recovery rates of Rogers and Veraart \cite{RV} and the sharp fixed-price bound in \cite{K}. Marked securities count toward debts at their quoted value, and we ignore the cash needed to settle trades within the day.
+
+\section{Payments and prices}\label{sec:model}
+
+\subsection{Balance sheets}
+Bank $i$ owes $L_{ij}$ to bank $j$, with $L_{ii}=0$, and $d_i$ to outside creditors. It has cash $e_i$ and holds $q_{ik}$ units of asset $k$, each worth one at par. These data are nonnegative. Write
+\[
+ c_i=d_i+\sum_jL_{ij},\qquad h_i=\sum_k q_{ik},\qquad Q_k=\sum_iq_{ik}.
+\]
+There are $n\ge2$ banks and $m\ge0$ assets. We assume solvency at par,
+\begin{equation}\label{eq:solvent}
+ c_i\le e_i+h_i+\sum_jL_{ji}\qquad\text{for every }i .
+\end{equation}
+All creditors have equal seniority. Put $P_{ij}=L_{ij}/c_i$ for $c_i>0$ and set the row to zero otherwise. Write $M=P\T$. At payments $p$ the receipts are $Mp$, and in particular $(Mc)_i=\sum_j L_{ji}$.
+
+For each asset fix $\gamma_k\in[0,1]$ and a nonincreasing inverse demand
+\[
+ f_k:[0,\infty)\longrightarrow[1-\gamma_k,1],\qquad f_k(0)=1 .
+\]
+The demands need not share a functional form. Write $\gm=\max_k\gamma_k$, with value zero in the absence of assets.
+
+\subsection{The joint map}
+Let $s_i\ge0$ be committed cash. At prices $z$, outside funds and the set of defaulters are
+\[
+ X_i(z,s)=e_i+\sum_kz_kq_{ik}+s_i,\qquad
+ D=\{i:X_i(z,s)+(Mp)_i<c_i\}.
+\]
+On the box $\mathcal X=[0,c]\times\prod_k[1-\gamma_k,1]$ define $\Phi_s=(\Phi_s^p,\Phi_s^z)$ by
+\begin{equation}\label{eq:map}
+ (\Phi_s^p)_i=
+ \begin{cases}
+ c_i&i\notin D,\\
+ aX_i(z,s)+b(Mp)_i&i\in D,
+ \end{cases}
+ \qquad
+ (\Phi_s^z)_k=f_k\left(\sum_{i\in D}q_{ik}\right).
+\end{equation}
+Here $0\le a,b\le1$. The recovery rate $a$ applies to the injection as well as to the existing outside assets. Equality in the solvency test means full payment and no sale.
+
+\begin{lemma}\label{lem:box}
+The map $\Phi_s$ is an increasing self-map of $\mathcal X$. It has a least fixed point, and its greatest fixed point is $(c,\one)$. If $v\in\mathcal X$ and $\Phi_s(v)\le v$, some fixed point lies below $v$.
+\end{lemma}
+\begin{proof}
+A defaulting bank pays at most its funds, which are strictly less than its debt. Funds and default payments increase weakly with $p$ and $z$, and crossing the solvency threshold raises the payment to $c_i$. Hence the set of defaulters can only shrink, sales decrease weakly and all prices increase weakly. The bounds on payments and prices give invariance. By \eqref{eq:solvent} no bank sells at $(c,\one)$ and each pays in full. Tarski's theorem \cite{T} applies to the complete lattice $\mathcal X$. If $\Phi_s(v)\le v$, then monotonicity makes the interval of $\mathcal X$ below $v$ invariant, and the theorem applies there as well.
+\end{proof}
+
+An injection \emph{clears} if $(c,\one)$ is the only fixed point. We measure the commitment by
+\[
+ \B=\inf\left\{\sum_i s_i:s\ge0,\ s\text{ clears}\right\},\quad
+ \Sfs=\sum_i(c_i-e_i)_+,\quad \W=\sum_i(c_i-e_i-h_i)_+ .
+\]
+The injections $(c_i-e_i)_+$ force full payment throughout the box. Thus $\B$ is finite. After full payment each bank has net assets of at least $s_i$ at par.
+
+\section{The liquidity bound}
+
+\subsection{The fixed-price input}
+Count $e_i+h_i$ as outside assets in the interbank problem of \cite{K}. Its total shortfall is $\W$. The infimum cost is at most $\cs\W$, and $\cs$ is the exact supremum of cost divided by positive shortfall for each $n\ge2$. To give the formula, for $b<1$ set $\theta=b(b-a)$, $\lambda=b\theta$ and $\nu=1-b-\theta$. Then
+\begin{equation}\label{eq:star}
+ \cs=
+ \begin{cases}
+ \dfrac{1-b^2}{2(1-\theta)} & \lambda\le\nu,\\[5pt]
+ \dfrac{(1-b)^2(1+b)}{(\sqrt{\lambda}+\sqrt{\nu})^2}
+   & \nu<\lambda,\quad\lambda(1-a)^2<\nu(1-ab)^2,\\[5pt]
+ \dfrac{(1-a)(1-ab)}{2-a-ab} & \text{otherwise}.
+ \end{cases}
+\end{equation}
+On the upper edge $c^*(a,1)=(1-a)/2$. We use infima since at $b=1$ a least clearing injection need not exist.
+
+\begin{theorem}[Multi-asset liquidity decoupling]\label{thm:dec}
+For every solvent network and every choice of inverse demands as in Section~\ref{sec:model},
+\begin{align}
+ \B &\le \sum_k\gamma_kQ_k+\cs\W, \label{eq:gross}\\
+ \B &\le \gm(\Sfs-\W)+\cs\W
+       \le \max\{\gm,\cs\}\Sfs. \label{eq:net}
+\end{align}
+\end{theorem}
+\begin{proof}
+Let $t$ clear the interbank network at par. Suppose $u\ge0$ satisfies, at every admissible $z$,
+\begin{equation}\label{eq:hedge}
+ e_i+\sum_kz_kq_{ik}+u_i\ge\min\{e_i+h_i,c_i\}\qquad\text{for all }i .
+\end{equation}
+At a fixed point $(p,z)$ under $u+t$, each bank either covers its debt or has at least its par outside funds including $t_i$. Its payment is therefore at least its update at par with injection $t$ and receipts $Mp$. By Lemma~\ref{lem:box} at fixed prices there is a par fixed point below $p$. Since $t$ clears, that point is $c$, and so $p=c$. A defaulter never pays in full, so no bank sells and $z=\one$.
+
+By \cite{K}, taking the infimum over $t$ gives $\B\le\sum_i u_i+\cs\W$. The choice $u_i=\sum_k\gamma_kq_{ik}$ restores par and proves \eqref{eq:gross}. For \eqref{eq:net} put
+\[
+ r_i=(c_i-e_i)_+,\qquad
+ v_i=r_i-(c_i-e_i-h_i)_+=\min\{r_i,h_i\},\qquad u_i=\gm v_i .
+\]
+The holdings are worth at least $(1-\gm)h_i$. If $h_i\le r_i$, the allowance restores par. If $h_i\ge r_i$, holdings and allowance together cover $r_i$. This proves \eqref{eq:hedge}. Sum over banks and use $\sum_i v_i=\Sfs-\W$.
+\end{proof}
+
+The bound in \eqref{eq:gross} can exceed the last bound in \eqref{eq:net}, even for one asset. Suppose that one bank owes one unit to outside creditors, has no cash and holds two units with $\gamma=1/2$, and that no other bank has debts or holdings. The bank can pay even at the floor, so $\B=0$. Here $\Sfs=1$ and $\W=0$. At zero recovery the right side of \eqref{eq:gross} is one, while the last bound in \eqref{eq:net} is $1/2$. If instead $h_i\le r_i$ at every bank, then $\sum_k\gamma_k Q_k\le\gm(\Sfs-\W)$ and \eqref{eq:gross} implies \eqref{eq:net}.
+
+\begin{theorem}[Full-parameter sharpness]\label{thm:sharp}
+Fix $n\ge2$, $m\ge1$, $\gamma\in[0,1]^m$ and $(a,b)\in[0,1]^2$. Over solvent networks with these dimensions and discounts, allowing all admissible inverse demands,
+\[
+ \sup_{\Sfs>0}\frac{\B}{\Sfs}=\max\{\gm,\cs\}.
+\]
+\end{theorem}
+\begin{proof}
+Theorem~\ref{thm:dec} gives the upper bound. With zero holdings every price stays at par, $\Sfs=\W$ and the interbank problem is unchanged. Hence the supremum is at least $\cs$ by \cite{K}.
+
+For the other term, let $\gamma_k=\gm$ and $f_k(x)=1-\gamma_k$ for $x>0$. Bank $i$ owes one unit outside and holds one unit of asset $k$, and all other positions vanish. If $s_i<\gamma_k$, default at the floor with payment $a(1-\gamma_k+s_i)$ is a fixed point. A commitment of $\gamma_k$ suffices. Since $\Sfs=1$, the ratio is $\gm$.
+\end{proof}
+
+The last example uses only the volumes zero and one, so a demand curve interpolated linearly between them gives the same cost. The supremum runs over inverse demands. A particular curve need never reach its discount limit, and flat prices return the interbank problem.
+
+\section{Which banks must be funded together?}
+
+\subsection{The first commitment}
+Write $\simul=\B$. For an order $\pi$ let $s^{(l)}$ retain the entries of $s$ at the first $l$ banks in $\pi$ and put all other entries equal to zero. We require that at every fixed point under $s^{(l)}$ the first $l$ banks pay in full. The cost $B_\pi$ is the infimum of $\sum_i s_i$ subject to these requirements and $s\ge0$. Put $\seq=\min_\pi B_\pi$. The last prefix must clear, so $\seq\ge\simul$. Commitments remain in place. The clearing problem is recomputed at each prefix, and no sales are carried out in the interim.
+
+For two banks write $B_{01}$ and $B_{10}$ for the two costs. Under order $01$, bank 0 must be safe with $(s_0,0)$, and $(s_0,s_1)$ must clear. A joint facility that funds a single bank is also feasible in the order starting with that bank. When both orders cost more, a cheapest joint facility must therefore fund both banks.
+
+\subsection{Testing a default set}
+Fix $b<1$. For a nonempty set $D$ let all banks outside $D$ pay in full. Price the sales of $D$ at $z_k^D=f_k(\sum_{i\in D}q_{ik})$ and impose the default rule throughout $D$,
+\begin{equation}\label{eq:default}
+ p_{D^c}^D=c_{D^c},\qquad
+ p_i^D=aX_i(z^D,s)+b(Mp^D)_i\quad(i\in D).
+\end{equation}
+The solution is nonnegative and affine in $s_D$. Indeed the column sums of $M_{DD}$ are at most one, so $\sum_{j\ge0}b^j M_{DD}^j$ converges and gives the inverse of $\mathrm{Id}-bM_{DD}$. Some entries of $p^D$ may exceed the debts.
+
+\begin{lemma}\label{lem:set}
+Every bank in $A$ pays in full at every fixed point if and only if each $D$ meeting $A$ has at least one $i\in D$ with
+\begin{equation}\label{eq:test}
+ X_i(z^D,s)+(Mp^D)_i\ge c_i .
+\end{equation}
+\end{lemma}
+\begin{proof}
+If all the tests in $D$ fail, then $p_i^D<c_i$ throughout $D$. At $(p^D,z^D)$ the banks of $D$ default, and any additional sales can only lower prices. The payment update is unchanged on $D$ and at most $c$ elsewhere, so $\Phi_s(p^D,z^D)\le(p^D,z^D)$. Lemma~\ref{lem:box} gives a fixed point below this pair, with every member of $D$ in default. Conversely, suppose that some bank of $A$ defaults at a fixed point, and let $D$ be the set of all defaulters there. Then the fixed point is $(p^D,z^D)$ and all the tests in $D$ fail.
+\end{proof}
+
+For $A$ equal to all banks the lemma tests clearing. For an order, each $D$ must pass as soon as its first member receives a commitment, possibly zero. Only that member's injection enters \eqref{eq:default} at this stage. Since the tests are nondecreasing in injections, later prefixes preserve the result.
+
+\subsection{Two banks}
+Number the banks 0 and 1. Let $w_i=X_i(z^{\{0,1\}},0)$ and define
+\[
+ H_i=\left(c_i-X_i(z^{\{i\}},0)-L_{ji}\right)_+,\qquad
+ \rho_i=P_{ij}\quad(j=1-i).
+\]
+Write $x=s_0$, $y=s_1$ and set
+\[
+ \delta=1-b^2\rho_0\rho_1,\qquad
+ \Delta=\delta+ab\rho_0\rho_1,\qquad
+ u_i=\frac{a\rho_j}{\Delta},\qquad
+ t_i=\frac{\delta c_i}{\Delta}-w_i-u_i w_j .
+\]
+The singleton tests are $x\ge H_0$ and $y\ge H_1$. For joint default, substitute
+\[
+ p_i^{\{0,1\}}=\frac{a}{\delta}\bigl(w_i+s_i+b\rho_j(w_j+s_j)\bigr)
+\]
+in \eqref{eq:test} to obtain
+\begin{equation}\label{eq:or}
+ x+u_0y\ge t_0\qquad\text{or}\qquad y+u_1x\ge t_1 .
+\end{equation}
+Here $\Delta>0$ and $0\le u_i\le1$. Indeed, if $b\le a$ then $\Delta\ge1$. Otherwise $\Delta\ge1-b^2+ab\ge a$, since $(1-b)(1+b-a)\ge0$, and $1-b^2+ab>0$.
+
+To start with bank 0 one needs $x\ge H_0$ and \eqref{eq:or} at $(x,0)$. Bank 1 then needs exactly $H_1$. At fixed prices \eqref{eq:solvent} gives $H_0=H_1=0$. If the first test in \eqref{eq:or} holds, moving all the money to bank 0 preserves it, and if the second holds we move it to bank 1. Thus $\seq=\simul$ for two banks at fixed prices. The proof of Proposition~\ref{prop:cap} shows that nothing changes at $b=1$.
+
+\section{The price of a rescue order}
+
+\begin{theorem}[Order-independent cost of sequential triage]\label{thm:loop}
+Let $a\in[0,1]$, $b\in[0,1)$ and put
+\[
+ g=1-b,\qquad \kappa=\frac{a}{1-b(b-a)} .
+\]
+The debts are $L_{01}=1$ and $L_{10}=\kappa$. There is no cash or outside debt. Bank 0 alone holds $1-\kappa$ units of a single asset with discount limit $g$ and price
+\[
+ f(v)=\max\{b,1-gv/(1-\kappa)\}\qquad(v\ge0).
+\]
+When $\kappa=1$ take $f\equiv1$. Then
+\begin{equation}\label{eq:ratio}
+ \simul=g(1-\kappa+\kappa^2),\qquad
+ B_{01}=B_{10}=g,\qquad
+ \frac{\seq}{\simul}=\frac{1}{1-\kappa+\kappa^2}.
+\end{equation}
+Both orders cost strictly more exactly when $a>0$ and $(a,b)\ne(1,0)$.
+\end{theorem}
+\begin{proof}
+Write $\Delta=1-b^2+ab$, so that $\kappa=a/\Delta$. Since $\Delta-a=g(1+b-a)\ge0$, we have $0\le\kappa\le1$. At par bank 0 just covers its debt, and bank 1 receives at least what it owes. First suppose $\kappa>0$. Each bank owes its entire debt to the other, so $\rho_0=\rho_1=1$ and $u_0=u_1=\kappa$. The marked values at joint default are $b(1-\kappa)$ and zero. Since $(1-b^2)/\Delta=1-b\kappa$, the complete clearing test becomes
+\begin{equation}\label{eq:loop}
+ x\ge g(1-\kappa),\quad y\ge0,\qquad
+ x+\kappa y\ge g\quad\text{or}\quad y+\kappa x\ge\kappa g ,
+\end{equation}
+where one of the last two inequalities must hold in addition to the first two.
+
+The first alternative costs at least $g$, since $\kappa\le1$. Under the second,
+\[
+ x+y\ge\kappa g+(1-\kappa)x
+       \ge g\bigl(\kappa+(1-\kappa)^2\bigr).
+\]
+Equality holds at $(x,y)=(g(1-\kappa),g\kappa^2)$, and the bound does not exceed $g$. Starting with bank 0 forces $x\ge g$ at $y=0$, and this suffices. Starting with bank 1 forces $y\ge\kappa g$ at $x=0$, after which bank 0 needs $g(1-\kappa)$. This proves \eqref{eq:ratio}.
+
+If $\kappa=0$, bank 1 owes nothing and never defaults. The singleton test for bank 0 then costs $g$ in every case. Finally $\kappa(1-\kappa)>0$ precisely in the stated strict cases.
+\end{proof}
+
+In Figure~\ref{fig:loop}, $a=b=1/2$. Bank 0 needs $1/4$ even if its debtor pays in full. Committing that amount raises the left side of the second alternative in \eqref{eq:loop} by $1/8$, so only another $1/8$ is needed. Either order costs $1/2$, against $3/8$ jointly.
+
+\subsection{A prescribed order}
+Keep the same construction with the reverse debt replaced by $r=a/(1-b^2+a)$, the holding by $1-r$ and the price reaching $b$ at volume $1-r$. Put $H=g(1-r)$. Then
+\begin{equation}\label{eq:one}
+ \simul=B_{01}=H,\qquad B_{10}=(1+\kappa)H .
+\end{equation}
+Indeed $H_0=H$ and $H_1=0$. For $a>0$ the threshold $t_1$ equals $\kappa H$ since $r(1-b^2)=a(1-r)$. Hence $(H,0)$ clears. At $x=0$ bank 1 can pass its own test at $\kappa H$. For $a>0$ the other test cannot pass earlier, since it requires $y\ge t_0/\kappa$ and
+\[
+ t_0=1-b\kappa-b(1-r)=H+r-b\kappa\ge H\ge\kappa^2 H .
+\]
+Here $r\ge b\kappa$ follows from $1-b^2+ab-b(1-b^2+a)=(1-b)(1-b^2)$. Bank 0 then needs $H$. For $a=0$ only bank 0 has debt and every cost is $H$. This proves \eqref{eq:one}.
+
+At half recovery the costs are $3/10$ and $9/20$. The factor $1+\kappa$ is specific to this family, and a prescribed order can do arbitrarily badly. For $0<u<1$ let $L_{01}=1$, $L_{10}=u$, $d=(0,1-u)$ and $e=(1-u,0)$, with no holdings. At zero recovery, starting with bank 1 costs one and starting with bank 0 costs only $u$.
+
+\section{How large can the penalty be?}\label{sec:cap}
+
+Recall that $H_i$ is what bank $i$ needs when the other bank pays in full.
+
+\begin{proposition}\label{prop:cap}
+For every solvent two-bank network, with any number of assets and any admissible inverse demands,
+\[
+ \simul\le\seq\le\tfrac32\simul .
+\]
+If $H_0H_1=0$, then $\seq\le\tfrac43\simul$. Both constants are sharp.
+\end{proposition}
+The condition $H_0H_1=0$ holds whenever neither bank has outside creditors. In that case $H_0>0$ forces $L_{01}>L_{10}$ and $H_1>0$ forces the reverse, so at most one of them is positive.
+\begin{proof}
+Suppose first that $b<1$. Take any clearing $(x,y)$. By \eqref{eq:or}, after interchanging labels if needed, $x+uy\ge t_0$ with $u=u_0$. If $u=0$, starting with bank 0 costs at most $x+y$. For $0<u\le1$ consider two ways of passing this test at the first step.
+\begin{enumerate}
+\item Bank 0 receives $x+uy$, and then bank 1 receives $y$. The cost exceeds $x+y$ by $uy$.
+\item Bank 1 receives $y+x/u$, and then bank 0 receives $H_0$. The cost exceeds $x+y$ by $x/u-(x-H_0)\le x/u$.
+\end{enumerate}
+Since $x\ge H_0$ and $y\ge H_1$, each transfer meets the singleton constraint of its recipient, and the first transfer alone rules out joint default. Put $E=\min\{uy,x/u\}$. Then $(1+u^2)E\le uy+u^2(x/u)=u(x+y)$, and so
+\[
+ \seq\le\left(1+\frac{u}{1+u^2}\right)(x+y)\le\tfrac32(x+y).
+\]
+Take the infimum over clearing pairs.
+
+Now let $H_0H_1=0$. If $H_1=0$, commit $x+y$ to bank 0 and nothing to bank 1. This passes the same test because $u\le1$, and it again costs $x+y$. If $H_0=0$, the second construction costs $y+x/u$, which exceeds $x+y$ by $(1-u)x/u$. Put $E'=\min\{uy,(1-u)x/u\}$. Weighting the two bounds on $E'$ by $1-u$ and $u^2$ gives $(1-u+u^2)E'\le u(1-u)(x+y)$. Consequently $\seq\le(x+y)/(1-u+u^2)\le\frac43(x+y)$, since $1-u+u^2=3/4+(u-1/2)^2$.
+
+If $b=1$ and $\rho_0\rho_1<1$, the inverse in \eqref{eq:default} still exists and is nonnegative. Also $\Delta\ge1-\rho_0\rho_1>0$ and $\Delta-a=(1-a)(1-\rho_0\rho_1)\ge0$, so the argument is unchanged.
+
+There remains the case $b=\rho_0=\rho_1=1$. The singleton requirements are still necessary. If $a>0$, adding the two default equations shows that joint default requires $a(w_0+w_1+x+y)=0$, so any positive first transfer excludes it. Paying $H_0+\varepsilon$ and then $H_1$ suffices, and letting $\varepsilon\downarrow0$ gives $\seq=\simul=H_0+H_1$. If $a=0$, joint default is possible exactly when $w_i+s_i<c_i$ for both banks. Zero payments then solve the equations, and nonnegative receipts prove necessity. This is \eqref{eq:or} with $u_i=0$ and $t_i=c_i-w_i$. Starting with a bank whose test passes requires nothing from the other injection, so again $\seq=\simul$.
+
+Theorem~\ref{thm:loop} at half recovery has $H_1=0$ and ratio $4/3$. For the constant $3/2$, let $a=b=1$ and $0<\rho<1$. Each bank owes $\rho$ to the other and $1-\rho$ to outside creditors. Neither has cash, and each holds $1-\rho$ units of the same asset, whose price falls to zero on any sale. Both banks just cover their debts at par. Here
+\[
+ w_i=0,\qquad H_i=1-\rho,\qquad u_i=\rho,\qquad t_i=1-\rho^2 .
+\]
+A commitment of $1-\rho$ to each bank meets every constraint, so $\simul=2(1-\rho)$. In either order the first transfer must be at least $1-\rho^2$ and the second at least $1-\rho$, and these amounts suffice. Hence
+\begin{equation}\label{eq:pair}
+ \seq=(1-\rho)(2+\rho),\qquad \frac{\seq}{\simul}=1+\frac{\rho}{2}\longrightarrow\frac32\qquad(\rho\uparrow1).\qedhere
+\end{equation}
+\end{proof}
+
+In this last family each bank needs funds of its own, and each commitment also supports the other bank. Whichever bank goes first must do without that support. Full recovery is not essential. For fixed $\rho$ the thresholds are continuous in $(a,b)$ near $(1,1)$, so the ratio remains close to $1+\rho/2$ when recovery is slightly below one.
+
+\subsection{Three and four banks}
+The bound $3/2$ fails for three banks. The network in Section~\ref{sec:largest} has ratio $839/499>1.68$, and adding idle banks extends this to every $n\ge3$. A simpler network attains $3/2$ exactly. Take $(a,b)=(1,0)$. Each of banks 1 and 2 owes two units to bank 0 and holds a claim of one unit on bank 0. Both hold one unit of the same asset, and any positive sale takes its price to zero. There is no cash or outside debt.
+
+Each of banks 1 and 2 needs one unit even if bank 0 pays in full. These two commitments suffice jointly. If both banks default they pay one each, so bank 0 pays in full, which rules out their default. If only one defaults, the other pays two and the same conclusion follows. Thus $\simul=2$.
+
+In any order the first bank needs two. If bank 0 goes first with less, banks 1 and 2 can default and pay zero, and bank 0 defaults with them. If bank 1 or 2 goes first with less, all three can default at the floor with payments equal to the injections. Whichever bank goes first, at least one of banks 1 and 2 is still to come and needs one more unit, so $\seq\ge3$. Two units at bank 1 followed by one at bank 2 clear the network. Thus $\seq=3$.
+
+For an example with four banks that all have debts, add a bank with one unit of cash and a debt of one to bank 0, and give bank 0 one more unit of debt to outside creditors. The extra receipt offsets the new debt in the solvency test. Since $b=0$, it leaves the default payment of bank 0 unchanged. The costs are again two and three.
+
+\subsection{Fixed prices and order programs}
+The order programs of \cite{K} also test banks in succession, but with the entire vector of commitments in place. For $b<1$ their minimum gives the joint cost in the balanced and reduced models studied there. With two banks at fixed prices the better order meets our first-step requirement at the same cost. For more banks, requiring safety at each prefix changes the problem even at fixed prices.
+
+For example, let each of three banks owe one unit to each of the others, with no outside positions or holdings, and again take $(a,b)=(1,0)$. In the test for joint default each bank counts its own injection and half of each other injection. A passing bank $i$ therefore needs $s_i+(s_j+s_k)/2\ge2$. The remaining pair needs $s_j+s_k\ge1$ by its two-bank test with $i$ paying in full. Adding half of the second inequality to the first gives a total of at least $5/2$, and by Lemma~\ref{lem:set} the vector $(3/2,1,0)$ attains it. When the first bank is funded alone it needs two. The next then needs one and the last nothing, so all six orders cost three.
+
+\section{Stress calculations and numerical checks}
+
+\subsection{Sizing a facility}
+Table~\ref{tab:policy} gives six illustrative stress scenarios. A lender with only the cash shortfall and the three parameters can use $C=\max\{\gamma,\cs\}$ for a single asset. With holdings by bank, the smaller of the two allowances in Theorem~\ref{thm:dec} may reduce the commitment considerably.
+
+\begin{table}[ht]
+\centering
+\caption{Liquidity per unit of cash shortfall and the ratio in Theorem~\ref{thm:loop}}\label{tab:policy}
+\small
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+Scenario & $a$ & $b$ & $\gamma$ & $\cs$ & $C$ & $1/(1-\kappa+\kappa^2)$\\
+\midrule
+Zero recovery & $0$ & $0$ & $0$ & $1/2$ & $1/2$ & $1$\\
+Severe FDIC resolution & $1/2$ & $1/2$ & $1/2$ & $3/8$ & $1/2$ & $4/3$\\
+Moderate stress & $3/4$ & $4/5$ & $1/5$ & $3/16$ & $1/5$ & $1024/849$\\
+Repo-backed interbank & $7/10$ & $19/20$ & $1/20$ & $201/1270$ & $201/1270$ & $3721/3441$\\
+High collateral & $19/20$ & $49/50$ & $1/50$ & $69/2380$ & $69/2380$ & $23551609/23062359$\\
+Severe fire sale & $3/4$ & $4/5$ & $3/5$ & $3/16$ & $3/5$ & $1024/849$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The recovery rates and discounts are assumed. For scale, Shibut and de Verges \cite{FDIC} report asset-weighted mean resolution losses of $34.5\%$ of assets in the 1980--1994 crisis and $18.8\%$ excluding Washington Mutual ($10.4\%$ overall) in 2008--2013. Resolution costs and the fraction of funds available at settlement measure different things. The severe row assumes half of each source of funds is available in default. The repo and high-collateral rows assume relatively high recovery on receipts. Repo haircuts vary with the collateral and the counterparty \cite{BIS}. The model has no secured priority or separate margin account. No row derives a recovery rate from a haircut or a resolution loss.
+
+The last column gives the ratio of sequential to joint costs in Theorem~\ref{thm:loop}. The price there loses $1-b$ at full sale, and the severe fire-sale row permits a larger loss than that example uses. The zero-recovery baseline fixes prices at par and gives equality for two banks, the same factor as the formula at $\kappa=0$. The ceiling and the ratio concern different networks. Under moderate stress a cash shortfall of 100 gives a uniform ceiling of 20. If $\W=60$, \eqref{eq:net} gives $8+45/4=77/4$.
+
+\subsection{Exact finite computations}
+The script \lean{verify/verify_firesale.py} uses rational arithmetic. It evaluates both families on the grid $a=i/20$, $b=j/20$ for $0\le i\le20$ and $0\le j<20$. It also solves the numerical examples above and computes Tables~\ref{tab:policy} and~\ref{tab:draws}. The injections are not discretized. The family in \eqref{eq:pair} is worked out by hand and is not part of the script.
+
+For two banks the solver starts with $(H_0,H_1)$. For each alternative in \eqref{eq:or} it adds any deficit to the coordinate with the larger coefficient and takes the cheaper result. For a first injection it sets the other coordinate to zero and uses the smaller threshold that passes either test, subject to the singleton constraint. For general $n$, each $D$ gives a union of half-spaces by Lemma~\ref{lem:set}. The solver starts with the singleton constraints and minimizes total cost by linear programming. If a set fails all its tests at the optimum, the solver branches on its half-spaces. Each branch adds a constraint, so the current minimum is a lower bound for that branch, and a set satisfied by an imposed constraint cannot fail again. For a fixed order, each bank receives the largest injection required by the sets in which it comes first. The sequential cost is the minimum over all permutations.
+
+\begin{table}[ht]
+\centering
+\caption{Independent draws with two assets. Ratios use positive joint costs only.}\label{tab:draws}
+\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}rrrrrr@{}}
+\toprule
+$n$ & Draws & $\simul>0$ & $\seq>\simul$ & $3\seq>4\simul$ & Largest $\seq/\simul$\\
+\midrule
+2 & 60,000 & 52,183 & 16,374 & 0 & $4/3$\\
+3 & 2,000 & 1,942 & 1,268 & 7 & $839/499$\\
+4 & 1,000 & 993 & 835 & 3 & $7968245/5746433$\\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Table~\ref{tab:draws} uses seeds $4100+n$. Off-diagonal debts are drawn uniformly from the integers 0 through 9. Outside debt is zero with probability $1/3$ and otherwise uniform from 0 through 4. Each bank covers its par deficit after receipts, with an extra draw from 0 through 5 with probability $1/3$. We split this amount into cash and two holdings. Discounts are drawn in tenths and recoveries on the grid above. Price losses are linear or quadratic up to a floor, or jump at a threshold or on any positive sale. The script specifies the draws and checks both bounds in Theorem~\ref{thm:dec} for every network.
+
+Both solvers agree on the first 500 pairs. Vertex enumeration checks the joint cost at each sample maximum. The frequencies depend on the sampling rule, and so does the maximum for pairs. No sampled pair exceeds $4/3$, although \eqref{eq:pair} gives pairs with ratios arbitrarily close to $3/2$.
+
+\subsection{The largest three-bank observation}\label{sec:largest}
+The draw with index 249, counting from zero, has $a=9/10$, $b=1/4$ and
+\[
+ L=\begin{pmatrix}0&0&9\\6&0&9\\0&6&0\end{pmatrix},\qquad
+ e=(0,9,0),\qquad d=(0,1,3),\qquad
+ q=\begin{pmatrix}2&1\\1&0\\0&0\end{pmatrix}.
+\]
+Any positive sale halves the price of the first asset, and the second stays at par. Write $s=(x,y,z)$ in this example. The singleton tests require $x\ge1$ and $y\ge1/2$. These bounds suffice for every pair of banks. In $\{0,1\}$ bank 1 receives six from bank 2 and passes with $y=1/2$. For either pair containing bank 2, that bank receives nine from the bank outside the pair. For the set of all three banks, substitution in \eqref{eq:test} gives the three alternatives
+\[
+ \begin{aligned}
+ 421x+144y+24z&\ge1525,\\
+ 64x+457y+256z&\ge4341/2,\\
+ 384x+252y+457z&\ge573 .
+ \end{aligned}
+\]
+At $(1,1/2,0)$ the smallest deficit is 63 in the last row. No coefficient exceeds 457. Hence the least extra injection is $63/457$, paid to bank 2. The joint cost is $1497/914$.
+
+Starting with bank 2 requires $573/457$ by the last row, and the other two banks still need $3/2$ between them. Funding bank 1 next at $1/2$ suffices for the pair $\{0,1\}$. Thus order $(2,1,0)$ costs $2517/914$. Starting with bank 1 requires at least $573/252$ and leaves at least one for bank 0. Starting with bank 0 requires at least $517/160$ by the pair $\{0,1\}$ with $y=0$. In that test bank 1 defaults and pays $(9/10)(19/2)+6/4=201/20$, of which bank 0 receives $6/16$. Thus $x\ge9-2-(6/16)(201/20)$. Both alternatives cost more. Division gives $839/499$.
+
+For four banks the largest observed ratio occurs at draw 113, with $\simul=74629/10010$ and $\seq=1593649/154154$. The four-bank example in Section~\ref{sec:cap} has a larger ratio.
+
+\section{Scope and use of AI systems}
+
+\subsection*{Formal statements}
+The declarations in Table~\ref{tab:lean} belong to the namespace \lean{RogersVeraart.FireSaleNetwork} in \lean{RogersVeraart/FireSale.lean}. The first four names also occur under \lean{PalomarFireSale}. There the file \lean{PalomarFireSaleChallenge.lean} states the results and deliberately leaves their proofs open. The proofs are in \lean{PalomarFireSaleSolution.lean}.
+
+\begin{table}[ht]
+\centering
+\caption{Theorem names in Lean 4}\label{tab:lean}
+\small
+\begin{tabularx}{\linewidth}{@{}Yl@{}}
+\toprule
+Statement & Declaration in the indicated namespace\\
+\midrule
+Theorem~\ref{thm:dec}, \eqref{eq:gross} & \lean{firesale_decoupling_le}\\
+Theorem~\ref{thm:dec}, last bound of \eqref{eq:net} & \lean{firesale_decoupling_max}\\
+Theorem~\ref{thm:sharp} & \lean{firesale_decoupling_sharp}\\
+Theorem~\ref{thm:loop} & \lean{firesale_order_independent_triage_penalty}\\
+\midrule
+Lemma~\ref{lem:box}, order and box & \lean{PhiFS_mono}, \lean{PhiFS_mem}, \lean{PhiFS_top}\\
+Lemma~\ref{lem:box}, fixed point below a bound & \lean{exists_fixed_below}\\
+Theorem~\ref{thm:dec}, allowance argument & \lean{hedge_clears}, \lean{bailoutCostFS_le_hedge}\\
+Gross and exposed amounts & \lean{loss_covers}, \lean{exposed_covers}\\
+Half recovery & \lean{firesale_triage_penalty_half}\\
+Prescribed order, \eqref{eq:one} & \lean{firesale_one_order_triage_penalty}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The recorded Lean 4.37.0 run of \texttt{lake build {-}{-}wfail} had no warnings. The four proofs, two transfer theorems and all 51 named fire-sale library theorems report exactly the axioms \texttt{[propext, Classical.choice, Quot.sound]}. The four selected exports passed the comparator with Lean paranoid, lean4lean, nanoda, con-leche, con-ron and Lean default. That run had sandboxing disabled and is not a registry verification.
+
+\subsection*{Scope}
+The results concern solvency at par under the sale rule in \eqref{eq:map}. A bank cannot choose which holdings to sell, and claims and priority remain fixed. The general default-set test, Proposition~\ref{prop:cap}, the examples beyond the two formal families and the comparison of prefix safety with order programs are paper arguments. The stress scenarios and network counts are computations outside Lean. To reproduce them, run \texttt{python3 -B -W error verify/verify\_firesale.py} with Python 3.9 or later. Code and Lean sources belong to the \href{https://github.com/jameskurz-filecoin/math-finance}{companion repository}.
+
+\subsection*{Use of AI systems}
+The author used OpenAI Codex, Anthropic Claude and Google Gemini for mathematical derivations, Lean proofs, independent checks, drafting and verification code. The author takes responsibility for the paper.
+
+\begin{thebibliography}{9}
+\bibitem{CFS}
+R.~Cifuentes, G.~Ferrucci and H.~S. Shin,
+\href{https://doi.org/10.1162/jeea.2005.3.2-3.556}{\emph{Liquidity risk and contagion}},
+Journal of the European Economic Association \textbf{3} (2005), 556--566.
+\bibitem{F}
+Z.~Feinstein,
+\href{https://doi.org/10.1016/j.orl.2017.01.004}{\emph{Financial contagion and asset liquidation strategies}},
+Operations Research Letters \textbf{45} (2017), 109--114.
+\bibitem{BIS}
+C.~Julliard, G.~Pinter, K.~Todorov, J.-C.~Wijnandts and K.~Yuan,
+\href{https://www.bis.org/publications/working-paper-1027-what-drives-repo-haircuts-evidence-uk-market}{\emph{What drives repo haircuts? Evidence from the UK market}},
+BIS Working Papers 1027 (2022).
+\bibitem{K}
+J.~Kurz,
+\href{https://doi.org/10.5281/zenodo.25570879}{\emph{Sharp liquidity commitments in Rogers--Veraart networks. Exact constants on the full recovery square $[0,1]^2$}},
+preprint (2026).
+\bibitem{RV}
+L.~C.~G. Rogers and L.~A.~M. Veraart,
+\href{https://doi.org/10.1287/mnsc.1120.1569}{\emph{Failure and rescue in an interbank network}},
+Management Science \textbf{59} (2013), 882--898.
+\bibitem{FDIC}
+L.~Shibut and G.~de Verges,
+\href{https://www.fdic.gov/analysis/cfr/staff-studies/2020-05.pdf}{\emph{FDIC resolution tasks and approaches. A comparison of the 1980--1994 and 2008--2013 crises}},
+FDIC Staff Studies 20-05 (2020).
+\bibitem{T}
+A.~Tarski, \emph{A lattice-theoretical fixpoint theorem and its applications},
+Pacific Journal of Mathematics \textbf{5} (1955), 285--309.
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,186 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Central Clearing Without Normality: Exact Dealer Thresholds in Lean 4.37.0"
+  description: >-
+    Exact dealer counts at which central clearing helps every symmetric unimodal
+    law with finite mean in the Duffie-Zhu model. The thresholds are 4K-1 other
+    dealers for K >= 3 classes and 8 for K = 2. The package also proves the exact
+    criterion for two counterparties with unequal weights and an impossibility
+    theorem for a factor common across dealers. All statements use native Mathlib
+    measures. 20 theorems are packaged for Palomar and the library has 395.
+  authors:
+    - James Kurz
+  responsible_maintainers:
+    - James Kurz
+  license: MIT
+
+classification:
+  arxiv:
+    - math.PR
+    - q-fin.RM
+  msc2020:
+    - 91G40
+    - 91G45
+    - 60E15
+    - 68V20
+
+sources:
+  - title: "Central Clearing Without Normality: Sharp Distribution-Free Thresholds in the Duffie-Zhu Model"
+    authors:
+      - James Kurz
+    id: "doi:10.5281/zenodo.25570849"
+    type: paper
+    location: "https://doi.org/10.5281/zenodo.25570849"
+    relationship: formalizes
+    author_endorsement: participated
+    note: >-
+      Formalizes Theorem 1 (with a uniform witness at 4K-2 in place of the
+      triangular one), the unimodal case of Corollary 1(b), Theorem 3(b) for
+      M = 2 and its counterexamples, and the across-dealer impossibility
+      assertion of Theorem 4(b) (the accompanying Gaussian finite-count
+      assertion and fixed-R unboundedness remain on paper).
+  - title: "Does a central clearing counterparty reduce counterparty risk?"
+    authors:
+      - Darrell Duffie
+      - Haoxiang Zhu
+    id: "doi:10.1093/rapstu/rar001"
+    type: paper
+    location: "Review of Asset Pricing Studies 1(1), 74-95, 2011"
+    relationship: background
+    note: "Source of the model and of the Gaussian dealer count."
+
+status:
+  scope: >-
+    Unconditional for symmetric unimodal laws. For general symmetric laws the
+    upper bound at M >= 4K-1 with K odd is proved only from a certificate
+    hypothesis (general_clearing_of_certificate). Theorem 3(a), (c), (d), the
+    grid table and Theorem 4(a) of the paper are not formalized.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+  main_results:
+    - declaration: PalomarDuffieZhu.mom_of_iid
+      file: lean/duffie-zhu/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/duffie-zhu/comparator_duffie_zhu.json
+      literature_dependencies: []
+    - declaration: PalomarDuffieZhu.gain_fourier
+      file: lean/duffie-zhu/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/duffie-zhu/comparator_duffie_zhu.json
+      literature_dependencies: []
+    - declaration: PalomarDuffieZhu.gain_mono
+      file: lean/duffie-zhu/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/duffie-zhu/comparator_duffie_zhu.json
+      literature_dependencies: []
+    - declaration: PalomarDuffieZhu.even_gain_nonpos
+      file: lean/duffie-zhu/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/duffie-zhu/comparator_duffie_zhu.json
+      literature_dependencies: []
+    - declaration: PalomarDuffieZhu.unimodal_isSymmetric
+      file: lean/duffie-zhu/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/duffie-zhu/comparator_duffie_zhu.json
+      literature_dependencies: []
+    - declaration: PalomarDuffieZhu.density_isUnimodal
+      file: lean/duffie-zhu/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/duffie-zhu/comparator_duffie_zhu.json
+      literature_dependencies: []
+    - declaration: PalomarDuffieZhu.gaussian_isUnimodal
+      file: lean/duffie-zhu/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/duffie-zhu/comparator_duffie_zhu.json
+      literature_dependencies: []
+    - declaration: PalomarDuffieZhu.unimodal_cf
+      file: lean/duffie-zhu/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/duffie-zhu/comparator_duffie_zhu.json
+      literature_dependencies: []
+    - declaration: PalomarDuffieZhu.sinc_floor
+      file: lean/duffie-zhu/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/duffie-zhu/comparator_duffie_zhu.json
+      literature_dependencies: []
+    - declaration: PalomarDuffieZhu.unimodal_cf_floor
+      file: lean/duffie-zhu/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/duffie-zhu/comparator_duffie_zhu.json
+      literature_dependencies: []
+    - declaration: PalomarDuffieZhu.unimodal_clearing
+      file: lean/duffie-zhu/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/duffie-zhu/comparator_duffie_zhu.json
+      literature_dependencies: []
+    - declaration: PalomarDuffieZhu.unimodal_clearing_two
+      file: lean/duffie-zhu/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/duffie-zhu/comparator_duffie_zhu.json
+      literature_dependencies: []
+    - declaration: PalomarDuffieZhu.uniform_fails
+      file: lean/duffie-zhu/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/duffie-zhu/comparator_duffie_zhu.json
+      literature_dependencies: []
+    - declaration: PalomarDuffieZhu.uniform_two_seven
+      file: lean/duffie-zhu/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/duffie-zhu/comparator_duffie_zhu.json
+      literature_dependencies: []
+    - declaration: PalomarDuffieZhu.unimodal_threshold
+      file: lean/duffie-zhu/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/duffie-zhu/comparator_duffie_zhu.json
+      literature_dependencies: []
+    - declaration: PalomarDuffieZhu.unimodal_threshold_two
+      file: lean/duffie-zhu/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/duffie-zhu/comparator_duffie_zhu.json
+      literature_dependencies: []
+    - declaration: PalomarDuffieZhu.two_counterparty_clearing
+      file: lean/duffie-zhu/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/duffie-zhu/comparator_duffie_zhu.json
+      literature_dependencies: []
+    - declaration: PalomarDuffieZhu.rare_scales_failure
+      file: lean/duffie-zhu/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/duffie-zhu/comparator_duffie_zhu.json
+      literature_dependencies: []
+    - declaration: PalomarDuffieZhu.two_counterparty_threshold
+      file: lean/duffie-zhu/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/duffie-zhu/comparator_duffie_zhu.json
+      literature_dependencies: []
+    - declaration: PalomarDuffieZhu.common_factor_impossibility
+      file: lean/duffie-zhu/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/duffie-zhu/comparator_duffie_zhu.json
+      literature_dependencies: []

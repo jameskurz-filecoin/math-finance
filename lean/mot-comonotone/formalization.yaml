@@ -1,0 +1,193 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Comonotonicity gaps in multi-asset martingale optimal transport: Lean 4.37.0"
+  description: >-
+    Twelve theorems about two-date martingale laws of d assets with prescribed,
+    finitely supported scalar marginals on the real line. Basket calls with
+    nonnegative weights, and all maxima of two affine payoffs with ordered
+    slopes, have no comonotonicity gap for any d. Two kinks or a negative weight
+    can create a gap already for d = 3. For the quadratic payoff
+    sum_(i<j) y_i y_j the gap is 0 for d = 2, at most 1/8 for d = 3 on [0, 1],
+    and at most (d-2)/(d-1) S_tau for d >= 2, and both constants are sharp. The
+    library has 669 declarations (535 theorems) in 11 modules, and the solution
+    file adds 71 (32 theorems).
+  authors:
+    - James Kurz
+  responsible_maintainers:
+    - James Kurz
+  license: MIT
+
+classification:
+  arxiv:
+    - math.PR
+    - math.OC
+    - q-fin.MF
+  msc2020:
+    - 49Q22
+    - 60G42
+    - 91G20
+
+sources:
+  - title: "Sharp comonotonicity errors in multi-asset martingale optimal transport"
+    authors:
+      - James Kurz
+    id: "sharp-comonotonicity-errors-mot-preprint"
+    type: paper
+    location: "Manuscript"
+    relationship: formalizes
+    author_endorsement: participated
+    note: >-
+      The quadratic results formalize this manuscript. The basket call and
+      two-branch theorems and the two-kink and spread call examples are proved
+      in this package and are not taken from the manuscript.
+  - title: "Dimension Reduction in Martingale Optimal Transport: Geometry and Robust Option Pricing"
+    authors:
+      - Joshua Zoen-Git Hiew
+      - Tongseok Lim
+      - Brendan Pass
+      - Marcelo Cruz de Souza
+    id: "arXiv:2309.04947"
+    type: paper
+    location: "arXiv:2309.04947v3, January 2026, https://arxiv.org/abs/2309.04947v3"
+    relationship: background
+    note: "Establishes comonotone date-one dimension reduction for two assets under supermodular payoffs and exhibits a three-asset quadratic counterexample. No formal proof in this package depends on it."
+
+status:
+  scope: >-
+    All laws are finitely supported. Marginals without finite support, sharpness
+    of the constant for the variance bound S_sigma, and the unit-range bounds
+    for d >= 4 are not formalized. PalomarChallenge.lean contains 12 sorry
+    placeholders by design. All other files have none.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - propext
+    - Classical.choice
+    - Quot.sound
+  main_results:
+    - declaration: PalomarMOTComonotone.basket_call_exact_comonotone
+      file: lean/mot-comonotone/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/mot-comonotone/comparator_mot_comonotone.json
+      literature_dependencies: []
+    - declaration: PalomarMOTComonotone.two_branch_exact_comonotone
+      file: lean/mot-comonotone/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/mot-comonotone/comparator_mot_comonotone.json
+      literature_dependencies: []
+    - declaration: PalomarMOTComonotone.basket_call_separable_exact_comonotone
+      file: lean/mot-comonotone/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/mot-comonotone/comparator_mot_comonotone.json
+      literature_dependencies: []
+    - declaration: PalomarMOTComonotone.two_branch_optimum
+      file: lean/mot-comonotone/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/mot-comonotone/comparator_mot_comonotone.json
+      literature_dependencies: []
+    - declaration: PalomarMOTComonotone.basket_call_gap_eq_zero
+      file: lean/mot-comonotone/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/mot-comonotone/comparator_mot_comonotone.json
+      literature_dependencies: []
+    - declaration: PalomarMOTComonotone.two_kink_gap
+      file: lean/mot-comonotone/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/mot-comonotone/comparator_mot_comonotone.json
+      literature_dependencies: []
+    - declaration: PalomarMOTComonotone.spread_call_gap
+      file: lean/mot-comonotone/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/mot-comonotone/comparator_mot_comonotone.json
+      literature_dependencies: []
+    - declaration: PalomarMOTComonotone.two_asset_exact_comonotone
+      file: lean/mot-comonotone/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/mot-comonotone/comparator_mot_comonotone.json
+      literature_dependencies: []
+    - declaration: PalomarMOTComonotone.quadratic_gap
+      file: lean/mot-comonotone/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/mot-comonotone/comparator_mot_comonotone.json
+      literature_dependencies: []
+    - declaration: PalomarMOTComonotone.three_asset_sharp_gap
+      file: lean/mot-comonotone/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/mot-comonotone/comparator_mot_comonotone.json
+      literature_dependencies: []
+    - declaration: PalomarMOTComonotone.volatility_gap_bound
+      file: lean/mot-comonotone/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/mot-comonotone/comparator_mot_comonotone.json
+      literature_dependencies: []
+    - declaration: PalomarMOTComonotone.volatility_gap_sharp
+      file: lean/mot-comonotone/PalomarSolution.lean
+      sorry_count: 0
+      axioms: [propext, Classical.choice, Quot.sound]
+      comparator_config: lean/mot-comonotone/comparator_mot_comonotone.json
+      literature_dependencies: []
+
+alignment:
+  - informal_claim: "For any d, w >= 0 and K, every martingale law is dominated for (sum w_i y_i - K)_+ by one with the same marginals and a comonotone date-one law."
+    declaration: PalomarMOTComonotone.basket_call_exact_comonotone
+    module: PalomarChallenge
+    status: proved
+    note: "basket_call_gap_eq_zero gives the equality of the two suprema, basket_call_separable_exact_comonotone adds separable payoffs."
+  - informal_claim: "The same for max(sum a_i y_i + c_0, sum b_i y_i + c_1) with a <= b."
+    declaration: PalomarMOTComonotone.two_branch_exact_comonotone
+    module: PalomarChallenge
+    status: proved
+    note: "two_branch_optimum gives attainment and equality of both optimal values in feasible markets."
+  - informal_claim: "Two kinks fail: optima 1 and 7/8 for (S-1)_+ + (S-2)_+ with S = y_1 + y_2 + y_3."
+    declaration: PalomarMOTComonotone.two_kink_gap
+    module: PalomarChallenge
+    status: proved
+    note: "One explicit market with marginals on [0, 1]."
+  - informal_claim: "A negative weight fails: optima 1/2 and 0 for (y_1 + y_2 - y_3 - 1)_+."
+    declaration: PalomarMOTComonotone.spread_call_gap
+    module: PalomarChallenge
+    status: proved
+    note: "The market is static: three fair coins with equal marginals at both dates."
+  - informal_claim: "Two assets: no gap for y_1 y_2."
+    declaration: PalomarMOTComonotone.two_asset_exact_comonotone
+    module: PalomarChallenge
+    status: proved
+    note: "Finitely supported marginals on the real line."
+  - informal_claim: "Three assets: the largest gap of y_1 y_2 + y_1 y_3 + y_2 y_3 on [0, 1] is 1/8."
+    declaration: PalomarMOTComonotone.three_asset_sharp_gap
+    module: PalomarChallenge
+    status: proved
+    note: "quadratic_gap gives the extremal market."
+  - informal_claim: "The gap of sum_(i<j) y_i y_j is at most (d-2)/(d-1) S_tau, and the constant is sharp."
+    declaration: PalomarMOTComonotone.volatility_gap_bound
+    module: PalomarChallenge
+    status: proved
+    note: "volatility_gap_sharp states that the constant is the supremum of the ratio."
+
+automation:
+  methods:
+    - method: agent
+      models:
+        - Anthropic Claude
+      notes: >-
+        The basket call theorems, the counterexamples and the packaging were
+        written by an AI agent under the direction of James Kurz. Tools used
+        for the earlier modules are not recorded here.
+
+review:
+  status: self-assessed
+  notes: >-
+    Checked by the Lean 4.37.0 kernel. Not externally peer-reviewed.

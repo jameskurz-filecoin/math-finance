@@ -1,5 +1,7 @@
-import RogersVeraart.RecordDuality
-import RogersVeraart.Boundary
+module
+
+public import RogersVeraart.RecordDuality
+public import RogersVeraart.Boundary
 
 /-!
 # Sharpness: the reciprocal pair and the directed triangle
@@ -8,6 +10,8 @@ import RogersVeraart.Boundary
 * `isLeast_C3`: the exact cost of the directed triangle, a bilaterally netted network.
 * `K2_boundary_zero`, `C3_boundary_zero`: the ratios `1/2` and `1/3` at `b = 1`, `a = 0`.
 -/
+
+@[expose] public section
 
 open Finset
 open scoped BigOperators

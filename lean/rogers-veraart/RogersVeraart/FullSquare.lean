@@ -1,4 +1,6 @@
-import RogersVeraart.Unbalanced
+module
+
+public import RogersVeraart.Unbalanced
 
 /-!
 # The exact constant on the whole square, for networks of every size
@@ -19,6 +21,8 @@ For `a < b < 1` the banks are ordered at random. The order has the Plackett–Lu
 * `back_le`, `perBank_expectation_le`: the potential argument and the per-bank theorem.
 * `bailoutCost_le_twoBankConst`, `isLUB_solvent_all`, `isLUB_ratios_all`: the constant on `[0, 1]²`.
 -/
+
+@[expose] public section
 
 open Finset Matrix Filter Topology
 open scoped BigOperators

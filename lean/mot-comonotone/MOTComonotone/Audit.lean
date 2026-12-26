@@ -1,12 +1,27 @@
-import MOTComonotone.MainTheorem
-import MOTComonotone.GeneralD
+module
+
+import all MOTComonotone.Defs
+import all MOTComonotone.SharpMarket
+import all MOTComonotone.ScalarLemma
+import all MOTComonotone.Coupling
+import all MOTComonotone.Kernel
+import all MOTComonotone.TwoAssetReduction
+import all MOTComonotone.MixtureBound
+import all MOTComonotone.MainTheorem
+import all MOTComonotone.GeneralD
+import all MOTComonotone.BasketCallExact
+import all MOTComonotone.Flagship
+import all MOTComonotone
+import all PalomarSolution
+public meta import Lean.Elab.Command
+public meta import Lean.Util.CollectAxioms
 
 /-!
-# Axiom audit
+# Axiom audit of `MOTComonotone` and `PalomarSolution`
 
 Each `#print axioms` line must report a subset of `[propext, Classical.choice, Quot.sound]`.
-The final command checks every declaration of the library, and fails the build otherwise. It also
-counts the part of the library that does not involve `GeneralD.lean`.
+The final command checks every declaration of both libraries and fails the build otherwise.  The
+modules are loaded with `import all`, so that proofs, and not only statements, are inspected.
 -/
 
 open MOTComonotone
@@ -42,28 +57,69 @@ open MOTComonotone
 #print axioms starFree_card
 #print axioms general_sharpness
 #print axioms isLUB_gap_ratio
+#print axioms MOTComonotone.scalar_swap
+#print axioms MOTComonotone.Exchangeable.add_separable
+#print axioms MOTComonotone.exchangeable_basketCall
+#print axioms MOTComonotone.Exchangeable.uncross
+#print axioms MOTComonotone.exists_comonotone_of_exchangeable
+#print axioms MOTComonotone.basket_call_exact_comonotone
+#print axioms MOTComonotone.basket_call_exact_comonotone_unit
+#print axioms MOTComonotone.basket_call_separable_exact_comonotone
+#print axioms MOTComonotone.two_branch_exact_comonotone
+#print axioms MOTComonotone.two_branch_exact_comonotone_unit
+#print axioms MOTComonotone.two_branch_optimum
+#print axioms MOTComonotone.two_branch_sSup_eq
+#print axioms MOTComonotone.basket_call_optimum
+#print axioms MOTComonotone.basket_call_sSup_eq
+#print axioms MOTComonotone.two_kink_gap
+#print axioms MOTComonotone.spread_call_gap
+#print axioms MOTComonotone.sharp_dichotomy
+#print axioms MOTComonotone.three_asset_sharp_gap
+#print axioms MOTComonotone.quadratic_gap
+#print axioms MOTComonotone.volatility_gap_bound
+#print axioms MOTComonotone.volatility_gap_sharp
+#print axioms MOTComonotone.two_branch_gap_eq_zero
+#print axioms MOTComonotone.basket_call_gap_eq_zero
+
+-- the twelve statements of the challenge
+#print axioms PalomarMOTComonotone.basket_call_exact_comonotone
+#print axioms PalomarMOTComonotone.two_branch_exact_comonotone
+#print axioms PalomarMOTComonotone.basket_call_separable_exact_comonotone
+#print axioms PalomarMOTComonotone.two_branch_optimum
+#print axioms PalomarMOTComonotone.basket_call_gap_eq_zero
+#print axioms PalomarMOTComonotone.two_kink_gap
+#print axioms PalomarMOTComonotone.spread_call_gap
+#print axioms PalomarMOTComonotone.two_asset_exact_comonotone
+#print axioms PalomarMOTComonotone.quadratic_gap
+#print axioms PalomarMOTComonotone.three_asset_sharp_gap
+#print axioms PalomarMOTComonotone.volatility_gap_bound
+#print axioms PalomarMOTComonotone.volatility_gap_sharp
 
 open Lean Elab Command in
 run_cmd do
   let env ← getEnv
   let allowed : List Name := [``propext, ``Classical.choice, ``Quot.sound]
+  let expected : List Name := [`MOTComonotone.Defs, `MOTComonotone.SharpMarket,
+    `MOTComonotone.ScalarLemma, `MOTComonotone.Coupling, `MOTComonotone.Kernel,
+    `MOTComonotone.TwoAssetReduction, `MOTComonotone.MixtureBound, `MOTComonotone.MainTheorem,
+    `MOTComonotone.GeneralD, `MOTComonotone.BasketCallExact, `MOTComonotone.Flagship,
+    `PalomarSolution]
+  let mut seen : List Name := []
   let mut thms : Nat := 0
   let mut decls : Nat := 0
-  let mut newThms : Nat := 0
-  let mut newDecls : Nat := 0
   for (name, data) in env.header.moduleNames.zip env.header.moduleData do
-    unless (`MOTComonotone).isPrefixOf name do continue
+    unless (`MOTComonotone).isPrefixOf name || name == `PalomarSolution do continue
+    let mut t : Nat := 0
     for n in data.constNames do
       let some c := env.find? n | throwError "missing declaration {n}"
       if c matches ConstantInfo.axiomInfo _ then throwError "axiom declared: {n}"
-      decls := decls + 1
-      if c matches ConstantInfo.thmInfo _ then thms := thms + 1
-      if name == `MOTComonotone.GeneralD then
-        newDecls := newDecls + 1
-        if c matches ConstantInfo.thmInfo _ then newThms := newThms + 1
+      if c matches ConstantInfo.thmInfo _ then t := t + 1
       for a in ← liftCoreM (collectAxioms n) do
         unless allowed.contains a do throwError "{n} depends on {a}"
-  if thms == 0 then throwError "no theorems found"
-  logInfo m!"three-asset part: {decls - newDecls} declarations, {thms - newThms} theorems; {
-    ""}general part: {newDecls} declarations, {newThms} theorems"
+    if t > 0 then seen := name :: seen
+    decls := decls + data.constNames.size
+    thms := thms + t
+    logInfo m!"{name}: {data.constNames.size} declarations, {t} theorems"
+  for m in expected do
+    unless seen.contains m do throwError "no theorems found in {m}"
   logInfo m!"checked {decls} declarations, {thms} of them theorems: standard axioms only"

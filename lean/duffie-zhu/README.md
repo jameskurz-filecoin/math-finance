@@ -1,40 +1,61 @@
-# Duffie–Zhu thresholds in Lean
+# Duffie–Zhu clearing thresholds in Lean
 
-Run these commands from this directory with Lean and Mathlib v4.37.0.
+A dealer trades `K` classes with `M` other dealers and may clear one class. This package proves the exact dealer counts at which clearing lowers expected exposure for **every** symmetric unimodal law with finite mean.
+
+| Classes | Exact condition on other dealers | Theorem |
+| --- | --- | --- |
+| `K ≥ 3` | `M ≥ 4K - 1` | `unimodal_threshold` |
+| `K = 2` | `M ≥ 8` | `unimodal_threshold_two` |
+
+These are "if and only if" statements about native Mathlib measures. They take no certificate, numerical bound or external computation as a hypothesis.
+
+## Build
+
+Lean and Mathlib v4.37.0.
 
 ```sh
-~/.elan/bin/lake build
-~/.elan/bin/lake env lean DuffieZhu/Audit.lean
+lake build --wfail
+lake build PalomarChallenge
 ```
 
-## What this does and does not prove
+The library has 395 theorems. Each depends only on `propext`, `Classical.choice` and `Quot.sound`. There is no `sorry`, `admit`, custom `axiom` or `native_decide`, except for the deliberate stubs in `PalomarChallenge.lean`.
 
-The development has 130 theorems. Each depends only on `propext`, `Classical.choice` and `Quot.sound`. There is no `sorry`, `admit`, custom `axiom` or `native_decide`.
+## What is proved without extra hypotheses
 
-- **Proved for finite symmetric laws (`SymLaw`):** monotonicity in the number of dealers, the fair-sign and even-K impossibility results, the even-K exclusion bound, exact rational refutations, and the Fourier reduction.
-- **Proved conditionally:** the upper bounds. `clearing_pl`, `clearing_dyadic` and `clearing_of_floor` take a certificate and its inequalities as hypotheses. The certificates themselves are checked outside Lean with 140-bit Arb arithmetic.
-- **Not covered:** the theorems for unimodal laws, unequal weights and common factors. No nondegenerate finite law is unimodal, so no `SymLaw` theorem applies to any nondegenerate unimodal law. Those proofs are analytic arguments in the manuscript.
+- **The unimodal class.** `IsUnimodalLaw` is the law of `U * Y` with `U` uniform on `[-1,1]` and `Y ≥ 0` independent with mean in `(0,∞)`. `density_isUnimodal` shows it contains every law with an even density that is nonincreasing on `(0,∞)` and has finite mean. `gaussian_isUnimodal` is an instance.
+- **Characteristic functions.** `unimodal_cf` gives `E sinc(tY)`. `sinc_floor` gives `sinc ≥ -0.2174`, and `unimodal_cf_floor` passes it to every law in the class.
+- **Fourier comparison.** `gain_fourier` holds for every symmetric law with finite mean, with the exact constant `π/2`.
+- **Failure below the threshold.** The uniform law fails at `M = 4K - 2` for every `K ≥ 3` (`uniform_fails`) and at `(2, 7)` (`uniform_two_seven`).
+- **Unequal weights.** Two counterparties suffice for every symmetric unimodal law exactly when `∑ √|w j / w₀| ≤ 1/2` (`two_counterparty_threshold`). Sufficiency holds for all symmetric laws. Every `M < 1 + 2 ∑ √|w j / w₀|` fails for some bounded unimodal law (`rare_scales_failure`).
+- **Common factor across dealers.** One pair of bounded unit-variance unimodal laws fails at every `M ≥ 1` (`common_factor_impossibility`).
 
-## Conventions
+## What remains conditional or is not covered
 
-Import `DuffieZhu` and open the `DuffieZhu` namespace. All moment and gain theorems use finite symmetric laws. The parameter `M` counts other dealers. The nondegeneracy condition is `0 < a X 1`.
+- **General symmetric laws, upper bound.** `general_clearing_of_certificate` (odd `K`, or a nonnegative characteristic function) and `general_clearing_of_floor` still take the kernel certificate as a hypothesis. The paper checks those certificates with 140-bit Arb arithmetic outside Lean. The unimodal theorems do not use them.
+- **Not formalized.** The formula for large cleared classes, the small-weight expansion, the 56-cell table, the within-pair common factor, and the triangular witness (the uniform law is used instead).
 
-## Declaration map
+## How the unimodal proof works
 
-| File in DuffieZhu | Main declarations |
+The paper compares inverse-sinc coordinates and checks integrals numerically. The Lean proof uses a rational substitute.
+
+1. `9 sinc x + 3 sinc² x ≤ 5 cos x + 7` for all real `x` (`sinc_curve`).
+2. Hence `x² (1/(1 - sinc x) - 3/10)` is nondecreasing, which bounds `1 - sinc(l x)` by a concave rational function of `1 - sinc x` for every real `l ≥ 1` (`sinc_dilation`). Concavity passes the bound to mixtures (`unimodal_dilation`).
+3. The layer density divided by `1 - 3/20 s²` is therefore nonincreasing (`density_weight`), so a kernel with one sign change is controlled by one integral (`crossing_compare`).
+4. That integral is a rational combination of `β n = ∫₀¹ (1-x²)ⁿ`. The comparison for all `K ≥ 3` follows because `β n² (n + 4/5)` is nonincreasing (`beta_sq_antitone`).
+
+`K = 4` also needs a bound for the oscillating tail (`TailLoss`). `K = 2` needs a sharper cubic curve and an exact tail estimate (`CubicCurve`, `TwoClasses`).
+
+## Files
+
+| File in `DuffieZhu` | Content |
 | --- | --- |
-| Defs | `SymLaw` represents expectation by a finite normalized sum. `SymLaw.iid` iterates convolution. The model uses `a`, `G`, `phi`, `h`, `theta`. |
-| Monotonicity | `leaveOne`, `moment_step`, `moment_antitone`, `gain_monotone`, `gain_nonpos`. |
-| RademacherAndEven | `rad_recurrence`, `mass_binomial`, `rad_even_closed`, `even_impossible`, `odd_sharp`, `kernel_strict`, `even_kernel`, `sparse_expansion`, `sparse_sharp`. |
-| GaussianRefutation | `gaussian_cutoff`, `lattice_gain`, `lattice_negative`, `uniform_sign`, `triangular_sign`. The law on −3 through 3 has weights (2,3,3,4,3,3,2)/20 and gain −302163729/128000000000 at (3,10). The two rational signs evaluate inclusion–exclusion sums. |
-| CoreReduction | `angle`, `negative_removal`, `gain_cost`, `even_gain_nonpos`, `kernel_integral`, `density_valid`, `layer_fubini`, `gain_reduction`. The Fourier normalization `scale` is proved positive, which suffices for signs. |
-| CoreReduction | `truncation`, `pl_positive`, `dyadic_summation`, `dyadic_positive`, `dyadic_pK`, `clearing_pl`, `clearing_dyadic`. The bounded primitive `U` equals the dyadic sum divided by its argument. Doubling removes half the density's integral, giving strictness without a limiting argument. |
-| CoreReduction | `power_separation`, `log_separation`, `integer_distance`, `sine_separation`, `asymptotic_margins`, `sign_change`, `uniform_margin`, `Triangular.derivative`, `Triangular.crossing`, `Triangular.middle_bound`, `Triangular.uniform_negative`. |
-| Floor | `clearing_of_floor`: a conditional bound for laws with characteristic function at least −c, for K ≥ 3. |
-| Audit | One `#print axioms` per theorem. The permitted dependencies are `propext`, `Classical.choice`, and `Quot.sound`. |
+| `Defs`, `Monotonicity`, `RademacherAndEven`, `GaussianRefutation`, `CoreReduction`, `Floor` | Original library for finite symmetric laws |
+| `General` | Moments, Fourier comparison and the conditional reductions for general measures |
+| `Unimodal`, `Khintchine` | The unimodal class, its characteristic function and the density criterion |
+| `SincCurve`, `Stopped`, `UnconditionalCerts`, `TailLoss` | Sufficiency for `K ≥ 3` |
+| `CubicCurve`, `ScaleValue`, `TwoClasses` | Sufficiency for `K = 2` |
+| `UniformUpper`, `Sharpness` | Failure of the uniform law and the exact thresholds |
+| `UnequalWeights`, `RareScales`, `CommonFactor` | Unequal weights and the common factor |
+| `Audit` | One `#print axioms` per library theorem |
 
-## Scope of certification
-
-The upper reductions take explicit certificate functions and inequalities. The resulting gain bounds cover odd K ≥ 3 and laws with nonnegative characteristic function for K ≥ 3. The density has positive integral, as required for strictness. Its normalization is √K times the density in the notes.
-
-The lower comparison requires an integrable weighted derivative and a nonnegative tail weight. The final triangular estimate takes the transformed integral identity, weight conditions and scaled bounds as hypotheses. The continuous-law transformation and the external Arb checks are outside this development. No result imports Python output into Lean.
+At the top level, `PalomarChallenge.lean` states 20 theorems using Mathlib only, `PalomarSolution.lean` proves them with explicit terms, `comparator_duffie_zhu.json` configures the comparison, and `Audit.lean` reports their axioms.
