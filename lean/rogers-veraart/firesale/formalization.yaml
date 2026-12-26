@@ -36,7 +36,7 @@ classification:
     - math.OC
   msc2020:
     - 91G45
-    - 91B30
+    - 91G40
     - 90C05
 
 sources:
@@ -54,8 +54,9 @@ sources:
       Theorem 3 (plus the single-order penalty) directly from the joint
       payment-price clearing operator in Lean 4.37.0 with full liquidation on
       strict default and monotone inverse demand curves. The general two-bank
-      4/3 upper bound and three-/four-bank numerical draws remain proved on
-      paper and checked in papers/04-firesale-interbank-liquidity/verify/verify_firesale.py.
+      3/2 upper bound (4/3 without outside-creditor deficits) and three-/four-bank
+      numerical draws remain proved on paper and checked in
+      papers/04-firesale-interbank-liquidity/verify/verify_firesale.py.
   - title: "Sharp Liquidity Commitments in Rogers-Veraart Clearing Networks"
     authors:
       - James Kurz
@@ -89,9 +90,9 @@ status:
     native_decide, and strictly [propext, Classical.choice, Quot.sound].
     PalomarFireSaleChallenge.lean (194 lines, 9,275 bytes) intentionally
     contains 4 sorry stubs discharged verbatim by pure term-mode wrappers in
-    PalomarFireSaleSolution.lean. The general two-bank 4/3 upper bound for
-    sequential triage and the multi-bank stress-test tables remain on paper and
-    in verify/verify_firesale.py.
+    PalomarFireSaleSolution.lean. The general two-bank 3/2 upper bound (4/3
+    without outside-creditor deficits) for sequential triage and the multi-bank
+    stress-test tables remain on paper and in verify/verify_firesale.py.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -139,7 +140,7 @@ alignment:
     declaration: PalomarFireSale.firesale_order_independent_triage_penalty
     module: PalomarFireSaleChallenge
     status: proved
-    note: "The matching general two-bank 4/3 upper bound is proved on paper and verified across 60,000 draws in verify_firesale.py."
+    note: "The general two-bank 3/2 upper bound (4/3 without outside-creditor deficits) is proved on paper and verified across 60,000 draws in verify_firesale.py."
 
 automation:
   methods:

@@ -41,7 +41,7 @@ classification:
     - math.OC
   msc2020:
     - 91G45
-    - 91B30
+    - 91G40
     - 90C05
     - 60J10
 

@@ -30,18 +30,20 @@ classification:
     - 91G20
 
 sources:
-  - title: "Sharp comonotonicity errors in multi-asset martingale optimal transport"
+  - title: "Exact Basket-Call Dimension Reduction and Sharp Comonotonicity Errors in Multi-Asset Martingale Optimal Transport"
     authors:
       - James Kurz
-    id: "sharp-comonotonicity-errors-mot-preprint"
+    id: "doi:10.5281/zenodo.25570890"
     type: paper
-    location: "Manuscript"
+    location: "https://doi.org/10.5281/zenodo.25570890 (companion repository https://github.com/jameskurz-filecoin/math-finance)"
     relationship: formalizes
     author_endorsement: participated
     note: >-
-      The quadratic results formalize this manuscript. The basket call and
-      two-branch theorems and the two-kink and spread call examples are proved
-      in this package and are not taken from the manuscript.
+      Formalizes the finitely supported core of the v2 manuscript: Theorem 1.1
+      (exact all-dimensions basket-call and ordered two-branch comonotone
+      reduction), explicit two-kink (1/8) and spread-call (1/2) failure
+      examples, the sharp three-asset unit-cube quadratic error 1/8, and the
+      sharp volatility-weighted bound (d-2)/(d-1) S_tau for every d >= 2.
   - title: "Dimension Reduction in Martingale Optimal Transport: Geometry and Robust Option Pricing"
     authors:
       - Joshua Zoen-Git Hiew
@@ -182,10 +184,18 @@ automation:
     - method: agent
       models:
         - Anthropic Claude
+        - OpenAI
+        - Google Gemini
+      tool_setup: >-
+        Human-directed iterative proof discovery, Lean 4.37.0 formalization,
+        refactoring, and cross-model adversarial auditing orchestrated by James
+        Kurz across frontier coding/reasoning agents with Lean 4.37.0 kernel
+        verification.
       notes: >-
-        The basket call theorems, the counterexamples and the packaging were
-        written by an AI agent under the direction of James Kurz. Tools used
-        for the earlier modules are not recorded here.
+        James Kurz directed the research program, selected problem formulations
+        and verification boundaries, reviewed the definitions and main
+        statements, and takes full responsibility for the formalization and
+        companion manuscript.
 
 review:
   status: self-assessed

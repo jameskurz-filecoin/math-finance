@@ -30,9 +30,9 @@ sources:
   - title: "Central Clearing Without Normality: Sharp Distribution-Free Thresholds in the Duffie-Zhu Model"
     authors:
       - James Kurz
-    id: "doi:10.5281/zenodo.25570849"
+    id: "doi:10.5281/zenodo.25570848"
     type: paper
-    location: "https://doi.org/10.5281/zenodo.25570849"
+    location: "https://doi.org/10.5281/zenodo.25570848"
     relationship: formalizes
     author_endorsement: participated
     note: >-
@@ -184,3 +184,30 @@ status:
       axioms: [propext, Classical.choice, Quot.sound]
       comparator_config: lean/duffie-zhu/comparator_duffie_zhu.json
       literature_dependencies: []
+
+automation:
+  methods:
+    - method: agent
+      models:
+        - Anthropic Claude
+        - OpenAI
+        - Google Gemini
+      tool_setup: >-
+        Human-directed iterative proof discovery, Lean 4.37.0 formalization,
+        refactoring, and cross-model adversarial auditing orchestrated by James
+        Kurz across frontier coding/reasoning agents with Lean 4.37.0 kernel
+        verification.
+      notes: >-
+        James Kurz directed the research program, selected problem formulations
+        and verification boundaries, reviewed the definitions and main
+        statements, and takes full responsibility for the formalization and
+        companion manuscript.
+
+review:
+  status: self-assessed
+  notes: >-
+    Verified mechanically by the Lean 4.37.0 kernel (zero sorry in all built
+    library, solution, and audit files, zero warnings under `lake build --wfail`,
+    zero admit, zero native_decide, strictly [propext, Classical.choice,
+    Quot.sound]) and independently cross-model audited for mathematical fidelity
+    and Palomar v0.4 compliance. Not externally peer-reviewed.
