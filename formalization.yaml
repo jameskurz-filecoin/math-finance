@@ -15,6 +15,7 @@ papers:
     version: v2
     zenodo_concept_doi: 10.5281/zenodo.25570848
     zenodo_v1_doi: 10.5281/zenodo.25570849
+    zenodo_v2_doi: 10.5281/zenodo.25661750
     ssrn_abstract_id: 7858401
     lean_package: lean/duffie-zhu
     palomar_metadata: lean/duffie-zhu/formalization.yaml
@@ -128,6 +129,7 @@ papers:
     version: v2
     zenodo_concept_doi: 10.5281/zenodo.25570890
     zenodo_v1_doi: 10.5281/zenodo.25570891
+    zenodo_v2_doi: 10.5281/zenodo.25661851
     ssrn_abstract_id: 7858402
     lean_package: lean/mot-comonotone
     palomar_metadata: lean/mot-comonotone/formalization.yaml
@@ -190,6 +192,8 @@ papers:
   - id: 04-firesale-interbank-liquidity
     title: "Joint Interbank and Fire-Sale Contagion: Exact Liquidity Decoupling and the Cost of Sequential Triage"
     version: v1
+    zenodo_concept_doi: 10.5281/zenodo.25662294
+    zenodo_v1_doi: 10.5281/zenodo.25662295
     lean_package: lean/rogers-veraart
     palomar_metadata: lean/rogers-veraart/firesale/formalization.yaml
     palomar_comparator: lean/rogers-veraart/comparator_firesale.json

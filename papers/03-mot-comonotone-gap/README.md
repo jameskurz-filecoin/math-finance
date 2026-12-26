@@ -2,7 +2,7 @@
 
 **Author:** James Kurz ([ORCID 0009-0005-1784-7675](https://orcid.org/0009-0005-1784-7675))  
 **Files:** [paper.pdf](paper.pdf) · [paper.tex](paper.tex) · [Lean 4 library](../../lean/mot-comonotone/) · [Exact verifiers](verify/)  
-**Zenodo Concept DOI:** [`10.5281/zenodo.25570890`](https://doi.org/10.5281/zenodo.25570890) · **SSRN:** [`7858402`](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7858402)
+**Zenodo:** [`10.5281/zenodo.25661851`](https://doi.org/10.5281/zenodo.25661851) (v2; Concept DOI [`10.5281/zenodo.25570890`](https://doi.org/10.5281/zenodo.25570890)) · **SSRN:** [`7858402`](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7858402)
 
 ## Plain-English Summary
 

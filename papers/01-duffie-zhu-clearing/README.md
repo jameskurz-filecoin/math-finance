@@ -2,7 +2,7 @@
 
 **Author:** James Kurz ([ORCID 0009-0005-1784-7675](https://orcid.org/0009-0005-1784-7675))  
 **Files:** [paper.pdf](paper.pdf) · [paper.tex](paper.tex) · [Lean 4 library](../../lean/duffie-zhu/) · [Arb verifiers](verify/)  
-**Zenodo Concept DOI:** [`10.5281/zenodo.25570848`](https://doi.org/10.5281/zenodo.25570848) · **SSRN:** [`7858401`](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7858401)
+**Zenodo:** [`10.5281/zenodo.25661750`](https://doi.org/10.5281/zenodo.25661750) (v2; Concept DOI [`10.5281/zenodo.25570848`](https://doi.org/10.5281/zenodo.25570848)) · **SSRN:** [`7858401`](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7858401)
 
 ## Plain-English Summary
 

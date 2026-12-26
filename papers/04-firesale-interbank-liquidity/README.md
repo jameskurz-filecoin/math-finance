@@ -1,6 +1,7 @@
 # Joint Interbank and Fire-Sale Contagion: Exact Liquidity Decoupling and the Cost of Sequential Triage
 
 **Author:** James Kurz ([ORCID 0009-0005-1784-7675](https://orcid.org/0009-0005-1784-7675))  
+**DOI:** [10.5281/zenodo.25662295](https://doi.org/10.5281/zenodo.25662295) (Concept DOI: [10.5281/zenodo.25662294](https://doi.org/10.5281/zenodo.25662294))  
 **Files:** [paper.pdf](paper.pdf) · [paper.tex](paper.tex) · [Lean 4 library](../../lean/rogers-veraart/RogersVeraart/FireSale.lean) · [Exact verifier](verify/verify_firesale.py)
 
 ## Plain-English Summary

@@ -43,9 +43,9 @@ sources:
   - title: "Joint Interbank and Fire-Sale Contagion: Exact Liquidity Decoupling and the Cost of Sequential Triage"
     authors:
       - James Kurz
-    id: "firesale-interbank-liquidity-preprint"
+    id: "doi:10.5281/zenodo.25662295"
     type: paper
-    location: "Companion repository https://github.com/jameskurz-filecoin/math-finance (papers/04-firesale-interbank-liquidity/ and lean/rogers-veraart/)"
+    location: "Zenodo, 26 December 2026, https://doi.org/10.5281/zenodo.25662295 (Concept DOI https://doi.org/10.5281/zenodo.25662294; companion repository https://github.com/jameskurz-filecoin/math-finance)"
     relationship: formalizes
     author_endorsement: participated
     note: >-
